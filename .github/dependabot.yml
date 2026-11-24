@@ -1,0 +1,25 @@
+# Keep the third-party actions used by ci.yml current.
+#
+# WHY THIS EXISTS: the offline gate is the only automated check that runs on every
+# push, so its actions are part of the correctness path. A stale action means a stale
+# Node runtime and missed security fixes, and manual bumps are easy to forget. One
+# grouped weekly pull request keeps the review cost to a single merge instead of
+# one merge per action.
+#
+# SCOPE: GitHub Actions only. This repository ships the skill as plain Markdown and
+# the evaluator as a self-contained Python script, so there is no package manifest
+# for Dependabot to watch.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 3
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+    commit-message:
+      prefix: "ci"

@@ -17,10 +17,12 @@ jobs:
   offline-gate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v5
+        # setup-uv stopped publishing major/minor tags in v8, so the full release tag is the only
+        # stable reference. `python-version` sets UV_PYTHON; `uv run` below installs it on demand.
+        uses: astral-sh/setup-uv@v10.4.0
         with:
           python-version: "3.13"
 
