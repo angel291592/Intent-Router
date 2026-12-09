@@ -22,7 +22,7 @@ jobs:
       - name: Install uv
         # setup-uv stopped publishing major/minor tags in v8, so the full release tag is the only
         # stable reference. `python-version` sets UV_PYTHON; `uv run` below installs it on demand.
-        uses: astral-sh/setup-uv@v10.4.0
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: "3.13"
 
