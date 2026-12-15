@@ -127,13 +127,20 @@ skill 在安装位置是否可见、以及实际应答的 harness 版本与模�
 
 ## 4. 怎么读报告
 
-`reports/<日期>-<harness>.md` 有五节：环境与预检、汇总表、逐例表、迭代记录、顶层 README 引用的
-那一行摘要。
+`reports/<日期>-<harness>.md` 有五节：环境与预检、汇总表、逐例表（后面紧跟逐次运行表）、迭代
+记录、顶层 README 引用的那一行摘要。
 
 单个用例默认单次运行即判定；`--repeat N`（N > 1）时过半通过即通过。套件达标条件是**至少
 `ceil(0.8 × 用例数)` 例通过，且幻觉 evidence 恰好为 0**——只要出现一条指向不存在文件的 evidence，
 无论其它指标多好都算不达标：错答会被评审发现，凭空编造的引用不会。阈值随用例数自动跟随，不写死
 数字，因此 18 例套件需要通过 15 例。
+
+`## 3. Per case` 下面的逐次运行表会列出每次尝试的通过/失败结果、末轮状态（`ok`、`no_fence`、
+`degraded_output`、`timeout`、`harness_error`）、决策态、`question_evidence`、`maybe missed`
+标记以及该次失败的断言。`question_evidence` 在产出 ASK spec 时写 `decision.state == ASK`；
+否则记录提问启发式在最后一条助手消息里找到问题的位置（没找到则为 `—`）。`maybe missed`
+沿用交付对照的守卫：回复里至少有两个问号，但既没有产出 ASK，也没被提问启发式识别；这样
+「没问」与「问了但形态不对」就不再混成同一种结果。
 
 四种失败与"判错决策态"分开计数，因为它们说明的是不同的事：`not triggered`（预期应触发却没产出
 spec）、`degraded output`（产出了但解析不了）、`timeouts`、`harness errors`。evidence 失败又分两
@@ -143,7 +150,11 @@ spec）、`degraded output`（产出了但解析不了）、`timeouts`、`harnes
 
 子集跑打印 `subset run — suite threshold not applicable`，且只有全部选中用例都通过才退出 0。
 
-完整原始输出写到 `reports/raw/<harness>/`，该目录不入 git——报告 `.md` 入库。
+完整原始输出写到 `reports/raw/<harness>/`，该目录不入 git——报告 `.md` 入库。每次套件运行与
+`--rescore` 都会在报告旁写一份 `<日期>-<harness>.sha256` 清单：报告实际用到的每份 transcript
+占一行，按路径排序，格式与 `sha256sum` 相同，路径相对 `evals/reports/`（`<64 位十六进制>  raw/<harness>/<file>`）。
+在 `evals/reports/` 下执行 `sha256sum -c <日期>-<harness>.sha256`，即可核对原始输出是否仍与
+生成报告时一致。加入清单之前产出的旧报告没有这份文件。
 
 ## 5. 怎么加用例
 
@@ -238,7 +249,8 @@ uv run --with pyyaml --with jsonschema python evals/run.py \
 `5.0/6`，逐次表里显示 `n/a`，其评分项行显示 `0/5 (5 n/a)`）。另有两个 aux 标记随得分一起记录、
 但从不参与判定：`adr_read`（转录里提到了 ADR）与 `intent_check`（最终 session 的回复里含字面量
 标记行 `Intent check`，只有 skill 臂的 Verify 步骤会输出它）。skill 臂是显式调用，因此触发概率
-不在本测量的范围——触发率由 `add-caching-auto` 单独度量。
+不在本测量的范围——触发率由 `add-caching-auto` 单独度量。逐次运行表还会显示每轮的末轮状态，
+以及让该次运行被算作提问的 `question_evidence`（没有则为 `—`）。
 
 ## 7. 尚未覆盖
 

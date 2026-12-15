@@ -28,11 +28,14 @@ either unfair to the skill or misleading about the harness. The harness will be 
 clean-channel run passes.
 
 Each report carries five sections: environment and preflight results, a summary table, a per-case
-table, an iteration log naming every change made to `SKILL.md` because a case failed, and a
-one-line summary formatted for quoting.
+table followed by a per-run table, an iteration log naming every change made to `SKILL.md`
+because a case failed, and a one-line summary formatted for quoting.
 
 Raw transcripts go to `raw/<harness>/<case-id>-<n>.txt`, which is not tracked in git — they are
 large, they contain full model output, and the report is the reviewable artifact. The reports
-themselves are tracked: a number nobody can trace back to a run is not evidence.
+themselves are tracked: a number nobody can trace back to a run is not evidence. Each suite report
+has a sibling `<date>-<harness>.sha256` manifest listing the sorted `sha256sum` lines of the raw
+transcripts it was built from; from this directory, `sha256sum -c <date>-<harness>.sha256` checks
+them. Reports produced before manifests were added do not have one.
 
 How to produce one: [`../README.md`](../README.md).

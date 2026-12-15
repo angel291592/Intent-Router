@@ -7,6 +7,10 @@ This project follows semantic versioning from 1.0 onwards; 0.x releases may chan
 
 ## [Unreleased]
 
+- Evaluation reports now include a per-run table under `## 3. Per case` (result, last-turn status, decision state, `question_evidence`, `maybe missed`, failed assertions), and the delivery per-run table shows last status and question evidence too. Every suite run and `--rescore` writes a sorted `<date>-<harness>.sha256` manifest beside the report, one `sha256sum` line per raw transcript used, so a committed report can be checked against the untracked raw evidence later.
+
+- 评测报告在 `## 3. Per case` 下新增逐次运行表（结果、末轮状态、决策态、`question_evidence`、`maybe missed`、失败断言），交付对照的逐次运行表也补上末轮状态与提问证据。每次套件运行与 `--rescore` 都会在报告旁写出排序后的 `<日期>-<harness>.sha256` 清单，按 `sha256sum` 格式记录报告用到的每份原始 transcript，方便日后用不入库的原始输出复核已入库报告。
+
 ## [1.4.1] — 2026-11-08
 
 - Transcript turns are now split only at a command line immediately followed by its `[exit N]` line, so command output that echoes a `$ ` prompt no longer drops turns during `--rescore`. A transcript with no parseable turn — empty, truncated or otherwise malformed — now fails with its file name instead of reaching an `IndexError`.

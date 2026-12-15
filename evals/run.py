@@ -1782,6 +1782,56 @@ def extract_section(text: str, start: str, end: str) -> str | None:
     return f"{start}\n{match.group(1).rstrip()}"
 
 
+def turn_evidence(turn: dict) -> dict:
+    """Per-run diagnostic fields the report renders for every attempted run.
+
+    ``question_evidence`` says why the reply counted as asking: for an ASK
+    spec it is the state itself, otherwise it is the question heuristic
+    applied to the final assistant message. ``question_maybe_missed`` mirrors
+    the delivery runner's guard: a reply with at least two question marks that
+    neither produced ASK nor matched the question window is flagged instead of
+    being buried as "did not ask".
+    """
+    spec = turn.get("spec") or {}
+    state = (spec.get("decision") or {}).get("state")
+    stdout = str(turn.get("stdout") or "")
+    reply = final_reply(stdout) if stdout else str(turn.get("text") or "")
+    evidence = None if state == "ASK" else question_evidence(reply)
+    note = evidence or ("decision.state == ASK" if state == "ASK" else None)
+    maybe_missed = (
+        state != "ASK"
+        and note is None
+        and (reply.count("?") + reply.count("？")) >= 2
+    )
+    return {
+        "state": state,
+        "question_evidence": note,
+        "question_maybe_missed": maybe_missed,
+    }
+
+
+def raw_manifest_lines(raw_dir: Path, transcripts: list[Path]) -> list[str]:
+    """Sorted ``sha256sum`` lines for the transcripts a report was built from."""
+    lines = []
+    for path in sorted(transcripts, key=lambda p: p.name):
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        lines.append(f"{digest}  raw/{raw_dir.name}/{path.name}")
+    return lines
+
+
+def write_raw_manifest(
+    raw_dir: Path, report_path: Path, transcripts: list[Path]
+) -> Path | None:
+    """Write ``<report>.sha256`` beside the report; None when nothing ran."""
+    if not transcripts:
+        return None
+    manifest_path = report_path.with_suffix(".sha256")
+    manifest_path.write_text(
+        "\n".join(raw_manifest_lines(raw_dir, transcripts)) + "\n", encoding="utf-8"
+    )
+    return manifest_path
+
+
 def render_report(
     harness: str,
     model: str,
@@ -1963,6 +2013,24 @@ def render_report(
         failed = ", ".join(sorted(set(r["failures_flat"]))) or "—"
         count = f"{r['pass_count']}/{r['run_count']}" if r["verdict"] is not None else "not run"
         lines.append(f"| `{r['id']}` | {states} | {count} | {failed} |")
+    lines += [
+        "",
+        "### Per run",
+        "",
+        "| case | run | result | last turn status | state | question evidence | question maybe missed | failed assertions |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    for r in results:
+        for run in r.get("runs") or []:
+            result = "pass" if run.get("pass") else "fail"
+            failures = ", ".join(sorted(set(run.get("failures") or []))) or "—"
+            evidence = run.get("question_evidence") or "—"
+            missed = "yes" if run.get("question_maybe_missed") else "—"
+            lines.append(
+                f"| `{r['id']}` | {run.get('attempt', '—')} | {result} | "
+                f"{run.get('last_status') or '—'} | {run.get('state') or '-'} | "
+                f"{evidence} | {missed} | {failures} |"
+            )
     if iterations_section is not None:
         lines += ["", iterations_section.rstrip()]
     else:
@@ -3731,29 +3799,148 @@ def selftest() -> int:
         and not looks_like_question(extract_spec(harness_texts(two_texts))[2]),
     )
 
+    print("per-run evidence")
+    ask_turn = {
+        "spec": {"decision": {"state": "ASK"}},
+        "status": "ok",
+        "text": "",
+        "stdout": json.dumps({"result": "Which cache should I use?"}),
+    }
+    evidence = turn_evidence(ask_turn)
+    expect(
+        "an ASK spec is reported as decision.state == ASK",
+        evidence["state"] == "ASK"
+        and evidence["question_evidence"] == "decision.state == ASK"
+        and not evidence["question_maybe_missed"],
+    )
+    prose_turn = {
+        "spec": None,
+        "status": "no_fence",
+        "text": "",
+        "stdout": json.dumps(
+            {"result": "I can do that.\n\nWhich invalidation policy should I use?"}
+        ),
+    }
+    evidence = turn_evidence(prose_turn)
+    expect(
+        "a prose question without a spec records where the question was found",
+        evidence["state"] is None
+        and evidence["question_evidence"] == "question mark in paragraph -1 of 2"
+        and not evidence["question_maybe_missed"],
+    )
+    missed_turn = {
+        "spec": None,
+        "status": "no_fence",
+        "text": "",
+        "stdout": json.dumps(
+            {"result": "Which cache? What TTL?\n\nContext.\n\nMore context.\n\nDone."}
+        ),
+    }
+    evidence = turn_evidence(missed_turn)
+    expect(
+        "multiple question marks outside the question window set maybe-missed",
+        evidence["state"] is None
+        and evidence["question_evidence"] is None
+        and evidence["question_maybe_missed"],
+    )
+
     print("report rendering")
     results = [
         {
             "id": "add-caching-auto",
             "verdict": True,
-            "pass_count": 3,
+            "pass_count": 2,
             "run_count": 3,
-            "failures_flat": [],
-            "statuses": ["ok", "ok", "ok"],
+            "failures_flat": ["triggered"],
+            "statuses": ["ok", "no_fence", "no_fence"],
             "environmental": [False, False, False],
-            "turn_statuses": ["ok", "ok", "ok"],
+            "turn_statuses": ["ok", "no_fence", "no_fence"],
             "spec_expected": True,
-            "measured": [{"state": "ASK", "triggered": True, "probe_ratio": 0.75}],
+            "measured": [
+                {"state": "ASK", "triggered": True, "probe_ratio": 0.75},
+                {"triggered": False},
+                {"triggered": False},
+            ],
+            "runs": [
+                {
+                    "attempt": 1,
+                    "pass": True,
+                    "failures": [],
+                    "last_status": "ok",
+                    "state": "ASK",
+                    "question_evidence": "decision.state == ASK",
+                    "question_maybe_missed": False,
+                    "raw": "add-caching-auto-1.txt",
+                },
+                {
+                    "attempt": 2,
+                    "pass": False,
+                    "failures": ["triggered"],
+                    "last_status": "no_fence",
+                    "state": None,
+                    "question_evidence": "question mark in paragraph -1 of 2",
+                    "question_maybe_missed": False,
+                    "raw": "add-caching-auto-2.txt",
+                },
+                {
+                    "attempt": 3,
+                    "pass": False,
+                    "failures": ["triggered"],
+                    "last_status": "no_fence",
+                    "state": None,
+                    "question_evidence": None,
+                    "question_maybe_missed": True,
+                    "raw": "add-caching-auto-3.txt",
+                },
+            ],
         }
     ]
     report = render_report("claude-code", "test-model", {"version": "x"}, results)
     expect("report holds the README line", "probe ratio 0.75" in report)
     expect("report states the threshold", "Threshold:" in report)
+    expect(
+        "the per-run table carries evidence, last-turn status and failures",
+        "### Per run" in report
+        and "| case | run | result | last turn status | state | question evidence | "
+        "question maybe missed | failed assertions |" in report
+        and "| `add-caching-auto` | 1 | pass | ok | ASK | decision.state == ASK | — | — |"
+        in report
+        and "| `add-caching-auto` | 2 | fail | no_fence | - | "
+        "question mark in paragraph -1 of 2 | — | triggered |" in report
+        and "| `add-caching-auto` | 3 | fail | no_fence | - | — | yes | triggered |"
+        in report,
+    )
+    suite_lines = report.splitlines()
+    suite_header = next(i for i, ln in enumerate(suite_lines) if ln.startswith("| case | run |"))
+    expect(
+        "the suite per-run delimiter row has as many cells as its header",
+        suite_lines[suite_header].count("|") == suite_lines[suite_header + 1].count("|"),
+    )
     subset_report = render_report(
         "claude-code", "test-model", {"version": "x"}, results, subset=True, suite_total=1
     )
     expect("subset report says '1/1 subset cases'", "1/1 subset cases" in subset_report)
     expect("the default report does not say subset", "subset cases" not in report)
+
+    print("raw transcript manifest")
+    with tempfile.TemporaryDirectory() as tmp:
+        manifest_raw = Path(tmp) / "raw" / "opencode"
+        manifest_raw.mkdir(parents=True)
+        (manifest_raw / "b-case-1.txt").write_bytes(b"beta\n")
+        (manifest_raw / "a-case-1.txt").write_bytes(b"alpha\n")
+        manifest_report = Path(tmp) / "2026-12-15-opencode.md"
+        manifest_path = write_raw_manifest(
+            manifest_raw, manifest_report, sorted(manifest_raw.glob("*.txt"))
+        )
+        expect(
+            "manifest lists transcripts sorted by path with sha256 hashes",
+            manifest_path == Path(tmp) / "2026-12-15-opencode.sha256"
+            and manifest_path.read_text(encoding="utf-8").splitlines()
+            == [
+                f"{hashlib.sha256(b'alpha\n').hexdigest()}  raw/opencode/a-case-1.txt",
+                f"{hashlib.sha256(b'beta\n').hexdigest()}  raw/opencode/b-case-1.txt",
+            ],
+        )
 
     print("delivery report rendering: the prompt arm and the pinned README line")
     delivery_items = ("reuses_shared_redis", "uses_default_ttl", "invalidates_on_write",
@@ -3771,7 +3958,7 @@ def selftest() -> int:
             "case": "add-caching-delivery",
             "arm": arm,
             "n": n,
-            "sessions": [{"state": None, "wall_s": 10.0}],
+            "sessions": [{"state": None, "status": "ok", "wall_s": 10.0}],
             "environmental": False,
             "skill_not_loaded": False,
             "no_delivery": False,
@@ -3779,7 +3966,14 @@ def selftest() -> int:
             "items": items,
             "score": sum(1 for value in items.values() if value),
             "obtainable": sum(1 for value in items.values() if value is not None),
-            "aux": {"adr_read": True, "intent_check": intent_check, "diff_files": 1, "diff_added_lines": 30},
+            "aux": {
+                "adr_read": True,
+                "intent_check": intent_check,
+                "diff_files": 1,
+                "diff_added_lines": 30,
+                "question_maybe_missed": False,
+                "question_evidence": "decision.state == ASK",
+            },
         }
 
     def readme_line_of(text: str) -> str:
@@ -3839,6 +4033,12 @@ def selftest() -> int:
         "the per-run delimiter row has as many cells as its header (GitHub renders the table)",
         report_lines[header_at].count("|") == report_lines[header_at + 1].count("|")
         and "| ic |" in report_lines[header_at],
+    )
+    expect(
+        "the delivery per-run table shows last status and question evidence",
+        "| last status |" in report_lines[header_at]
+        and "| question evidence |" in report_lines[header_at]
+        and "| ok | decision.state == ASK |" in report,
     )
 
     print("user-level skill copies")
@@ -3945,6 +4145,7 @@ def run_suite(args: argparse.Namespace) -> int:
             "turn_statuses": [],
             "spec_expected": spec_expected(case),
             "measured": [],
+            "runs": [],
         }
 
     def task(case: dict) -> dict:
@@ -3955,6 +4156,7 @@ def run_suite(args: argparse.Namespace) -> int:
                 # never dispatched. In-flight tasks still complete.
                 return not_run_result(case)
         measured, failures_flat, statuses, environmental, turn_statuses = [], [], [], [], []
+        runs = []
         pass_count = 0
         for attempt in range(1, args.repeat + 1):
             record = run_case_once(case, args.harness, args.model)
@@ -3982,8 +4184,20 @@ def run_suite(args: argparse.Namespace) -> int:
             measured.extend(outcome["measured"])
             failures_flat.extend(outcome["failures"])
             statuses.append(record["turns"][-1]["status"])
-            environmental.append(any(m.get("environmental") for m in outcome["measured"]))
+            run_environmental = any(m.get("environmental") for m in outcome["measured"])
+            environmental.append(run_environmental)
             turn_statuses.extend(turn["status"] for turn in record["turns"])
+            runs.append(
+                {
+                    "attempt": attempt,
+                    "pass": outcome["pass"],
+                    "failures": list(outcome["failures"]),
+                    "last_status": record["turns"][-1]["status"],
+                    **turn_evidence(record["turns"][-1]),
+                    "environmental": run_environmental,
+                    "raw": raw_path.name,
+                }
+            )
             print(
                 f"  [{case['id']}] {attempt}/{args.repeat} "
                 f"{'pass' if outcome['pass'] else 'FAIL ' + ','.join(outcome['failures'])}"
@@ -4005,6 +4219,7 @@ def run_suite(args: argparse.Namespace) -> int:
             "turn_statuses": turn_statuses,
             "spec_expected": spec_expected(case),
             "measured": measured,
+            "runs": runs,
         }
 
     if args.jobs > 1:
@@ -4027,6 +4242,10 @@ def run_suite(args: argparse.Namespace) -> int:
     report_path = out_dir / f"{stamp}-{args.harness}.md"
     report_path.write_text(report, encoding="utf-8")
     print(f"\nreport written to {report_path}")
+    raw_files = [raw_dir / run["raw"] for r in results for run in r.get("runs") or []]
+    manifest_path = write_raw_manifest(raw_dir, report_path, raw_files)
+    if manifest_path is not None:
+        print(f"raw manifest written to {manifest_path}")
     print(report.split("## 5.")[-1])
     judged = [r for r in results if r["verdict"] is not None]
     passed = sum(1 for r in judged if r["verdict"])
@@ -4106,8 +4325,9 @@ def rescore(raw_dir: Path, out_dir: Path, date_str: str | None) -> int:
         case = cases[case_id]
         manifest = workspace_manifest(case, harness)
         measured, failures_flat, statuses, environmental, turn_statuses = [], [], [], [], []
+        runs = []
         pass_count = 0
-        for transcript in by_case[case_id]:
+        for index, transcript in enumerate(by_case[case_id], start=1):
             turns = []
             for parsed in parse_transcript(transcript):
                 spec, status, text = extract_spec(harness_texts(parsed["stdout"]))
@@ -4119,6 +4339,7 @@ def rescore(raw_dir: Path, out_dir: Path, date_str: str | None) -> int:
                         "text": text,
                         "stderr": parsed["stderr"],
                         "exit": parsed["exit"],
+                        "stdout": parsed["stdout"],
                     }
                 )
             outcome = check(case, {"turns": turns}, validator, manifest=manifest)
@@ -4126,8 +4347,22 @@ def rescore(raw_dir: Path, out_dir: Path, date_str: str | None) -> int:
             measured.extend(outcome["measured"])
             failures_flat.extend(outcome["failures"])
             statuses.append(turns[-1]["status"])
-            environmental.append(any(m.get("environmental") for m in outcome["measured"]))
+            run_environmental = any(m.get("environmental") for m in outcome["measured"])
+            environmental.append(run_environmental)
             turn_statuses.extend(turn["status"] for turn in turns)
+            suffix = transcript.stem.rsplit("-", 1)[-1]
+            attempt = int(suffix) if suffix.isdigit() else index
+            runs.append(
+                {
+                    "attempt": attempt,
+                    "pass": outcome["pass"],
+                    "failures": list(outcome["failures"]),
+                    "last_status": turns[-1]["status"],
+                    **turn_evidence(turns[-1]),
+                    "environmental": run_environmental,
+                    "raw": transcript.name,
+                }
+            )
         run_count = len(by_case[case_id])
         expect = case.get("expect") or {}
         results.append(
@@ -4145,6 +4380,7 @@ def rescore(raw_dir: Path, out_dir: Path, date_str: str | None) -> int:
                 "spec_expected": expect.get("should_trigger") is not False
                 and not expect.get("spec_optional"),
                 "measured": measured,
+                "runs": runs,
             }
         )
         print(f"  {case_id}: {pass_count}/{run_count} pass")
@@ -4184,6 +4420,12 @@ def rescore(raw_dir: Path, out_dir: Path, date_str: str | None) -> int:
     target = out_dir / f"{date_str}-{harness}.md"
     target.write_text(report, encoding="utf-8")
     print(f"\nreport rewritten to {target}")
+    used_transcripts = [
+        transcript for transcripts in by_case.values() for transcript in transcripts
+    ]
+    manifest_path = write_raw_manifest(raw_dir, target, used_transcripts)
+    if manifest_path is not None:
+        print(f"raw manifest written to {manifest_path}")
     print(report.split("## 5.")[-1])
     return 0
 
@@ -5227,7 +5469,17 @@ def render_delivery_report(
     # The per-run table's delimiter row is built from the same column list as its
     # header: GitHub renders a table only when the two cell counts match.
     columns = (
-        ["arm", "run", "sessions", "states", "wall s", "answered", "score"]
+        [
+            "arm",
+            "run",
+            "sessions",
+            "states",
+            "last status",
+            "question evidence",
+            "wall s",
+            "answered",
+            "score",
+        ]
         + [name[:4] for name in item_names]
         + ["adr", "ic", "files"]
     )
@@ -5267,11 +5519,14 @@ def render_delivery_report(
         states = " → ".join(
             str(s.get("state") or "-") for s in r["sessions"]
         ) or "-"
+        last_status = (r["sessions"][-1].get("status") or "-") if r["sessions"] else "-"
+        question_evidence_cell = r["aux"].get("question_evidence") or "—"
         wall = round(sum(s.get("wall_s") or 0 for s in r["sessions"]), 1)
         cells = " | ".join(item_mark(r["items"].get(name)) for name in item_names)
         files = f"{r['aux'].get('diff_files', 0)} ({r['aux'].get('diff_added_lines', 0)}+)"
         lines.append(
-            f"| {r['arm']} | {r['n']}{flags} | {len(r['sessions'])} | {states} | {wall} | "
+            f"| {r['arm']} | {r['n']}{flags} | {len(r['sessions'])} | {states} | "
+            f"{last_status} | {question_evidence_cell} | {wall} | "
             f"{r['answers_used']} | {r['score']}/{r.get('obtainable', len(item_names))} | "
             f"{cells} | "
             f"{ITEM_MARK.get(r['aux'].get('adr_read'), '—')} | "

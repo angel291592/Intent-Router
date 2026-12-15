@@ -156,7 +156,8 @@ the "Two repeats, never one" rule stays intact. v1.1.0's release verification sp
 ## 4. Reading a report
 
 `reports/<date>-<harness>.md` has five sections: environment and preflight, a summary table, a
-per-case table, an iteration log, and the one-line summary the top-level README quotes.
+per-case table (followed by a per-run table), an iteration log, and the one-line summary the
+top-level README quotes.
 
 A case passes on a single run by default; with `--repeat N` (N > 1) more than half of its runs
 must pass. The suite meets its threshold when **at least `ceil(0.8 × cases)` of its cases pass and
@@ -164,6 +165,15 @@ hallucinated evidence is exactly 0** — a single evidence pointer to a file tha
 fails the suite regardless of everything else, because an invented citation survives review in a
 way a wrong answer does not. The threshold tracks the case count automatically rather than a
 hard-coded number, so the eighteen-case suite needs 15.
+
+The per-run table under `## 3. Per case` lists every attempted run with its pass/fail result, the
+last turn's status (`ok`, `no_fence`, `degraded_output`, `timeout`, `harness_error`), the decision
+state, `question_evidence`, the `maybe missed` flag, and the run's failed assertions.
+`question_evidence` is `decision.state == ASK` when the run emitted an ASK spec; otherwise it
+records where the question heuristic found a question in the final assistant message (or `—` when
+it found none). `maybe missed` mirrors the delivery runner's guard: the reply contains at least
+two question marks but neither ASK nor the question heuristic recognized it. This keeps "did not
+ask" distinguishable from "asked, but not in the expected form".
 
 Four failure modes are counted separately from wrong decisions, because they say something
 different: `not triggered` (expected to fire but no spec was emitted), `degraded output` (a spec
@@ -176,7 +186,11 @@ A subset run prints `subset run — suite threshold not applicable` and exits 0 
 selected case passed.
 
 Full transcripts are written to `reports/raw/<harness>/`, which is not tracked in git — the
-reports are.
+reports are. Every suite run and `--rescore` writes a sibling `<date>-<harness>.sha256` manifest
+next to the report: one sorted `sha256sum` line per transcript it actually used, with paths
+relative to `evals/reports/` (`<64 hex>  raw/<harness>/<file>`). From `evals/reports/`,
+`sha256sum -c <date>-<harness>.sha256` verifies that the transcripts still match the report they
+were used to produce. Reports produced before manifests were added have none.
 
 ## 5. Adding a case
 
@@ -286,7 +300,9 @@ per-run table, and `0/5 (5 n/a)` in its item row). Two aux flags are recorded
 alongside the score but never judged: `adr_read` (the transcript mentions the ADR) and
 `intent_check` (the final session's reply contains the literal marker line `Intent check`, which
 only the skill arm's Verify step emits). The skill arm is invoked explicitly, so trigger
-probability is not part of this measurement — that is what `add-caching-auto` measures.
+probability is not part of this measurement — that is what `add-caching-auto` measures. The
+per-run table also shows each session's last-turn status and the `question_evidence` that made
+the run count as asking (or `—`).
 
 ## 7. Not covered yet
 
