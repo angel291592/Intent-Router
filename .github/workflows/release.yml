@@ -1,0 +1,217 @@
+name: release
+
+# Publish the same tarball to npm and GitHub after a version tag is pushed.
+# npm uses Trusted Publishing (OIDC); no npm token is stored in this repository.
+
+on:
+  push:
+    tags:
+      - 'dsh-intent-router@*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing annotated tag (for example dsh-intent-router@1.1.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: release-${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository history and tags
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Install npm with Trusted Publishing support
+        run: npm install --global npm@11.15.0
+
+      - name: Validate annotated tag and pin release inputs
+        id: meta
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PUSH_TAG: ${{ github.ref_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+          PUSH_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "push" ]; then
+            TAG="$PUSH_TAG"
+          else
+            TAG="$INPUT_TAG"
+          fi
+          if [[ ! "$TAG" =~ ^dsh-intent-router@([0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?)$ ]]; then
+            echo "Invalid release tag: $TAG" >&2
+            exit 1
+          fi
+          VERSION="${BASH_REMATCH[1]}"
+          git fetch --force --no-tags origin main:refs/remotes/origin/main
+          git fetch --force --tags origin
+          if [ "$(git cat-file -t "refs/tags/$TAG")" != "tag" ]; then
+            echo "Release tag must be an annotated tag: $TAG" >&2
+            exit 1
+          fi
+          COMMIT="$(git rev-parse --verify "refs/tags/$TAG^{commit}")"
+          if [ "$EVENT_NAME" = "push" ]; then
+            PUSH_COMMIT="$(git rev-parse --verify "$PUSH_SHA^{commit}" 2>/dev/null || true)"
+            if [ "$COMMIT" != "$PUSH_COMMIT" ]; then
+              echo "The tag payload differs from the triggering commit" >&2
+              exit 1
+            fi
+          fi
+          if ! git merge-base --is-ancestor "$COMMIT" refs/remotes/origin/main; then
+            echo "The release commit is not on origin/main: $COMMIT" >&2
+            exit 1
+          fi
+          MANIFEST_VERSION="$(git show "$COMMIT:package.json" | node -e 'let s=""; process.stdin.on("data", d => s += d).on("end", () => console.log(JSON.parse(s).version))')"
+          if [ "$MANIFEST_VERSION" != "$VERSION" ]; then
+            echo "package.json version $MANIFEST_VERSION differs from tag version $VERSION" >&2
+            exit 1
+          fi
+          NOTES="docs/releases/$TAG.md"
+          if ! git cat-file -e "$COMMIT:$NOTES" 2>/dev/null || [ -z "$(git show "$COMMIT:$NOTES")" ]; then
+            echo "Missing public release notes at $NOTES in the release commit" >&2
+            exit 1
+          fi
+          ANNOTATION="$(git for-each-ref "refs/tags/$TAG" --format='%(contents)')"
+          COUNT="$(printf '%s\n' "$ANNOTATION" | grep -cE '^pack-content-sha256:[0-9a-f]{64}$' || true)"
+          CONTENT_SHA="$(printf '%s\n' "$ANNOTATION" | sed -n 's/^pack-content-sha256:\([0-9a-f]\{64\}\)$/\1/p')"
+          if [ "$COUNT" != "1" ] || [ -z "$CONTENT_SHA" ]; then
+            echo "The annotated tag must contain exactly one pack-content-sha256 line" >&2
+            exit 1
+          fi
+          git checkout --detach --force "$COMMIT"
+          {
+            echo "tag=$TAG"
+            echo "version=$VERSION"
+            echo "commit=$COMMIT"
+            echo "content_sha=$CONTENT_SHA"
+          } >> "$GITHUB_OUTPUT"
+          echo "Release commit: $COMMIT"
+          echo "Package version: $VERSION"
+
+      - name: Run offline syntax, plugin and release-helper checks
+        run: |
+          set -euo pipefail
+          node --check index.js
+          node --check client.js
+          node --check src/contract.js
+          node --check src/projection.js
+          node --check src/commands.js
+          node --check src/tool.js
+          node --check scripts/release.mjs
+          node --test test/contract.test.js test/projection.test.js test/bridge.test.js test/bundle.test.js test/release.test.js
+
+      - name: Build package from the tagged commit's raw Git files
+        id: package
+        env:
+          COMMIT: ${{ steps.meta.outputs.commit }}
+          CONTENT_SHA: ${{ steps.meta.outputs.content_sha }}
+        run: |
+          set -euo pipefail
+          OUT="$(mktemp -d "$RUNNER_TEMP/release-dist.XXXXXX")"
+          node scripts/release.mjs build --rev "$COMMIT" --out "$OUT" --expected-content-sha256 "$CONTENT_SHA" > "$RUNNER_TEMP/build.json"
+          node - "$RUNNER_TEMP/build.json" >> "$GITHUB_OUTPUT" <<'NODE'
+          const fs = require('node:fs')
+          const result = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'))
+          for (const key of ['version', 'filename', 'tarball', 'size', 'sha256', 'shasum', 'integrity', 'contentSha256']) {
+            console.log(`${key}=${result[key]}`)
+          }
+          NODE
+          echo "Built release tarball from the pinned tag commit"
+
+      - name: Ensure the npm target version is unused
+        env:
+          VERSION: ${{ steps.package.outputs.version }}
+        run: |
+          set -euo pipefail
+          node scripts/release.mjs registry-check --name dsh-intent-router --version "$VERSION" --registry https://registry.npmjs.org/
+
+      - name: Stage the GitHub Release draft with the same tarball
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          TGZ: ${{ steps.package.outputs.tarball }}
+          SHA256: ${{ steps.package.outputs.sha256 }}
+        run: |
+          set -euo pipefail
+          NOTES="docs/releases/$TAG.md"
+          REPO="$GITHUB_REPOSITORY"
+          ASSET_NAME="$(basename "$TGZ")"
+          if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            IS_DRAFT="$(gh release view "$TAG" --repo "$REPO" --json isDraft --jq .isDraft)"
+            if [ "$IS_DRAFT" != "true" ]; then
+              echo "Release $TAG is already public; refusing to overwrite it." >&2
+              exit 1
+            fi
+          else
+            gh release create "$TAG" --repo "$REPO" --draft --verify-tag --title "$TAG" --notes-file "$NOTES"
+          fi
+          # Only unpublished draft assets can be replaced while finalizing a release.
+          gh release upload "$TAG" "$TGZ" --repo "$REPO" --clobber
+          ASSET_STATE="$(ASSET_NAME="$ASSET_NAME" gh release view "$TAG" --repo "$REPO" --json assets | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const a=JSON.parse(s).assets.find(x=>x.name===process.env.ASSET_NAME);if(!a){process.exit(1)}console.log(`${a.state} ${a.digest}`)})')"
+          if [ "$ASSET_STATE" != "uploaded sha256:$SHA256" ]; then
+            echo "Draft asset verification failed: expected uploaded sha256:$SHA256" >&2
+            exit 1
+          fi
+          echo "Prepared unpublished GitHub Release draft with the verified asset"
+
+      - name: Publish the built tarball through npm Trusted Publishing
+        env:
+          TGZ: ${{ steps.package.outputs.tarball }}
+        run: |
+          set -euo pipefail
+          printf 'registry=https://registry.npmjs.org/\n' > "$RUNNER_TEMP/publish.npmrc"
+          export NPM_CONFIG_USERCONFIG="$RUNNER_TEMP/publish.npmrc"
+          unset NODE_AUTH_TOKEN
+          test -f "$TGZ"
+          npm publish "$TGZ" --ignore-scripts --access public --provenance --registry=https://registry.npmjs.org/
+
+      - name: Verify the public npm artifact matches the built tarball
+        env:
+          VERSION: ${{ steps.package.outputs.version }}
+          SHA256: ${{ steps.package.outputs.sha256 }}
+          INTEGRITY: ${{ steps.package.outputs.integrity }}
+        run: |
+          set -euo pipefail
+          node scripts/release.mjs registry-verify \
+            --name dsh-intent-router \
+            --version "$VERSION" \
+            --sha256 "$SHA256" \
+            --integrity "$INTEGRITY" \
+            --registry https://registry.npmjs.org/ \
+            --timeout-seconds 600 \
+            --interval-milliseconds 15000
+
+      - name: Publish the staged GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          set -euo pipefail
+          NOTES="docs/releases/$TAG.md"
+          REPO="$GITHUB_REPOSITORY"
+          IS_DRAFT="$(gh release view "$TAG" --repo "$REPO" --json isDraft --jq .isDraft)"
+          if [ "$IS_DRAFT" != "true" ]; then
+            echo "Expected an unpublished release draft to finalize" >&2
+            exit 1
+          fi
+          gh release edit "$TAG" --repo "$REPO" --draft=false --title "$TAG" --notes-file "$NOTES" --latest
+          gh release view "$TAG" --repo "$REPO" --json tagName,isDraft,isPrerelease,isLatest,assets \
+            --jq '{tagName,isDraft,isPrerelease,isLatest,assets:[.assets[]|{name,size,digest,state}]}'

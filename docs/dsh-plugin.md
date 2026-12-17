@@ -20,12 +20,31 @@ not require it, install it, or write `.intent/` files. Both can be present in th
 | Locale and icon | `locale/zh.json`, `locale/en.json`, `icon.svg` | Bilingual metadata (`Intent-Router · 意图` / `Intent-Router · Intent`) and a self-contained 36×36 SVG icon. |
 
 The published files whitelist contains only `index.js`, `client.js`, `src`, `cordis.patch.yml`,
-`locale/*.json`, and `icon.svg`. npm also always includes `package.json` and automatically packs
-the root `README.md`, `README.zh-CN.md`, and `LICENSE`. Everything under `docs/` (including this
+`locale/*.json`, and `icon.svg`; the staged package also contains `package.json`, `LICENSE`, and
+its bilingual `README.md` from `docs/npm/README.md`. Everything under `docs/` (including this
 page), `test/`, `evals/`, and `docs/plans/`, plus repository fixtures and session content, is not
 packed into the bundle.
 
-For a plugin-only npm package, do not publish a tarball packed directly from the working tree: stage it from the same approved commit with `docs/npm/README.md` placed as the staged root `README.md`, and take the other files from that commit's `package.json` `files` list plus `LICENSE`. The repository-root `README.zh-CN.md` is intentionally not added to the plugin-only package because the staged `README.md` already carries both languages. The 1.0.0 staged tarball and its contents were checked and installed in isolated profiles; the evidence is in [Status](#status-in-this-candidate).
+For a plugin-only npm package, do not publish a tarball packed directly from the working tree:
+stage it from the same approved commit with `docs/npm/README.md` placed as the staged root
+`README.md`, and take the other files from that commit's `package.json` `files` list plus
+`LICENSE`. The repository-root `README.zh-CN.md` is intentionally not added to the plugin-only
+package because the staged `README.md` already carries both languages. The 1.0.0 staged tarball
+and its contents were checked and installed in isolated profiles; the evidence is in
+[Status](#status-in-this-candidate).
+
+### Automated releases
+
+Pushing an annotated tag named `dsh-intent-router@<version>` on a commit
+already on `main` triggers `.github/workflows/release.yml`. The tag message must contain exactly
+one `pack-content-sha256:<64 hex>` line for the payload, computed by `scripts/release.mjs build`;
+`docs/releases/<tag>.md` supplies the public release notes. The workflow checks the tag commit,
+runs the offline plugin and release-helper tests, packs raw Git blobs into a clean staged root,
+verifies the annotated digest, and refuses occupied or backward npm versions. With the package's
+npm Trusted Publisher bound to `angel291592/Intent-Router` and workflow filename `release.yml`,
+GitHub Actions publishes with OIDC and provenance, verifies the downloaded public tarball against
+the locally built digest, and then publishes the GitHub Release with the same asset. No npm token
+is stored in the repository. A failed pre-publish check stops before npm receives anything.
 
 ## Intent state
 
@@ -379,6 +398,7 @@ node --check src/projection.js
 node --check src/commands.js
 node --check src/tool.js
 node --test test/contract.test.js test/projection.test.js test/bridge.test.js test/bundle.test.js
+node --test test/release.test.js
 npm pack --dry-run --json --ignore-scripts
 ```
 

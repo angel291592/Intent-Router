@@ -26,6 +26,15 @@ include docs, evals, plans, tests, session data, or private material. Do not edi
 another plugin, tasks boards, or user configuration in a plugin change. See
 [`docs/dsh-plugin.md`](docs/dsh-plugin.md) for the state and host contracts.
 
+**Maintainer releases.** Release tags are annotated `dsh-intent-router@<version>` tags on commits
+already pushed to `main`. Verify the exact payload with `scripts/release.mjs build`, put its
+`pack-content-sha256:<hex>` line in the tag message, and add public notes at
+`docs/releases/<tag>.md`. Pushing the tag runs `.github/workflows/release.yml`: it tests and packs
+the tagged commit from raw Git blobs, publishes through npm Trusted Publishing (OIDC) with
+provenance, checks the public npm tarball against the built bytes, then publishes the GitHub
+Release with the same archive. Never use a token, force a tag, or overwrite a version already on
+npm. See [`docs/dsh-plugin.md`](docs/dsh-plugin.md#automated-releases).
+
 **Plugin behavior changes need offline tests and honest status.** Run the syntax checks, the four
 Node test suites, and the package dry-run described in
 [`docs/dsh-plugin.md`](docs/dsh-plugin.md). Do not install the plugin into a real DSH profile,
