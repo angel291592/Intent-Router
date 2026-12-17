@@ -268,7 +268,7 @@ old session is written when no main session is on screen.
   project. That is ordinary profile-plugin scope. Disabling or uninstalling it does not delete
   DSH sessions or their logs; historical intent data remains part of session records.
 
-## Local install, verification, and recovery
+## Install from npm, verification, and recovery
 
 ### Release status
 
@@ -285,6 +285,16 @@ As of **2026-12-17**, on Windows:
   provenance points to `.github/workflows/release.yml` at the tag. A fresh isolated DSH
   `0.3.0-rc.3` profile installed `dsh-intent-router@1.1.0` from npm, composed the plugin layer,
   matched the installed client bytes, and removed it cleanly.
+- **Desktop plugin source:** The Windows Desktop profile was switched from a linked local checkout
+  to the published npm package `dsh-intent-router@1.1.0` through DSH plugin management. The
+  installed package has the 13 published files, its `client.js` matches the source, DSH lists the
+  source as `dsh-intent-router@1.1.0`, and the plugin reloaded live with its `read` action still
+  working. The profile now records the npm version as a registry-installed bundle eligible for
+  DSH update checks.
+- **Plugin directory:** [awesome-dsh-plugin PR #24005](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/24005)
+  adds the `angel291592/Intent-Router` entry under `session`. The PR's full check workflow passed
+  and it remains open awaiting maintainer review; awesome-dsh-plugin.com lists the plugin only
+  after that PR is merged.
 - **1.1.0:** All six runtime files passed syntax checks and the four Node suites passed
   **72/72**. These include source-aware comparisons, stale checks, grouped actions, and
   rejecting two drafts then restoring just the second. The staged 13-file archive installed

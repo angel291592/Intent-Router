@@ -12,7 +12,7 @@ English | [简体中文](README.zh-CN.md)
 >
 > Intent-Router is a DeepSeek Harness plugin that keeps your instructions, the AI’s interpretation, and open questions side by side. Correct one detail, then check the finished work against what you asked for.
 >
-> **[See the coding example](#example-coding) · [Try a status update](#example-weekly) · [Install locally](#dsh-install)**
+> **[See the coding example](#example-coding) · [Try a status update](#example-weekly) · [Install from npm](#dsh-install)**
 
 Intent convergence is making clear what you want before work starts; intent management is still knowing, after several rounds, which requirement changed, which must not change, and how the finished result counts as right. Look up what can be looked up; ask only what only you can decide. Deep, balanced, and low-question modes change how the AI asks; they never decide for you.
 
@@ -63,12 +63,12 @@ The original Skill converges a vague request before work starts. The plugin keep
 **Inspect the evidence.** When there are criteria, the summary shows how many are met, missed, or unchecked. “View check details” takes you to the first miss if there is one. Expand its evidence and judge it yourself. The bar shows check results, not task progress.
 
 <a id="dsh-install"></a>
-### Install locally
+### Install from npm
 
 Installation affects every session in the chosen profile. Use a recoverable profile and check the plugin version on [npm](https://www.npmjs.com/package/dsh-intent-router) or [GitHub Releases](https://github.com/angel291592/Intent-Router/releases).
 
 1. Confirm DSH satisfies the manifest range `^0.3.0-rc.2` (checked on `0.3.0-rc.3`) and record how to disable or uninstall the bundle.
-2. Run `dsh plugin --profile <profile> add dsh-intent-router@1.1.0`, or select a local bundle in the plugin manager. Do not edit the profile by hand or copy files into DSH.
+2. Run `dsh plugin --profile <profile> add dsh-intent-router@1.1.0` to install the published npm release. Do not edit the profile by hand, link this checkout as a local bundle, or copy files into DSH. Once installed from npm, DSH's plugin manager can check for newer published versions and offer an update.
 3. Start a new conversation. Open the strip next to the input, try “Write the goal”, then edit an item and check the receipt.
 4. To remove it, disable or uninstall `dsh-intent-router` in the plugin manager and confirm the dock, pane, command, and tool are gone. Existing sessions remain in DSH.
 
@@ -77,7 +77,7 @@ To go back, reinstall `dsh-intent-router@1.0.0`. See the [plugin guide](docs/dsh
 ## Contents
 
 - [Coding example](#example-coding) · [Work example](#example-weekly)
-- [DeepSeek Harness plugin](#deepseek-harness-plugin) · [Install locally](#dsh-install) · [Plugin runtime and recovery](docs/dsh-plugin.md)
+- [DeepSeek Harness plugin](#deepseek-harness-plugin) · [Install from npm](#dsh-install) · [Plugin runtime and recovery](docs/dsh-plugin.md)
 - [Compatibility: the general-purpose Skill](#compatibility-the-general-purpose-skill)
 - [How it compares](#how-it-compares) · [The problem](#the-problem) · [How it works](#how-it-works) · [The four decision states](#the-four-decision-states)
 - [Two walkthroughs](#two-walkthroughs) — one in a codebase, one in a support queue
@@ -506,7 +506,7 @@ description never fixes an overlap — naming the neighbour does.
 
 ## Quick start
 
-> **Skill quick start.** This installs the general-purpose prompt-only **Skill**. For the DeepSeek Harness plugin, see [Install locally](#dsh-install) and [docs/dsh-plugin.md](docs/dsh-plugin.md).
+> **Skill quick start.** This installs the general-purpose prompt-only **Skill**. For the DeepSeek Harness plugin, see [Install from npm](#dsh-install) and [docs/dsh-plugin.md](docs/dsh-plugin.md).
 
 No install, no API key, no dependencies. It's a skill.
 

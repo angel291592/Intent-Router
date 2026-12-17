@@ -12,7 +12,7 @@
 >
 > Intent-Router 是 DeepSeek Harness 的意图管理插件。右栏把你说过的话、AI 的理解和还没确认的猜测分开。发现偏差，改那一条；拿到结果，再对照你的要求逐条看。
 >
-> **[看开发示例](#example-coding) · [试写一份周报](#example-weekly) · [本地安装](#dsh-install)**
+> **[看开发示例](#example-coding) · [试写一份周报](#example-weekly) · [从 npm 安装](#dsh-install)**
 
 意图收敛，是开工前弄清「你要什么」；意图管理，是改了几轮以后，依然知道「哪条变了，哪条不能变，最后怎么才算对」。能查的先查，只有你能决定的才问。深问、平衡、少问控制问法，不替你做决定。
 
@@ -63,12 +63,12 @@
 **看交付依据。** 有验收要求时，核对概览按「符合、不符、未核对」分组。点「查看核对明细」优先定位到第一条不符项，展开依据自行检查。色条表示核对结果分布，不是执行进度。
 
 <a id="dsh-install"></a>
-### 本地安装
+### 从 npm 安装
 
 安装会影响所选配置下的所有会话。请使用可恢复的配置，并在 [npm](https://www.npmjs.com/package/dsh-intent-router) 或 [GitHub Releases](https://github.com/angel291592/Intent-Router/releases) 核对插件版本。
 
 1. 确认 DSH 符合清单范围 `^0.3.0-rc.2`（已在 `0.3.0-rc.3` 上实测），并记下停用或卸载这个包的方法。
-2. 用 `dsh plugin --profile <配置名> add dsh-intent-router@1.1.0` 安装，也可以在 DSH 插件管理中选择本地包。不要手改配置或复制文件进 DSH。
+2. 用 `dsh plugin --profile <配置名> add dsh-intent-router@1.1.0` 安装 npm 已发布版本。不要手改配置、改用本地目录链接或复制文件进 DSH。从 npm 安装后，DSH 插件管理可以检查已发布的新版本并提供更新。
 3. 开一个新会话，点输入框旁的入口。先试「写下目标」，再改其中一条，核对保存回执。
 4. 要移除时，在插件管理里停用或卸载 `dsh-intent-router`，并确认文字条、右栏、命令与工具都不再出现；原有会话仍留在 DSH。
 
@@ -77,7 +77,7 @@
 ## 目录
 
 - [开发示例](#example-coding) · [工作示例](#example-weekly)
-- [DeepSeek Harness 插件](#dsh-plugin) · [本地安装](#dsh-install) · [插件运行、恢复与验证](docs/dsh-plugin.md)
+- [DeepSeek Harness 插件](#dsh-plugin) · [从 npm 安装](#dsh-install) · [插件运行、恢复与验证](docs/dsh-plugin.md)
 - [兼容：通用 Skill](#兼容通用-skill)
 - [横向对比](#横向对比) · [问题在哪](#问题在哪) · [它怎么工作](#它怎么工作) · [四个决策态](#四个决策态)
 - [两个走通实例](#两个走通实例)——一个在代码仓库里，一个在客服工单里
@@ -464,7 +464,7 @@ trace: [...]                  # 可重放
 
 ## 快速开始
 
-> **Skill 快速开始。** 这里安装的是通用纯提示词 **Skill**。DeepSeek Harness 插件请见 [本地安装](#dsh-install) 与 [docs/dsh-plugin.md](docs/dsh-plugin.md)。
+> **Skill 快速开始。** 这里安装的是通用纯提示词 **Skill**。DeepSeek Harness 插件请见 [从 npm 安装](#dsh-install) 与 [docs/dsh-plugin.md](docs/dsh-plugin.md)。
 
 无需安装，无需 API key，零依赖。它就是一个 skill。
 

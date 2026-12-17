@@ -69,7 +69,7 @@ or edit it in place. Open the check summary to find the first missed criterion a
 A DSH plugin affects the whole profile, so note how to disable or uninstall it first.
 安装插件影响整个 profile，请先记下停用或卸载方法。
 
-- [Local install steps and plugin overview](../README.md#dsh-install) · [中文](../README.zh-CN.md#dsh-install)
+- [npm install steps and plugin overview](../README.md#dsh-install) · [中文](../README.zh-CN.md#dsh-install)
 - [Plugin runtime, compatibility, recovery, and verification](dsh-plugin.md)
 
 ## The original Skill
