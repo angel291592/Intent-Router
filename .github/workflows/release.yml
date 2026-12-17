@@ -149,6 +149,7 @@ jobs:
           TAG: ${{ steps.meta.outputs.tag }}
           TGZ: ${{ steps.package.outputs.tarball }}
           SHA256: ${{ steps.package.outputs.sha256 }}
+          SIZE: ${{ steps.package.outputs.size }}
         run: |
           set -euo pipefail
           NOTES="docs/releases/$TAG.md"
@@ -165,16 +166,26 @@ jobs:
           fi
           # Only unpublished draft assets can be replaced while finalizing a release.
           gh release upload "$TAG" "$TGZ" --repo "$REPO" --clobber
-          ASSET_STATE=""
+          ASSET_VERIFIED=false
           for attempt in $(seq 1 30); do
-            ASSET_STATE="$(ASSET_NAME="$ASSET_NAME" gh release view "$TAG" --repo "$REPO" --json assets | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const a=JSON.parse(s).assets.find(x=>x.name===process.env.ASSET_NAME);if(a){console.log(`${a.state ?? ""} ${a.digest ?? ""}`)}})' || true)"
-            if [ "$ASSET_STATE" = "uploaded sha256:$SHA256" ]; then
+            if gh api "repos/$REPO/releases?per_page=100" \
+              | ASSET_NAME="$ASSET_NAME" SHA256="$SHA256" SIZE="$SIZE" node -e '
+                let s = "";
+                process.stdin.on("data", data => { s += data }).on("end", () => {
+                  const releases = JSON.parse(s);
+                  const release = releases.find(item => item.tag_name === process.env.TAG && item.draft === true);
+                  const asset = release && Array.isArray(release.assets) && release.assets.find(item => item.name === process.env.ASSET_NAME);
+                  const matches = asset && asset.state === "uploaded" && asset.size === Number(process.env.SIZE) && asset.digest === "sha256:" + process.env.SHA256;
+                  process.exit(matches ? 0 : 1);
+                });
+              '; then
+              ASSET_VERIFIED=true
               break
             fi
             echo "Waiting for uploaded draft asset metadata (attempt $attempt/30)"
             sleep 2
           done
-          if [ "$ASSET_STATE" != "uploaded sha256:$SHA256" ]; then
+          if [ "$ASSET_VERIFIED" != "true" ]; then
             echo "Draft asset verification failed: expected uploaded sha256:$SHA256" >&2
             exit 1
           fi
