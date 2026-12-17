@@ -19,6 +19,8 @@ This project follows semantic versioning from 1.0 onwards; 0.x releases may chan
 
 - Compare proposed changes before scrolling through the full list. Edit in place, see how the selected questioning mode works, and jump from the check summary to the first missed criterion. Confirm and Edit stay visible; removal and undo live under More. Rejecting a group shows the affected requirements first. No change to stored sessions or who can confirm a decision.
 - 先对照原意和 AI 建议，再看完整清单。可以就地修改、查看当前提问方式的说明，从核对概览跳到第一条不符的要求。确认和修改保持可见，删除、撤回收在「更多」里；否决一组要求前先列出受影响的内容。会话记录和确认权限不变。
+- Released to npm `latest` and GitHub Releases on 2026-12-17 as the same 13-file tarball, built from annotated tag `dsh-intent-router@1.1.0` by the GitHub Actions release workflow through npm Trusted Publishing with provenance.
+- 2026-12-17 已通过 GitHub Actions 的发布工作流、以 npm Trusted Publishing 和来源证明发布到 npm `latest` 与 GitHub Releases；两处为同一份由注解标签 `dsh-intent-router@1.1.0` 构建的 13 文件压缩包。
 
 ### dsh-intent-router 1.0.0 (DeepSeek Harness plugin)
 

@@ -5,7 +5,7 @@ plugin in this repository is `dsh-intent-router` 1.1.0 (MIT, targeting DeepSeek 
 `^0.3.0-rc.2`). The [npm versions](https://www.npmjs.com/package/dsh-intent-router?activeTab=versions)
 and [GitHub releases](https://github.com/angel291592/Intent-Router/releases) list published artifacts.
 Match the package version to its `dsh-intent-router@` tag, not the separate Skill's `v` tags.
-See [Status](#status-in-this-candidate).
+See [Release status](#release-status).
 
 The original prompt-only Skill in `skills/intent-router/` is a separate product. The plugin does
 not require it, install it, or write `.intent/` files. Both can be present in the same repository.
@@ -31,7 +31,7 @@ stage it from the same approved commit with `docs/npm/README.md` placed as the s
 `LICENSE`. The repository-root `README.zh-CN.md` is intentionally not added to the plugin-only
 package because the staged `README.md` already carries both languages. The 1.0.0 staged tarball
 and its contents were checked and installed in isolated profiles; the evidence is in
-[Status](#status-in-this-candidate).
+[Release status](#release-status).
 
 ### Automated releases
 
@@ -154,7 +154,7 @@ no intent is recorded yet until a goal actually exists.
 ## Interface behavior
 
 The following describes implemented behavior checked by source inspection and offline tests. The
-[status section](#status-in-this-candidate) separates what has and has not been verified in the
+[status section](#release-status) separates what has and has not been verified in the
 running desktop UI.
 
 The client registers:
@@ -270,10 +270,21 @@ old session is written when no main session is on screen.
 
 ## Local install, verification, and recovery
 
-### Status in this candidate
+### Release status
 
 As of **2026-12-17**, on Windows:
 
+- **Published 1.1.0:** npm `latest` is `dsh-intent-router@1.1.0`, and the public,
+  non-draft, non-prerelease, latest GitHub Release is `dsh-intent-router@1.1.0` on the annotated
+  tag at commit `c043d28fce9f7daf0091a6336733565acc627287`. npm and GitHub serve the same
+  13-file, 52,269-byte tarball with SHA-256
+  `73776929de04a8ca0418f6cb5678921448516e443ed6ad2ff008a86254f425b7`, matching the annotated
+  tag's `pack-content-sha256` `cf0e69b89c699cfa8b5aa96b69b4132efe5b0b918ae24286739f9d1c4203f398`.
+  The [release workflow run](https://github.com/angel291592/Intent-Router/actions/runs/50074763964)
+  completed every step. npm metadata names `GitHub Actions` as the OIDC publisher and its SLSA
+  provenance points to `.github/workflows/release.yml` at the tag. A fresh isolated DSH
+  `0.3.0-rc.3` profile installed `dsh-intent-router@1.1.0` from npm, composed the plugin layer,
+  matched the installed client bytes, and removed it cleanly.
 - **1.1.0:** All six runtime files passed syntax checks and the four Node suites passed
   **72/72**. These include source-aware comparisons, stale checks, grouped actions, and
   rejecting two drafts then restoring just the second. The staged 13-file archive installed
@@ -345,7 +356,7 @@ As of **2026-12-17**, on Windows:
 ### Install and inspect
 
 Use a recoverable profile for any trial. To install the 1.1.0 release, use the matching archive
-or `dsh plugin --profile <profile> add dsh-intent-router@1.1.0` once available on npm. To roll
+or `dsh plugin --profile <profile> add dsh-intent-router@1.1.0`. To roll
 back, disable the plugin and use the same manager to reinstall `dsh-intent-router@1.0.0`.
 Version `1.0.0` was installed and removed in isolated
 profiles through the installed DSH CLI, both from its tarball with

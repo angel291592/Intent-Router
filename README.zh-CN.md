@@ -68,7 +68,7 @@
 安装会影响所选配置下的所有会话。请使用可恢复的配置，并在 [npm](https://www.npmjs.com/package/dsh-intent-router) 或 [GitHub Releases](https://github.com/angel291592/Intent-Router/releases) 核对插件版本。
 
 1. 确认 DSH 符合清单范围 `^0.3.0-rc.2`（已在 `0.3.0-rc.3` 上实测），并记下停用或卸载这个包的方法。
-2. 在 npm 查到 1.1.0 后，用 `dsh plugin --profile <配置名> add dsh-intent-router@1.1.0` 安装，也可以在 DSH 插件管理中选择本地包。不要手改配置或复制文件进 DSH。
+2. 用 `dsh plugin --profile <配置名> add dsh-intent-router@1.1.0` 安装，也可以在 DSH 插件管理中选择本地包。不要手改配置或复制文件进 DSH。
 3. 开一个新会话，点输入框旁的入口。先试「写下目标」，再改其中一条，核对保存回执。
 4. 要移除时，在插件管理里停用或卸载 `dsh-intent-router`，并确认文字条、右栏、命令与工具都不再出现；原有会话仍留在 DSH。
 
