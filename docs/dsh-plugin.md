@@ -35,7 +35,8 @@ and its contents were checked and installed in isolated profiles; the evidence i
 
 ### Automated releases
 
-Pushing an annotated tag named `dsh-intent-router@<version>` on a commit
+Pushing an annotated tag named `dsh-intent-router@<stable-version>` (for example
+`dsh-intent-router@1.1.0`, without a prerelease suffix) on a commit
 already on `main` triggers `.github/workflows/release.yml`. The tag message must contain exactly
 one `pack-content-sha256:<64 hex>` line for the payload, computed by `scripts/release.mjs build`;
 `docs/releases/<tag>.md` supplies the public release notes. The workflow checks the tag commit,

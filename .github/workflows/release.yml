@@ -56,7 +56,7 @@ jobs:
           else
             TAG="$INPUT_TAG"
           fi
-          if [[ ! "$TAG" =~ ^dsh-intent-router@([0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?)$ ]]; then
+          if [[ ! "$TAG" =~ ^dsh-intent-router@([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
             echo "Invalid release tag: $TAG" >&2
             exit 1
           fi
@@ -213,5 +213,5 @@ jobs:
             exit 1
           fi
           gh release edit "$TAG" --repo "$REPO" --draft=false --title "$TAG" --notes-file "$NOTES" --latest
-          gh release view "$TAG" --repo "$REPO" --json tagName,isDraft,isPrerelease,isLatest,assets \
-            --jq '{tagName,isDraft,isPrerelease,isLatest,assets:[.assets[]|{name,size,digest,state}]}'
+          gh release view "$TAG" --repo "$REPO" --json tagName,isDraft,isPrerelease,assets \
+            --jq '{tagName,isDraft,isPrerelease,assets:[.assets[]|{name,size,digest,state}]}'
