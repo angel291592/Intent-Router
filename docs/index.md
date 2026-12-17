@@ -1,11 +1,17 @@
 # Intent-Router
 
-**Keep what you said, what the AI inferred, and what still needs checking side by side.**
+**Many turns in, do you still know what the AI thinks you want?**
+**聊了几十轮，你还知道 AI 以为你要什么吗？**
 
-Intent-Router is a DeepSeek Harness plugin for managing intent after the request: see a wrong
-assumption in the right-side pane, correct one requirement, and check the delivered result
-against what you asked for. The original prompt-only Skill remains available under
-[`skills/intent-router/`](../skills/intent-router/SKILL.md).
+See the outcomes, boundaries, and definition of done the AI has recorded. Correct what it got wrong and add what you’ve figured out. Keep one intent up to date to help AI follow your decisions, reduce guesswork and rework, and check the result against it.
+
+看见 AI 已记录的子目标、边界和完成标准。哪里理解偏了，直接改那一条；哪里想清楚了，就补进去。持续维护同一份意图，帮 AI 跟上你的决定、少猜少返工，再用它核对交付。
+
+Intent-Router is a DeepSeek Harness plugin for managing intent after the request: see what the
+AI has recorded in the pane, correct one requirement, and check the delivered result against the
+same intent. What you see is the understanding and proposed edits the AI has recorded, not its
+private thinking or step-by-step execution progress. The original prompt-only Skill remains
+available under [`skills/intent-router/`](../skills/intent-router/SKILL.md).
 
 ## The mistake to look for
 
@@ -33,35 +39,40 @@ Full walkthrough: [English](../README.md#example-weekly) · [简体中文](../RE
 ## Try the order-export example
 
 “Export checked rows only, no phone numbers, no code.” With 10 orders, 8 filtered, and 2 checked,
-testing only “the file downloads” still passes if all 10 are exported. Change the right-pane
-scope to filtered results and the acceptance example becomes the 8 filtered orders, not all 10,
-with no phone-number column and no code written.
+testing only “the file downloads” still passes if all 10 are exported. Halfway through, you do not
+have to scroll through the chat or blindly click Continue: change the scope item in the pane
+from “the 2 checked rows” to “the 8 filtered rows,” while “no phone numbers” and “no code” stay
+in place. The final check uses the updated scope: export the 8 filtered orders, not the 2 checked
+ones or all 10, with no phone-number column and no code written.
 
-「给订单页做一份导出方案，只导出勾选行，不含手机号，不写代码。」共 10 笔、筛选后 8 笔、勾选 2 笔时，只测“能下载”会让导出 10 笔也通过。把右栏范围改成筛选结果，验收样例就应从勾选的 2 笔改为筛选出的 8 笔，不是全部 10 笔，且仍无手机号列、不写任何代码。
+「给订单页做一份导出方案，只导出勾选行，不含手机号，不写代码。」共 10 笔、筛选后 8 笔、勾选 2 笔时，只测“能下载”会让导出 10 笔也通过。做到一半，不必翻遍聊天或盲点「继续」：在面板把范围从「勾选的 2 笔」改成「筛选出的 8 笔」，「不含手机号」「不写代码」保持不变。最终按更新后的范围验收：导出筛选出的 8 笔，不是勾选的 2 笔或全部 10 笔，且仍无手机号列、不写任何代码。
 
 Full walkthrough: [English](../README.md#example-coding) · [简体中文](../README.zh-CN.md#example-coding)
 
-These are illustrative examples, not real user testimonials or measured experiments. The plugin
-does not run your tests for you.
+These are illustrative examples, not real user testimonials or measured experiments.
 
-以上是示例场景，不是真实用户案例或实测；插件不替你运行测试。
+以上是示例场景，不是真实用户评价或对照数据。
 
-**See what you said, what the AI inferred, and what still needs checking. Intent-Router can’t
-catch every mistake. Verify important facts at the source.**
+**An AI check isn’t your acceptance: the plugin doesn’t run your tests, and important facts still need verification at the source.**
 
-**AI 有时会把没说过的要求当成你的决定，把没核实的猜测当成事实。把原话、依据和猜测分开，你就有机会在交付前发现这些问题。它不能识别所有错误，重要事实仍要查原始资料。**
+**AI 核对不等于你的验收：插件不替你跑测试，重要事实仍要查原始资料。**
 
 ## Install
 
-The plugin is a local candidate (`dsh-intent-router` 0.1.0) targeting DeepSeek Harness `^0.3.0-rc.2`.
-It was really installed through the plugin manager on DSH `0.3.0-rc.3` (`application: applied`,
-`warnings: []`), and is not yet published to npm or a plugin marketplace. Real-model correction,
-delivery checks, and screenshot-level visual acceptance are still in progress; the exact
-verification status is in [the plugin runtime and verification notes](dsh-plugin.md).
+The `dsh-intent-router` 1.0.0 release is prepared in this repository, targeting DeepSeek Harness
+`^0.3.0-rc.2`. The earlier 0.1.0 was installed through the plugin manager on DSH `0.3.0-rc.3`
+(`application: applied`, `warnings: []`). Version 1.0.0 passed 66 offline tests, an isolated
+tarball install on DSH `0.3.0-rc.3`, live browser checks of layout and interaction in Chinese and
+English, wide and narrow containers, and light and dark themes, and real-model spot checks on two
+configured routes for draft creation, clarification, corrections, and re-checks. It is not yet
+published to npm or a plugin marketplace. Live screen-reader announcements and pixel-level checks
+in the Electron desktop shell were not performed; see [the plugin runtime and verification notes](dsh-plugin.md).
 
-插件是本地候选包（`dsh-intent-router` 0.1.0，面向 DeepSeek Harness `^0.3.0-rc.2`），已经在
-DSH `0.3.0-rc.3` 上通过插件管理真实安装（`application: applied`、`warnings: []`），尚未发布到 npm 或插件市场。
-真实模型纠偏、交付核对和截图级外观验收仍在补做；具体状态见[插件运行与验证说明](dsh-plugin.md)。
+本仓库正在准备发布 `dsh-intent-router` 1.0.0，面向 DeepSeek Harness `^0.3.0-rc.2`。此前的
+0.1.0 已在 DSH `0.3.0-rc.3` 上通过插件管理真实安装（`application: applied`、`warnings: []`）。
+1.0.0 已通过 66 项离线测试、在 DSH `0.3.0-rc.3` 上的隔离包试装、真实浏览器中的中英文／宽窄容器／明暗主题布局与交互检查，
+以及两条配置模型路线上的真实草稿、澄清、纠偏与重新核对抽测；目前尚未发布到 npm 或插件市场。
+未进行真实读屏播报或 Electron 桌面壳的逐像素检查。具体状态见[插件运行与验证说明](dsh-plugin.md)。
 
 A DSH plugin affects the whole profile, so note how to disable or uninstall it first.
 安装插件影响整个 profile，请先记下停用或卸载方法。

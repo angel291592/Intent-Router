@@ -10,7 +10,7 @@ const read = relative => fs.readFileSync(path.join(root, relative), 'utf8')
 const exists = relative => fs.existsSync(path.join(root, relative))
 const plain = value => JSON.parse(JSON.stringify(value))
 
-function loadClientModule(innerWidth = 1200) {
+function loadClientModule(innerWidth = 1200, reactImpl) {
   const source = read('client.js')
   let loaded
   const sandbox = {
@@ -25,7 +25,7 @@ function loadClientModule(innerWidth = 1200) {
   }
   vm.createContext(sandbox)
   vm.runInContext(source, sandbox, { filename: 'client.js' })
-  const React = {
+  const React = reactImpl ?? {
     createElement() {},
     useState() {},
     useEffect() {},
@@ -62,7 +62,7 @@ function observable(initial) {
 
 function createClientRuntime(options = {}) {
   const innerWidth = options.innerWidth ?? 1200
-  const { id, module } = loadClientModule(innerWidth)
+  const { id, module } = loadClientModule(innerWidth, options.react)
   const registrations = []
   const tabTypes = []
   const localeDictionaries = {}
@@ -201,12 +201,13 @@ function createClientRuntime(options = {}) {
 test('manifest, patch, exports, files and icon form a local DSH bundle', () => {
   const pkg = JSON.parse(read('package.json'))
   assert.equal(pkg.name, 'dsh-intent-router')
-  assert.equal(pkg.version, '0.1.0')
-  assert.equal(pkg.private, true)
+  assert.equal(pkg.version, '1.0.0')
+  assert.equal(Object.hasOwn(pkg, 'private'), false)
   assert.equal(pkg.type, 'module')
   assert.equal(pkg.license, 'MIT')
+  assert.deepEqual(pkg.repository, { type: 'git', url: 'git+https://github.com/angel291592/Intent-Router.git' })
   assert.equal(pkg.engines.dsh, '^0.3.0-rc.2')
-  assert.equal(pkg.description.length > 20, true)
+  assert.equal(pkg.description, 'See and correct the AI’s understanding during long conversations, then check results against the same intent.')
   assert.equal(pkg.dependencies, undefined)
   assert.equal(pkg.peerDependencies, undefined)
   assert.equal(pkg.scripts, undefined)
@@ -240,13 +241,25 @@ test('locale resources are bilingual, user-facing only, and icon/detail conventi
   const zh = JSON.parse(read('locale/zh.json'))
   const en = JSON.parse(read('locale/en.json'))
   assert.equal(zh.meta.title, 'Intent-Router · 意图')
-  assert.equal(zh.meta.description, '看清 AI 理解的目标和边界，随时纠正并核对结果。')
+  assert.equal(zh.meta.description, '在长对话中看清并修正 AI 对任务的理解，再用同一份意图核对交付。')
   assert.equal(en.meta.title, 'Intent-Router · Intent')
-  assert.equal(en.meta.description.length > 20, true)
+  assert.equal(en.meta.description, 'See and correct the AI’s understanding during long conversations, then check results against the same intent.')
   assert.deepEqual(Object.keys(zh.meta).sort(), ['description', 'title'])
   assert.deepEqual(Object.keys(en.meta).sort(), ['description', 'title'])
   assert.equal(zh.meta.title.includes('Intent-Router'), true)
   assert.equal(en.meta.title.includes('Intent-Router'), true)
+  // The plugin-only package README is bilingual, avoids the old Skill install, and keeps the public boundary.
+  assert.equal(exists('docs/npm/README.md'), true)
+  const npmReadme = read('docs/npm/README.md')
+  assert.match(npmReadme, /^\*\*Many turns in, do you still know what the AI thinks you want\?\*\*$/mu)
+  assert.match(npmReadme, /^\*\*聊了几十轮，你还知道 AI 以为你要什么吗？\*\*$/mu)
+  assert.equal(npmReadme.includes(zh.meta.description), true)
+  assert.equal(npmReadme.includes(en.meta.description), true)
+  assert.equal(npmReadme.includes('看见 AI 已记录的子目标、边界和完成标准。哪里理解偏了，直接改那一条；哪里想清楚了，就补进去。持续维护同一份意图，帮 AI 跟上你的决定、少猜少返工，再用它核对交付。'), true)
+  assert.equal(npmReadme.includes('See the outcomes, boundaries, and definition of done the AI has recorded. Correct what it got wrong and add what you’ve figured out. Keep one intent up to date to help AI follow your decisions, reduce guesswork and rework, and check the result against it.'), true)
+  assert.equal(npmReadme.includes('**AI 核对不等于你的验收：插件不替你跑测试，重要事实仍要查原始资料。**'), true)
+  assert.equal(npmReadme.includes('**An AI check isn’t your acceptance: the plugin doesn’t run your tests, and important facts still need verification at the source.**'), true)
+  assert.equal(npmReadme.includes('npx skills add'), false)
   const client = read('client.js')
   assert.match(client, /title: 'Intent-Router · 意图'/u)
   assert.match(client, /subtitle: '看清 AI 理解的目标和边界，随时纠正并核对结果'/u)
@@ -521,4 +534,548 @@ test('failed auto-open is not retried; disposing resources removes subscriptions
 test('bundle documentation entry points exist', () => {
   assert.equal(exists('README.md'), true)
   assert.equal(exists('docs/index.md'), true)
+})
+
+// The helpers below render component functions with lightweight hook
+// stand-ins into a plain tree. They assert text, props, handlers and CSS
+// source only; they are not a browser and measure no layout or pixels.
+function createHookReact() {
+  let current = null
+  const React = {
+    Fragment: 'Fragment',
+    createElement(type, props, ...children) {
+      return { type, props: props ?? {}, children }
+    },
+    useState(initial) {
+      const ctx = current
+      const index = ctx.cursor++
+      if (!(index in ctx.state)) ctx.state[index] = typeof initial === 'function' ? initial() : initial
+      return [ctx.state[index], next => { ctx.state[index] = typeof next === 'function' ? next(ctx.state[index]) : next }]
+    },
+    useEffect() { current.cursor++ },
+    useRef(initial) {
+      const ctx = current
+      const index = ctx.cursor++
+      if (!(index in ctx.state)) ctx.state[index] = { current: initial }
+      return ctx.state[index]
+    },
+    useMemo(factory) { current.cursor++; return factory() },
+    useCallback(callback) { current.cursor++; return callback },
+    useId() { current.cursor++; return ':r0:' },
+  }
+  const normalize = value => {
+    if (value === null || value === undefined || typeof value === 'boolean') return []
+    if (Array.isArray(value)) return value.flatMap(item => normalize(item))
+    if (typeof value === 'string' || typeof value === 'number') return [String(value)]
+    if (typeof value !== 'object' || !('type' in value)) return []
+    const { type, props, children } = value
+    if (type === React.Fragment) return children.flatMap(item => normalize(item))
+    if (typeof type === 'function') {
+      const previous = current
+      current = { cursor: 0, state: [] }
+      let output
+      try {
+        output = type({ ...props, children: children.length === 0 ? undefined : children.length === 1 ? children[0] : children })
+      } finally {
+        current = previous
+      }
+      return normalize(output)
+    }
+    return [{ tag: type, props: props ?? {}, children: children.flatMap(item => normalize(item)) }]
+  }
+  return { React, render: component => normalize(component)[0] ?? null }
+}
+
+function nodeText(node) {
+  if (node === null || node === undefined) return ''
+  if (typeof node === 'string') return node
+  return node.children.map(nodeText).join('')
+}
+
+function findAll(node, predicate, out = []) {
+  if (node === null || node === undefined || typeof node === 'string') return out
+  if (predicate(node)) out.push(node)
+  for (const child of node.children) findAll(child, predicate, out)
+  return out
+}
+
+function hasClass(node, name) {
+  return typeof node?.props?.className === 'string' && node.props.className.split(/\s+/u).includes(name)
+}
+
+function findByClass(node, name) {
+  return findAll(node, candidate => hasClass(candidate, name))[0] ?? null
+}
+
+function byTag(node, tag) {
+  return findAll(node, candidate => candidate.tag === tag)
+}
+
+function createRenderFixture(options = {}) {
+  const { React, render } = createHookReact()
+  const runtime = createClientRuntime({ ...options, react: React })
+  const dictionaries = runtime.localeDictionaries.intentRouter
+  const locale = options.locale ?? 'zh'
+  const t = (key, params) => {
+    let value = dictionaries[locale][key] ?? key
+    if (params !== undefined) {
+      value = value.replace(/\{([a-zA-Z0-9_]+)\}/gu, (match, name) => params[name] === undefined ? match : String(params[name]))
+    }
+    return value
+  }
+  return { runtime, React, render, t, dictionaries, locale }
+}
+
+function renderDock(fixture, options = {}) {
+  const sessionId = 'sessionId' in options ? options.sessionId : 'session-1'
+  const injected = fixture.runtime.dockInjected(sessionId)
+  const props = {
+    sessionId,
+    useProjection: name => name === 'inbox' ? options.inbox : options.view,
+    useSession: selector => selector({ running: options.running === true }),
+    usePaneVisible: selector => selector(injected.hooks.paneVisible.getSnapshot()),
+    useInlineOpen: selector => selector(injected.hooks.inlineOpen.getSnapshot()),
+    t: fixture.t,
+    send: options.send ?? injected.send,
+    openManual: options.openManual ?? injected.openManual,
+    closeInline: injected.closeInline,
+  }
+  return fixture.render(fixture.React.createElement(fixture.runtime.dock.component, props))
+}
+
+function renderPanel(fixture, options = {}) {
+  const sessionId = 'sessionId' in options ? options.sessionId : 'session-1'
+  const injected = fixture.runtime.panelInjected(sessionId)
+  const props = {
+    sessionId,
+    useProjection: name => name === 'inbox' ? options.inbox : options.view,
+    useSession: selector => selector({ running: options.running === true }),
+    useTabInfo: () => options.tabInfo ?? { tab: { visible: true }, sidebar: { expanded: false } },
+    t: fixture.t,
+    visibility: injected.visibility,
+    send: options.send ?? injected.send,
+    reportSidebarState: injected.reportSidebarState,
+  }
+  return fixture.render(fixture.React.createElement(fixture.runtime.panel.component, props))
+}
+
+function makeView(overrides = {}) {
+  return {
+    mode: 'balance',
+    rev: 1,
+    contentRev: 1,
+    hasRequest: false,
+    items: [],
+    proposals: [],
+    checks: [],
+    history: [],
+    ...overrides,
+  }
+}
+
+function goalItem(source = 'ai', text = '给订单页做一份导出方案', overrides = {}) {
+  return { id: 'goal-1', kind: 'goal', text, source, locked: false, rev: 1, ...overrides }
+}
+
+function cssText(tree) {
+  const style = findAll(tree, node => node.tag === 'style')[0]
+  assert.ok(style, 'rendered tree contains the stylesheet')
+  return nodeText(style)
+}
+
+function cssDeclarations(css, selector) {
+  return [...css.matchAll(/([^{}]+)\{([^{}]*)\}/gu)]
+    .filter(match => match[1].split(',').some(part => part.trim() === selector))
+    .map(match => match[2])
+    .join(' ')
+}
+
+function cssBlock(css, prelude) {
+  const start = css.indexOf(prelude)
+  if (start < 0) return ''
+  const open = css.indexOf('{', start + prelude.length - 1)
+  if (open < 0) return ''
+  let depth = 0
+  for (let index = open; index < css.length; index += 1) {
+    if (css[index] === '{') depth += 1
+    else if (css[index] === '}') {
+      depth -= 1
+      if (depth === 0) return css.slice(open + 1, index)
+    }
+  }
+  return ''
+}
+
+test('client dictionaries carry the exact bilingual onboarding copy and source labels', () => {
+  const runtime = createClientRuntime()
+  const { zh, en } = runtime.localeDictionaries.intentRouter
+  assert.deepEqual(Object.keys(zh).sort(), Object.keys(en).sort())
+  const copy = {
+    'dock.refineWide': ['优化意图，少走弯路', 'Refine intent, cut rework'],
+    'dock.refineShort': ['优化意图', 'Refine intent'],
+    'dock.notRecorded': ['尚未记录意图', 'No intent recorded yet'],
+    'empty.draftGuide': ['说清任务后，AI 可以先写一份草稿，你也可以自己写。', 'Once the task is clear, AI can draft a starting point. You can also write your own.'],
+    'value.title': ['别只点「继续」。先看清 AI 理解了什么。', 'Don’t just click Continue. See what the AI understood.'],
+    'value.body': [
+      '看见 AI 已记录的子目标、边界和完成标准。哪里理解偏了，直接改那一条；哪里想清楚了，就补进去。持续维护同一份意图，帮 AI 跟上你的决定、少猜少返工，再用它核对交付。',
+      'See the outcomes, boundaries, and definition of done the AI has recorded. Correct what it got wrong and add what you’ve figured out. Keep one intent up to date to help AI follow your decisions, reduce guesswork and rework, and check the result against it.',
+    ],
+  }
+  for (const [key, [zhText, enText]] of Object.entries(copy)) {
+    assert.equal(zh[key], zhText, `zh.${key}`)
+    assert.equal(en[key], enText, `en.${key}`)
+  }
+  assert.equal(zh['source.ai'], 'AI 暂定')
+  assert.equal(en['source.ai'], 'AI draft')
+  assert.equal(zh['source.user'], '你说过')
+  assert.equal(en['source.user'], 'You said')
+  assert.equal(zh['source.confirmed'], '已确认')
+  assert.equal(en['source.confirmed'], 'Confirmed')
+  assert.equal(zh['source.verified'], '已查到')
+  assert.equal(en['source.verified'], 'Verified')
+  assert.equal(zh['dock.prefix'], '意图：')
+  assert.equal(en['dock.prefix'], 'Intent: ')
+  assert.equal(zh['dock.noGoal'], '还没有目标')
+  assert.equal(en['dock.noGoal'], 'No goal yet')
+  assert.equal(zh['dock.divergence'], '有分歧')
+  assert.equal(en['dock.divergence'], 'Needs review')
+  assert.equal(zh['dock.loading'], '载入中…')
+  assert.equal(en['dock.loading'], 'Loading…')
+  assert.equal(zh['dock.start'], '开始对话后可切换')
+  assert.equal(en['dock.start'], 'Start a conversation to switch modes')
+  for (const [locale, dict] of Object.entries({ zh, en })) {
+    for (const [key, value] of Object.entries(dict)) {
+      assert.doesNotMatch(value, /正在(?:总结|生成|整理)|summari[sz]ing/iu, `${locale}.${key}`)
+    }
+  }
+})
+
+test('dock renders no-session, loading, unrecorded and AI draft states in both languages', () => {
+  const longGoalByLocale = {
+    zh: '给订单页做一份导出方案，只导出勾选行，不含手机号，不写代码，并在方案里说明字段映射、权限范围、失败重试、导出文件命名规则以及对账核验方式，同时保留现有筛选条件与分页行为的完整说明和验收步骤。',
+    en: 'Draft an export plan for the orders page that exports only checked rows, excludes phone numbers, writes no code, and explains field mapping, permissions, retries, file naming, reconciliation checks, and acceptance steps.',
+  }
+  const longBoundaryByLocale = {
+    zh: '不含手机号、不写代码、不改动现有导出模板，并在方案中逐项说明每条边界对应的验收方式和分工，避免后续执行时遗漏。',
+    en: 'Exclude phone numbers, write no code, keep the existing export template unchanged, and explain how each boundary will be checked before anyone starts implementation work.',
+  }
+  for (const locale of ['zh', 'en']) {
+    const fixture = createRenderFixture({ locale })
+    const dict = fixture.dictionaries[locale]
+    const longGoal = longGoalByLocale[locale]
+    const longBoundary = longBoundaryByLocale[locale]
+    assert.ok(longGoal.length > 80, 'the fixture goal is longer than the old 80-character cut')
+    assert.ok(longBoundary.length > 50, 'the fixture boundary is longer than the old 50-character cut')
+
+    // No session: the original guidance stays and nothing can be written or opened.
+    const noSession = renderDock(fixture, { sessionId: undefined })
+    assert.ok(hasClass(noSession, 'ir-dock-root'))
+    assert.equal(nodeText(findByClass(noSession, 'ir-dock-prefix')), dict['dock.prefix'])
+    assert.equal(nodeText(findByClass(noSession, 'ir-dock-text')), dict['dock.start'])
+    assert.equal(findByClass(noSession, 'ir-dock-source'), null)
+    assert.equal(findByClass(noSession, 'ir-dock-open').props.disabled, true)
+    assert.equal(findByClass(noSession, 'ir-dock-mode').props.disabled, true)
+    const entry = findByClass(noSession, 'ir-dock-open')
+    assert.equal(nodeText(findByClass(entry, 'ir-dock-cta-wide')), dict['dock.refineWide'])
+    assert.equal(nodeText(findByClass(entry, 'ir-dock-cta-short')), dict['dock.refineShort'])
+    // A stale projection never turns the no-session guidance into a writable or actionable intent.
+    const noSessionWithView = renderDock(fixture, {
+      sessionId: undefined,
+      view: makeView({
+        hasRequest: true,
+        items: [goalItem('ai', longGoal)],
+        proposals: [{ itemId: 'goal-1', before: '旧目标', after: longGoal, why: '待决' }],
+      }),
+    })
+    assert.equal(nodeText(findByClass(noSessionWithView, 'ir-dock-text')), dict['dock.start'])
+    assert.equal(findByClass(noSessionWithView, 'ir-dock-source'), null)
+    assert.equal(findByClass(noSessionWithView, 'ir-dock-pending'), null)
+    assert.equal(findByClass(noSessionWithView, 'ir-dock-open').props.disabled, true)
+    assert.equal(findByClass(noSessionWithView, 'ir-dock-mode').props.disabled, true)
+
+    // Session without a view yet: the original loading copy stays.
+    const loading = renderDock(fixture, { view: undefined })
+    assert.equal(nodeText(findByClass(loading, 'ir-dock-text')), dict['dock.loading'])
+    assert.equal(findByClass(loading, 'ir-dock-source'), null)
+    assert.equal(findByClass(loading, 'ir-dock-open').props.disabled, false)
+    assert.equal(findByClass(loading, 'ir-dock-mode').props.disabled, true)
+
+    // No request yet: the original no-goal copy, editable mode selector once ready.
+    const idle = renderDock(fixture, { view: makeView({ hasRequest: false }) })
+    assert.equal(nodeText(findByClass(idle, 'ir-dock-text')), dict['dock.noGoal'])
+    assert.equal(findByClass(idle, 'ir-dock-source'), null)
+    const idleSelect = findByClass(idle, 'ir-dock-mode')
+    assert.equal(idleSelect.props.disabled, false)
+    assert.equal(idleSelect.props.value, 'balance')
+    assert.deepEqual(idleSelect.children.map(nodeText), [dict['mode.deep'], dict['mode.balance'], dict['mode.low']])
+
+    // First message exists but no goal recorded: an honest recorded-state label, no made-up progress.
+    const requested = renderDock(fixture, { view: makeView({ hasRequest: true }) })
+    assert.equal(nodeText(findByClass(requested, 'ir-dock-text')), dict['dock.notRecorded'])
+    assert.equal(findByClass(requested, 'ir-dock-source'), null)
+    assert.doesNotMatch(nodeText(requested), /正在(?:总结|生成|整理)|summari[sz]ing/iu)
+
+    // Goal text is kept whole in the DOM; CSS, not character slicing, truncates it visually.
+    for (const source of ['user', 'confirmed', 'verified', 'ai']) {
+      const aiGate = renderDock(fixture, { view: makeView({ hasRequest: true, items: [goalItem(source, longGoal)] }) })
+      const summary = findByClass(aiGate, 'ir-dock-text')
+      assert.equal(nodeText(summary), longGoal, `${locale}/${source}`)
+      assert.equal(summary.props.title, longGoal, `${locale}/${source}`)
+      assert.equal(nodeText(summary).includes('…'), false, `${locale}/${source}`)
+      const badge = findByClass(aiGate, 'ir-dock-source')
+      assert.equal(nodeText(badge), dict[`source.${source}`], `${locale}/${source}`)
+      assert.equal(hasClass(badge, `ir-source-${source}`), true, `${locale}/${source}`)
+      assert.equal(findByClass(aiGate, 'ir-dock-pending'), null)
+    }
+    const draft = renderDock(fixture, { view: makeView({ hasRequest: true, items: [goalItem('ai', longGoal)] }) })
+    assert.equal(nodeText(findByClass(draft, 'ir-dock-source')), locale === 'zh' ? 'AI 暂定' : 'AI draft')
+
+    // Boundaries are not cut at 50 characters either.
+    const withBoundary = renderDock(fixture, {
+      view: makeView({
+        hasRequest: true,
+        items: [
+          goalItem('ai', longGoal),
+          { id: 'boundary-1', kind: 'boundary', text: longBoundary, source: 'ai', locked: false, rev: 1 },
+        ],
+      }),
+    })
+    assert.equal(nodeText(findByClass(withBoundary, 'ir-dock-text')), `${longGoal} · ${longBoundary}`)
+
+    // Pending work is its own node after the ellipsized summary, never swallowed by it.
+    const proposals = [{ itemId: 'goal-1', before: '旧目标', after: longGoal, why: '用户确认修改' }]
+    const pendingTree = renderDock(fixture, {
+      view: makeView({ hasRequest: true, items: [goalItem('ai', longGoal)], proposals }),
+    })
+    const pending = findByClass(pendingTree, 'ir-dock-pending')
+    assert.ok(pending)
+    assert.equal(nodeText(pending), dict['dock.divergence'])
+    const main = findByClass(pendingTree, 'ir-dock-main')
+    const summaryNode = findByClass(pendingTree, 'ir-dock-text')
+    assert.equal(nodeText(summaryNode), longGoal)
+    assert.equal(nodeText(summaryNode).includes(dict['dock.divergence']), false)
+    assert.ok(main.children.indexOf(pending) > main.children.indexOf(summaryNode))
+    assert.equal(nodeText(main), `${dict['dock.prefix']}${dict['source.ai']}${longGoal}${dict['dock.divergence']}`)
+    const freshProposals = makeView({ hasRequest: true, items: [goalItem('ai', longGoal)], proposals })
+
+    // An already visible panel suppresses the dock so the entry is not repeated.
+    fixture.runtime.panelInjected('session-1').visibility.enterPane('session-1')
+    assert.equal(renderDock(fixture, { view: freshProposals }), null)
+    fixture.runtime.panelInjected('session-1').visibility.leavePane('session-1')
+    assert.ok(findByClass(renderDock(fixture, { view: freshProposals }), 'ir-dock'))
+    fixture.runtime.dispose()
+  }
+})
+
+test('dock entry button reuses openManual without sending intent and falls back inline when needed', async () => {
+  const fixture = createRenderFixture({ innerWidth: 1300 })
+  const runtime = fixture.runtime
+  const view = makeView({ hasRequest: true, items: [goalItem('ai', '给订单页做一份导出方案')] })
+  let sendCalls = 0
+  const send = () => {
+    sendCalls += 1
+    return Promise.resolve({ ok: true })
+  }
+  runtime.sidebar.mounted.set('session-1')
+  const tree = renderDock(fixture, { view, send })
+  const button = findByClass(tree, 'ir-dock-open')
+  assert.equal(typeof button.props.onClick, 'function')
+  button.props.onClick()
+  await Promise.resolve()
+  assert.deepEqual(plain(runtime.sidebar.opened.at(-1)), { mode: 'open', kind: 'intent-router', opts: { revealIfOpened: true } })
+  assert.equal(runtime.dockInjected('session-1').hooks.inlineOpen.getSnapshot(), false)
+  assert.equal(sendCalls, 0)
+  assert.equal(runtime.remoteCalls.length, 0)
+
+  // A failing tab service falls back to the inline body for the same session.
+  runtime.sidebar.openTab = () => { throw new Error('tab type missing') }
+  const failingTree = renderDock(fixture, { view, send })
+  findByClass(failingTree, 'ir-dock-open').props.onClick()
+  assert.equal(runtime.dockInjected('session-1').hooks.inlineOpen.getSnapshot(), true)
+  assert.equal(runtime.remoteCalls.length, 0)
+  assert.equal(sendCalls, 0)
+  const inlineTree = renderDock(fixture, { view, send })
+  assert.ok(hasClass(inlineTree, 'ir-dock-inline'))
+  assert.equal(findByClass(inlineTree, 'ir-dock'), null)
+  assert.ok(findByClass(inlineTree, 'ir-inline'))
+  assert.equal(sendCalls, 0)
+
+  // Seeing the real pane clears the fallback and suppresses the dock.
+  runtime.panelInjected('session-1').visibility.enterPane('session-1')
+  assert.equal(runtime.dockInjected('session-1').hooks.inlineOpen.getSnapshot(), false)
+  assert.equal(renderDock(fixture, { view, send }), null)
+  runtime.panelInjected('session-1').visibility.leavePane('session-1')
+
+  // Another session in the foreground never opens that session's sidebar for this one.
+  runtime.sidebar.mounted.set('session-2')
+  const openedBefore = runtime.sidebar.opened.length
+  const backgroundTree = renderDock(fixture, { view, send })
+  findByClass(backgroundTree, 'ir-dock-open').props.onClick()
+  assert.equal(runtime.sidebar.opened.length, openedBefore)
+  assert.equal(runtime.dockInjected('session-1').hooks.inlineOpen.getSnapshot(), true)
+  assert.equal(sendCalls, 0)
+  assert.equal(runtime.remoteCalls.length, 0)
+
+  // Missing sidebar services: the dock still registers and its entry falls back inline.
+  const noSidebar = createRenderFixture({ noSidebar: true })
+  const noSidebarTree = renderDock(noSidebar, { view, send })
+  findByClass(noSidebarTree, 'ir-dock-open').props.onClick()
+  assert.equal(noSidebar.runtime.dockInjected('session-1').hooks.inlineOpen.getSnapshot(), true)
+  assert.equal(noSidebar.runtime.registrations.length, 1)
+  assert.equal(noSidebar.runtime.tabTypes.length, 0)
+  assert.equal(sendCalls, 0)
+  assert.equal(noSidebar.runtime.remoteCalls.length, 0)
+  runtime.dispose()
+  noSidebar.runtime.dispose()
+})
+
+test('dock keeps the existing mode selector options and sends only when a mode is selected', async () => {
+  const fixture = createRenderFixture()
+  const runtime = fixture.runtime
+  const view = makeView({ hasRequest: true, items: [goalItem('ai', '给订单页做一份导出方案')], mode: 'balance', rev: 4 })
+  const tree = renderDock(fixture, { view })
+  const select = findByClass(tree, 'ir-dock-mode')
+  assert.equal(select.props.disabled, false)
+  assert.equal(select.props.value, 'balance')
+  assert.deepEqual(select.children.map(nodeText), ['深问', '平衡', '少问'])
+  assert.deepEqual(select.children.map(option => option.props.value), ['deep', 'balance', 'low'])
+  assert.equal(runtime.remoteCalls.length, 0)
+  select.props.onChange({ target: { value: 'deep' } })
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(runtime.remoteCalls.length, 1)
+  assert.equal(runtime.remoteCalls[0].sessionId, 'session-1')
+  const payload = JSON.parse(runtime.remoteCalls[0].line.slice('/ir-intent '.length))
+  assert.equal(payload.action, 'mode')
+  assert.equal(payload.value, 'deep')
+  assert.equal(payload.baseRev, 4)
+  assert.equal(typeof payload.opId, 'string')
+  runtime.dispose()
+})
+
+test('dock CSS queries the actual dock container for the 3fr/2fr split, ellipsis, short label and wrapping', () => {
+  const fixture = createRenderFixture()
+  const tree = renderDock(fixture, { view: makeView({ hasRequest: true, items: [goalItem('ai', '给订单页做一份导出方案')] }) })
+  const css = cssText(tree)
+  assert.match(cssDeclarations(css, '.ir-root'), /container-type:\s*inline-size/u)
+  assert.match(cssDeclarations(css, '.ir-dock-root'), /container-name:\s*ir-dock/u)
+  const dock = cssDeclarations(css, '.ir-dock')
+  assert.match(dock, /display:\s*grid/u)
+  const tracks = dock.match(/grid-template-columns:\s*minmax\(0,\s*(\d+)fr\)\s+minmax\(0,\s*(\d+)fr\)/u)
+  assert.ok(tracks, 'the wide dock uses two fr tracks with zero minimums')
+  // Declared track ratio only (3fr / (3fr + 2fr) = 0.6); this test computes no rendered width.
+  assert.equal(Number(tracks[1]) / (Number(tracks[1]) + Number(tracks[2])), 0.6)
+  assert.match(cssDeclarations(css, '.ir-dock-main'), /min-width:\s*0/u)
+  assert.match(cssDeclarations(css, '.ir-dock-prefix'), /flex:\s*0 0 auto/u)
+  assert.match(cssDeclarations(css, '.ir-dock-source'), /flex:\s*0 0 auto/u)
+  const summary = cssDeclarations(css, '.ir-dock-text')
+  assert.match(summary, /min-width:\s*0/u)
+  assert.match(summary, /overflow:\s*hidden/u)
+  assert.match(summary, /white-space:\s*nowrap/u)
+  assert.match(summary, /text-overflow:\s*ellipsis/u)
+  assert.doesNotMatch(summary, /display:\s*-webkit-box/u)
+  for (const selector of ['.ir-dock-prefix', '.ir-dock-source', '.ir-dock-pending', '.ir-dock-open', '.ir-dock-mode']) {
+    assert.doesNotMatch(cssDeclarations(css, selector), /text-overflow:\s*ellipsis|overflow:\s*hidden/u, selector)
+  }
+  const pending = cssDeclarations(css, '.ir-dock-pending')
+  assert.match(pending, /flex:\s*0 0 auto/u)
+  assert.match(pending, /white-space:\s*nowrap/u)
+  const side = cssDeclarations(css, '.ir-dock-side')
+  assert.match(side, /flex-wrap:\s*wrap/u)
+  assert.match(side, /min-width:\s*0/u)
+  assert.match(cssDeclarations(css, '.ir-dock-mode'), /max-width:\s*8em/u)
+  assert.match(cssDeclarations(css, '.ir-dock-mode'), /min-width:\s*0/u)
+  assert.match(cssDeclarations(css, '.ir-dock-open'), /flex:\s*0 0 auto/u)
+  assert.match(cssDeclarations(css, '.ir-dock-open'), /white-space:\s*nowrap/u)
+  assert.match(cssDeclarations(css, '.ir-dock-cta-short'), /display:\s*none/u)
+
+  // Narrow container: the wide label is hidden and the short label takes its place.
+  const narrow = cssBlock(css, '@container ir-dock (max-width: 600px)')
+  assert.notEqual(narrow, '')
+  assert.match(cssDeclarations(narrow, '.ir-dock-cta-wide'), /display:\s*none/u)
+  assert.match(cssDeclarations(narrow, '.ir-dock-cta-short'), /display:\s*inline/u)
+  // Tightest container: one column for summary + controls, controls may wrap.
+  const tight = cssBlock(css, '@container ir-dock (max-width: 520px)')
+  assert.notEqual(tight, '')
+  assert.match(cssDeclarations(tight, '.ir-dock'), /grid-template-columns:\s*minmax\(0,\s*1fr\)/u)
+  assert.match(cssDeclarations(tight, '.ir-dock-side'), /justify-content:\s*flex-start/u)
+
+  // The pre-existing mode switch query and focus-visible rules are still present.
+  assert.notEqual(cssBlock(css, '@container (max-width: 380px)'), '')
+  assert.match(css, /\.ir-root button:focus-visible/u)
+  fixture.runtime.dispose()
+})
+
+test('panel empty state shows the draft guide and keeps write-goal; the value block sits below the goal', () => {
+  for (const locale of ['zh', 'en']) {
+    const fixture = createRenderFixture({ locale })
+    const dict = fixture.dictionaries[locale]
+
+    // Loading keeps its original label and adds neither guide nor value block.
+    const loadingPanel = renderPanel(fixture, { view: undefined })
+    assert.equal(nodeText(findByClass(loadingPanel, 'ir-empty-title')), dict['loading'])
+    assert.equal(findByClass(loadingPanel, 'ir-empty-guide'), null)
+    assert.equal(findByClass(loadingPanel, 'ir-value'), null)
+
+    // Empty panel: write-goal stays available, with the new draft guide above it.
+    const empty = renderPanel(fixture, { view: makeView({ hasRequest: false }) })
+    assert.equal(nodeText(findByClass(empty, 'ir-empty-title')), dict['empty.noGoal'])
+    assert.equal(nodeText(findByClass(empty, 'ir-empty-guide')), dict['empty.draftGuide'])
+    const writeGoal = findAll(empty, node => node.tag === 'button' && nodeText(node) === dict['empty.writeGoal'])
+    assert.equal(writeGoal.length, 1)
+    assert.equal(writeGoal[0].props.disabled, false)
+    assert.equal(typeof writeGoal[0].props.onClick, 'function')
+    const emptyScroll = findByClass(empty, 'ir-scroll')
+    const emptyKeys = emptyScroll.children.map(child => child.props?.key)
+    assert.ok(emptyKeys.indexOf('value') > emptyKeys.indexOf('goal-empty'))
+
+    // First message without a goal: honest title, gap hint, draft guide, still writable.
+    const waiting = renderPanel(fixture, { view: makeView({ hasRequest: true }) })
+    assert.equal(nodeText(findByClass(waiting, 'ir-empty-title')), dict['empty.noUnderstanding'])
+    assert.equal(nodeText(findByClass(waiting, 'ir-empty-guide')), dict['empty.draftGuide'])
+    assert.equal(findAll(waiting, node => node.tag === 'button' && nodeText(node) === dict['empty.writeGoal']).length, 1)
+    assert.doesNotMatch(nodeText(waiting), /正在(?:总结|生成|整理)|summari[sz]ing/iu)
+
+    // Goal present: the value block follows the goal section in the scrolling body.
+    const goalText = locale === 'zh' ? '给订单页做一份导出方案，只导出勾选行' : 'Draft an export plan for the orders page; export only checked rows'
+    const view = makeView({ hasRequest: true, items: [goalItem('ai', goalText)], proposals: [] })
+    const panel = renderPanel(fixture, { view })
+    const scroll = findByClass(panel, 'ir-scroll')
+    const keys = scroll.children.map(child => child.props?.key)
+    assert.ok(keys.indexOf('value') > keys.indexOf('goal-section'))
+    assert.ok(keys.indexOf('value') > keys.indexOf('add-actions'), 'the value block stays below editing controls')
+    const goalNode = findByClass(panel, 'ir-item-goal')
+    assert.ok(goalNode)
+    const badge = findByClass(goalNode, 'ir-source')
+    assert.equal(nodeText(badge), dict['source.ai'])
+    assert.ok(hasClass(badge, 'ir-source-ai'))
+
+    // The value block is a compact, non-interactive, in-flow sibling: title + one paragraph only.
+    const value = findByClass(panel, 'ir-value')
+    assert.ok(value)
+    assert.equal(nodeText(findByClass(value, 'ir-value-title')), dict['value.title'])
+    assert.equal(nodeText(findByClass(value, 'ir-value-body')), dict['value.body'])
+    assert.equal(value.children.length, 2)
+    assert.equal(byTag(value, 'a').length + byTag(value, 'button').length + byTag(value, 'textarea').length, 0)
+    const css = cssText(panel)
+    const valueRule = cssDeclarations(css, '.ir-value')
+    assert.notEqual(valueRule, '')
+    assert.doesNotMatch(valueRule, /position:\s*(?:fixed|absolute|sticky)|z-index/u)
+    assert.equal(findAll(panel, node => hasClass(node, 'ir-value')).length, 1)
+
+    // Existing three-way mode radios and per-item controls still render alongside it.
+    const radios = findAll(findByClass(panel, 'ir-modes-wide'), node => node.tag === 'input')
+    assert.deepEqual(radios.map(radio => radio.props.value), ['deep', 'balance', 'low'])
+    assert.equal(findAll(goalNode, node => node.tag === 'button').length >= 2, true)
+    fixture.runtime.dispose()
+  }
+})
+
+test('shortText stays only on the non-dock summaries; dock sources its copy from the dictionaries', () => {
+  const client = read('client.js')
+  const calls = [...client.matchAll(/(?<!function )shortText\(([^)]*)\)/gu)].map(match => match[1]).sort()
+  assert.deepEqual(calls, ['item.text, 100', 'outcome.text, 60', 'parentTitle, 60'])
+  const dockSource = client.slice(client.indexOf('function IntentDock'), client.indexOf("inject: ['slots', 'locale']"))
+  assert.ok(dockSource.length > 0)
+  assert.doesNotMatch(dockSource, /shortText\(/u)
+  assert.doesNotMatch(client, /正在总结|正在生成|AI is summarizing/iu)
 })

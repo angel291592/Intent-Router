@@ -1,10 +1,11 @@
 # Intent-Router for DeepSeek Harness (plugin)
 
 This page is the module guide for the DeepSeek Harness (DSH) plugin in this repository. The
-plugin is a **local candidate**: package name `dsh-intent-router`, version `0.1.0`, license MIT,
-targeting DeepSeek Harness `^0.3.0-rc.2`. It has been installed through the plugin manager on DSH
-`0.3.0-rc.3` (see [Status](#status-in-this-candidate)). It is not published on npm or in a plugin
-marketplace.
+plugin in this repository is `dsh-intent-router` 1.0.0 (package name `dsh-intent-router`,
+license MIT, targeting DeepSeek Harness `^0.3.0-rc.2`). It has passed offline tests, isolated
+tarball installation, live-browser checks, and real-model spot checks on DSH `0.3.0-rc.3`; it
+is not yet published on npm or in a plugin marketplace. See
+[Status](#status-in-this-candidate).
 
 The original prompt-only Skill in `skills/intent-router/` is a separate product. The plugin does
 not require it, install it, or write `.intent/` files. Both can be present in the same repository.
@@ -23,6 +24,8 @@ The published files whitelist contains only `index.js`, `client.js`, `src`, `cor
 the root `README.md`, `README.zh-CN.md`, and `LICENSE`. Everything under `docs/` (including this
 page), `test/`, `evals/`, and `docs/plans/`, plus repository fixtures and session content, is not
 packed into the bundle.
+
+For a plugin-only npm package, do not publish a tarball packed directly from the working tree: stage it from the same approved commit with `docs/npm/README.md` placed as the staged root `README.md`, and take the other files from that commit's `package.json` `files` list plus `LICENSE`. The repository-root `README.zh-CN.md` is intentionally not added to the plugin-only package because the staged `README.md` already carries both languages. The 1.0.0 staged tarball and its contents were checked and installed in isolated profiles; the evidence is in [Status](#status-in-this-candidate).
 
 ## Intent state
 
@@ -91,6 +94,42 @@ is told to read before continuing and acknowledge corrections with the impact on
 the plugin never claims that teammates or work in progress have stopped. A receipt only records
 that the AI acknowledged understanding.
 
+### First-draft guidance
+
+There is no new action, field, event, service, background turn, or store for the first draft. The
+existing tool contract is unchanged. `GUIDANCE` in `src/tool.js` additionally instructs the model
+to use its existing `read` and `propose` actions as follows:
+
+- For a clear request that will produce a deliverable, in the same normal reply, read current
+  intent first, then make one `propose` with a summary `goal` before doing side-effecting work or
+  giving the final delivery. Read-only fact checks may come first; the user does not fill a form.
+  Record explicit variable scope or sub-results as separate `outcome` items, explicit user
+  constraints as separate `boundary` items, and derivable acceptance checks as `criterion` items.
+  Record only what the request or checked facts support; do not invent items or put these three
+  kinds into the goal text. The order-export example separates the export-plan goal, the checked-
+  rows outcome, the two boundaries (no phone numbers, no code), and the sample-based criterion.
+- If an ambiguity could change the direction, ask the existing single key question first and do
+  not guess a goal. Once the same turn's answer is sufficient, draft in that turn. Greetings, pure
+  explanations, rounds with no change, background messages, and teammate messages do not trigger
+  a draft; missing attachments or small talk do not justify placeholder goals.
+- If `read` already shows a goal (user-written, old session, or inherited), skip initial drafting.
+  Later task changes follow the existing proposal rules. A first draft must include an explicit
+  `goal` item so the contract does not fall back to copying the raw request, and omits `source` so
+  the contract records `ai`, unlocked and unconfirmed. After a successful proposal, only re-read
+  to verify what actually took effect; do not claim it was recorded from the tool's acknowledgment
+  text alone.
+- On a version conflict, re-read at most once and retry the proposal only once if there is still
+  no goal and the user is still asking the same clear task. If a concurrent writer has already
+  established a goal, stop drafting immediately. Other failures, or a retry that still did not
+  land, must not wake the model or modify existing data. State truthfully that the goal has not
+  been recorded when that affects current work, and leave manual entry available. Work with no
+  other blocker may continue; actions awaiting a necessary decision do not.
+
+This is model-facing guidance, not an enforced host behavior. Offline bridge tests execute the
+tool's existing behavior and assertions on the guidance text; they do not prove that a real model
+follows it. The initial user message still only records the raw request, and the dock shows that
+no intent is recorded yet until a goal actually exists.
+
 ## Interface behavior
 
 The following describes implemented behavior checked by source inspection and offline tests. The
@@ -99,9 +138,9 @@ running desktop UI.
 
 The client registers:
 
-- a `conversation.input.dock` list entry (`id: dsh-intent-router`, order `30`) that shows a
-  readable strip when the pane is not visible, with a mode selector and a text button named
-  "View intent" / "查看意图";
+- a `conversation.input.dock` list entry (`id: dsh-intent-router`, order `30`) that shows the
+  always-available intent strip while the pane is not visible, with a guided entry button and the
+  existing mode selector;
 - a `sidebar.right.pane.tab` entry with key `dsh-intent-router` and one sidebar tab type whose
   kind is `intent-router`.
 
@@ -115,14 +154,43 @@ old session is written when no main session is on screen.
   tab, or another failure consumes the attempt and is not retried by later messages or widening.
   The strip remains. A manual open uses the host tab API when available; if unavailable or
   refused, the same editable content opens in place and can be closed.
+- **Dock layout.** The input strip follows its own container width, not the viewport or the
+  automatic-open breakpoint. Its CSS uses a grid with the wide summary region taking three of five
+  fractions (`minmax(0, 3fr)` / `minmax(0, 2fr)`, a 60% design ratio) and the remaining space for
+  the guided entry button and existing mode selector. The fixed "Intent:"/"意图：" prefix stays
+  intact; a source label is rendered only when a goal exists. Only the summary text uses CSS
+  single-line truncation at its real pixel width (`min-width: 0`, `overflow: hidden`,
+  `white-space: nowrap`, `text-overflow: ellipsis`). Its full text stays in the DOM and `title`,
+  and the original request remains available in the pane. Pending-decision markers are separate
+  nodes and do not disappear with the ellipsis; their static status reads "Needs review" / "有分歧".
+  Narrow containers switch to short button labels ("Refine intent" / "优化意图") and allow the two
+  controls to wrap onto a second line at the narrowest widths; this is designed to avoid horizontal
+  overflow, but actual widths and overflow still require the isolated live check described below.
+  Wide and narrow labels are both translated.
+- **Entry behavior.** The button reuses `openManual`: it opens the existing tab for the same
+  session when the right sidebar is available and falls back to the same inline editor otherwise.
+  Clicking it never saves, sends a message, wakes the AI, or changes registration/session write
+  behavior. When the pane is already visible, the strip is not rendered a second time. Without a
+  session it keeps the original disabled guidance; while loading it keeps the loading text; after
+  a first message with no goal it shows "No intent recorded yet" / "尚未记录意图" and never claims
+  that a summary is in progress.
 - **Layout and scrolling.** In the sidebar pane, the title, mode selector, and an at-a-glance
   summary of the goal and "can't change" boundaries stay in a fixed header; the request,
   proposals, editable items, checks, history, and footer scroll in the remaining height. The
   inline fallback uses the same fixed header and a bounded scrolling detail area. Long goal and
   boundary texts are clamped in the summary with the full text available in the detail rows.
+- **Empty state and guidance.** An empty goal still offers "Write the goal" / "写下目标" together
+  with the localized starting-point guidance: "Once the task is clear, AI can draft a starting
+  point. You can also write your own." / "说清任务后，AI 可以先写一份草稿，你也可以自己写。" A
+  low-emphasis value block sits below the goal and editing controls, never blocking them, with the
+  finalized title "Don’t just click Continue. See what the AI understood." / "别只点「继续」。先看清
+  AI 理解了什么。" and the localized explanation about correcting one recorded item, adding
+  clarified items, keeping one intent current, and checking delivery. It does not add a long
+  story to the pane.
 - **State labels.** The editor shows source labels, original words, goals, sub-outcomes,
   boundaries, criteria, questions, conflict proposals with semantic `<del>`/`<ins>` comparison,
-  editable history, checks with evidence, receipt status, and resend when applicable. A
+  editable history, checks with evidence, receipt status, and resend when applicable. An
+  AI-created item is labelled "AI draft" / "AI 暂定"; the other source labels stay unchanged. A
   proposal's "before" label follows the target item's source: only a raw user item is labelled
   "You said"; AI-inferred, confirmed, and verified values use their own labels. While an item has
   a pending difference, row-level Confirm/Reject actions are withdrawn so the proposal card owns
@@ -170,69 +238,90 @@ old session is written when no main session is on screen.
 
 ### Status in this candidate
 
-As of **2026-12-17**, on Windows with the desktop profile:
+As of **2026-12-17**, on Windows:
 
-- **Offline and packaging:** syntax checks, four Node test suites (53 tests), package-content
-  checks, link checks, and the repository's existing Skill offline checks pass. These use stubs
-  and pure functions; they do not replace a real-model or visual check.
-- **Real profile:** DSH reports `0.3.0-rc.3` (the manifest's `^0.3.0-rc.2` range is accepted).
-  `plugin_manager install_bundle` from the repository directory returned `application: applied`,
-  `enabled: true`, `version: 0.1.0`, `warnings: []`, and `packageResult.exitCode: 0`. The live
-  `intent_alignment` tool and the `conversation.input.dock` entry at order 30 and
-  `sidebar.right.pane.tab` key were observed active. One pnpm reinstall emitted a peer-dependency
-  warning in its output; the plugin declares no peer dependencies and the manager's `warnings`
-  list stayed empty.
-- **Disable / remove / reinstall:** `set_bundle enabled:false` returned `applied`; the tool and
-  both slot occupants disappeared. `set_bundle enabled:true` restored them. `remove_bundle`
-  returned `applied` and removed the profile dependency; the tool and occupant were absent.
-  Installing the repository again returned `applied` and restored them. After reinstall, the
-  existing session still returned the same intent record (mode, items, check), showing that
-  plugin removal did not delete session records. The final state is installed and enabled.
-- **Real tool and command paths:** in this conversation the real `intent_alignment` tool
-  executed `read`, `propose` (three AI-tentative items), and `check` (one evidence-bearing check);
-  the results persisted and appeared in the real pane. Changing the mode from the dock initially
-  showed a send failure; the cause was that the client read the remote service without binding
-  its `remote.commands` namespace. After the fix, a real dock switch from Balanced to Ask-less
-  and back to Balanced succeeded: the host mode changed, `rev` went from 2 to 4, `contentRev`
-  stayed 2, and no receipt or extra model request was created. The mode notices were injected as
-  context messages. These test items and mode changes remain in that conversation; they are not
-  a clean-room sample.
-- **Real rendered UI:** the desktop window was inspected through the Windows accessibility tree
-  (not pixels). It showed the right-sidebar tab title and description, the original user words,
-  the AI-tentative items and their confirm/reject/edit/delete/undo actions, the fixed "at a
-  glance" region after the layout fix, check evidence, and the collapsed-dock strip with its mode
-  selector. Screen capture failed repeatedly with `WINDOW_CHANGED`, so pixel-level light/dark
-  appearance, true scrollbar behavior, narrow-window layout, keyboard-only use, and real screen
-  reader announcements are **not visually or assistively verified**. The scroll fix, contrast
-  change, and pending-proposal action changes are covered by source inspection and offline
-  tests only until a visual pass is done.
-- **Real-model conversation flow is not verified.** No clean new-session order-export dialogue
-  was completed: while the fresh session was open, the shared desktop switched to other active
-  sessions; the prompt was not sent, to avoid injecting messages into another active session.
-  Therefore the real model's proactive `propose → user edit → ack → check` behavior, the
-  p-gpt candidate model, per-mode questioning behavior, actual delivery comparison,
-  prompt-length/call-count comparisons, and team-board/terminal coexistence have no live test
-  evidence here. The model visible in the desktop selector was `DeepSeek V4.1 Flash 1214`, but
-  that reflects the session UI, not a controlled test sample.
+- **1.0.0 offline verification:** `node --check` passes for `index.js`, `client.js`, and the four
+  files under `src/`; the four Node suites pass **66/66** (0 fail, 0 skip), up from the 53-test
+  baseline. The 13 added tests cover the guidance and existing tool sequences, bilingual copy and
+  dictionary parity, dock states/entry/fallback/CSS declarations, panel guidance,
+  manifest/repository/package metadata, and the plugin-only README. These tests use in-memory host
+  fixtures, stubs, and a lightweight hook tree; they check text, props, handlers, and CSS
+  declarations only. `evals/run.py --check-docs` passes all five groups; `--selftest`,
+  `--check-frontmatter`, and `git diff --check` pass.
+- **Staged package and isolated install:** the 1.0.0 tarball was packed from the approved commit
+  only, using its `package.json` `files`, `LICENSE`, and `docs/npm/README.md` as the staged root
+  `README.md`. It contains 13 files and no plans, repository docs, tests, evaluation data, chat,
+  local state, or credentials. The installed DSH CLI accepted
+  `dsh plugin --profile <isolated> add <tarball>` with exit 0 in isolated profiles; the profile
+  dependency referenced the tarball, the installed package reported version `1.0.0`, and
+  `--dump-config` contained the `dsh-intent-router` layer. The DSH `0.3.0-rc.3` isolated web
+  profile loaded the plugin with no browser console errors.
+- **Live browser checks:** in the installed isolated web profile, Chromium/Edge checks covered
+  Chinese and English, light and dark themes, wide and narrow containers, and long Chinese and
+  English summaries. At wide container widths (measured about 737–781 CSS px), the grid columns
+  measured exactly 3:2 (60.0% summary share). Long summary text stayed on one line with
+  `text-overflow: ellipsis`; the full summary remained in the DOM and hover title. At narrow
+  viewports (390, 360, and 320 CSS px), the short label appeared, controls wrapped onto a second
+  line, and page/root/dock horizontal overflow measured 0. Tab traversal reached the entry button
+  and Enter opened the pane without sending a message. A manual goal written in the pane stayed
+  intact, and a live-model check in a second isolated profile opened the
+  pane once on the first request, preserved all boundaries when only the scope was edited, showed
+  the queued receipt change to acknowledged with impact, expired old checks, and recorded new
+  evidence-bearing checks at the new content version. Screen-reader announcements and
+  Electron-shell pixel comparisons were not verified.
+- **Real-model spot checks:** two configured model routes were tested separately in isolated
+  headless profiles with clean workspace and skill isolation. On clear Chinese and English
+  order-export requests, both routes called `read → propose → read → check` with no tool errors
+  before final delivery. The stored draft had a single summary goal, a positive-scope outcome,
+  separate boundary items for excluding phone numbers, not writing code, and not creating files,
+  and scope-agnostic criteria; all were `source=ai` and `locked=false`. Greetings triggered no
+  intent tool or goal. An ambiguous request triggered a key question and no goal; after a
+  clarifying reply, one route drafted in that same turn. A user-written goal remained
+  confirmed/locked while AI-proposed items were added. In the long-run correction checked in the
+  real pane, the assistant acknowledged the exact change with its impact, kept every boundary and
+  criterion, did not rewrite other items, and delivered a revised plan for the new scope. These
+  are spot checks, not a guarantee that every model response follows the guidance.
+- **Historical 0.1.0 evidence:** earlier DSH `0.3.0-rc.3` profile installation, disable, remove,
+  and reinstall checks, real `read`/`propose`/`check`, mode switching, and the
+  `remote.commands` binding fix belong to version `0.1.0`; they are not counted as 1.0.0 evidence.
+  Version `1.0.0` is not yet published on npm or in a plugin marketplace.
 
 ### Install and inspect
 
+Use a recoverable profile for any trial. Version `1.0.0` was installed and removed in isolated
+profiles through the installed DSH CLI with
+`dsh plugin --profile <isolated> add <path-to-dsh-intent-router-1.0.0.tgz>`; removal with
+`dsh plugin --profile <isolated> remove dsh-intent-router` removed the profile dependency and
+composed layer, and the uninstalled profile's session directory remained intact. A registry
+install through npm is not yet verified here. Do not edit profile files by hand or copy plugin
+files into DSH.
+
 1. Use a DSH profile you can restore. Confirm DSH satisfies the manifest range
-   (`^0.3.0-rc.2`; this candidate was checked on `0.3.0-rc.3`), and record the plugin's
-   disable/uninstall path.
-2. Install only this repository's absolute directory through DSH's plugin manager
-   (`plugin_manager install_bundle`). Do not edit profile files by hand. Confirm the application
-   result is `applied`, note any warnings, and verify the resolved host version and bundle name.
+   (`^0.3.0-rc.2`; `0.1.0` was checked on `0.3.0-rc.3`) and record the disable/uninstall path.
+2. Load only the artifact prepared and verified for that trial. Confirm the command exits 0, the
+   profile dependency and bundle layer name `dsh-intent-router` are present, and the installed
+   package version is `1.0.0`.
 3. Open a **new** conversation. Check:
-   - the input dock shows the readable Intent-Router strip, or the right-sidebar tab is available;
-   - `/ir-intent` is listed and `intent_alignment` is registered;
-   - the plugin title/description and icon match `Intent-Router · 意图` / the English equivalent;
-   - existing conversations still open and ordinary chat works.
-4. Run the foreground scenario from the README in a wide and a narrow viewport: the first live
-   request opens the pane at most once; existing tabs are not replaced; refresh/reopen does not
-   replay the auto-open; team board/task title/terminal/subagent tabs continue to work; a
-   correction reaches the next main-agent step and is acknowledged; undo affects only the item;
-   content changes invalidate old checks.
+   - without a session the dock keeps its original disabled guidance, during loading it keeps the
+     loading copy, and after a first message without a goal it says "No intent recorded yet" /
+     "尚未记录意图";
+   - the dock shows the fixed intent label and source, a single-line summary at real width with its
+     full text still available, a separate pending marker, the wide or short entry label, and the
+     existing mode selector; in an approved wide layout check the summary is about 60% and in
+     320–390 CSS px narrow layouts check wrapping without horizontal overflow;
+   - the entry button opens the right-sidebar pane or the same-session inline editor without
+     sending, saving, or waking the AI, and a visible pane is not duplicated by the dock;
+   - `/ir-intent` is listed and `intent_alignment` is registered; the title, description, and icon
+     match `Intent-Router · 意图` / the English equivalent; existing conversations and ordinary
+     chat still work.
+4. Run foreground cases with fictional inputs: the first live request
+   opens the pane at most once; existing tabs are not replaced; refresh/reopen does not replay the
+   auto-open; team board, task title, terminal, and subagent tabs continue to work. Check that a
+   clear deliverable gets a verified `AI draft` before side-effecting work or final delivery,
+   greetings create no goal, existing goals are not overwritten, and a correction reaches the
+   next main-agent step and is acknowledged; undo affects only the selected item and content
+   changes invalidate old checks. Use only fictional inputs and keep model calls within the
+   approved route, account, count, and cost scope.
 5. Stop or uninstall the plugin; confirm the dock, pane, command, and tool are gone, no new
    prompt hint remains, and existing sessions stay usable with their records intact.
 
@@ -301,12 +390,16 @@ Do not run paid model evaluations as part of a plugin check.
 
 ## Copy drafts for future distribution (not published)
 
-These drafts are kept for a future, separately approved release or post. They are not published,
-and no user quotes or measured plugin results should be invented for them.
+These finalized drafts are for a future, separately approved distribution step. Nothing here is
+published or submitted. The order and status-update stories are illustrative examples, not user
+testimonials, measured results, or evidence from the original Skill.
 
-- **Package/GitHub short description (Chinese):** 分清哪些是你的要求，哪些是 AI 的猜测。改一条，再核对开发方案或工作文稿有没有跟着改。
-- **Package/GitHub short description (English):** A DeepSeek Harness plugin to spot AI assumptions, correct a requirement, and check the final result against your instructions.
-- **Share card:** `Intent-Router` — 争取周五 ≠ 确定周五 / A target is not a promise.
-- **Developer post:** 测试全绿，为什么订单还是导错了？勾选了 2 笔，筛选出了 8 笔。你测的是文件能下载，还是下载了对的那几笔？→ link the order-export example, one correction, and the delivered result.
-- **Work post:** 如果让 AI 把周报缩成一句话，它顺手把「争取」删了，你会放心发给客户吗？→ link the weekly example and result.
-- **Demo script (text first):** show “争取 / aim” versus “确定 / confirmed”; show original words and AI tentative items; then show one user correction and the actual delivered result. Do not stop at “saved.” If no real mismatch exists, use the order-scope change rather than staging an error. Real screen recordings need separate approval, de-identification, and an actual captured result; otherwise keep the text example only.
+- **Short description (Chinese):** 在长对话中看清并修正 AI 对任务的理解，再用同一份意图核对交付。
+- **Short description (English):** See and correct the AI’s understanding during long conversations, then check results against the same intent.
+- **Public first-screen sentence (Chinese):** 聊了几十轮，你还知道 AI 以为你要什么吗？
+- **Public first-screen sentence (English):** Many turns in, do you still know what the AI thinks you want?
+- **Public boundary (Chinese):** AI 核对不等于你的验收：插件不替你跑测试，重要事实仍要查原始资料。
+- **Public boundary (English):** An AI check isn’t your acceptance: the plugin doesn’t run your tests, and important facts still need verification at the source.
+- **Long-form post (Chinese):** 长对话真正让人不安的，不是消息多，而是不知道 AI 现在按哪一版要求在做。Intent-Router 把 AI 已记录的理解放到你面前：准备交付什么、哪些条件不能变、什么还要你决定。你可以对着这些条目想清楚问题，而不是盲点「继续」；决定变了，只改那一条，最后用同一份意图检查交付。写客户周报时，「争取周五」不会因为一句「再压短一点」就该被当成「承诺周五」；做开发方案时，改导出范围也不等于同意把手机号一起导出。
+- **Long-form post (English):** Long AI conversations get uncomfortable when you can’t tell which version of your request the AI is working from. Intent-Router shows the understanding the AI has recorded: what it aims to deliver, what shouldn’t change, and what still needs your decision. Use it to think through the work together instead of blindly clicking Continue. When a decision changes, edit just that item, then check the result against the same intent. “Aim for Friday” should not become “promise Friday” when you shorten a client update. Changing which orders to export should not add phone numbers to the file.
+- **Visuals:** use only a clean demonstration session. If no real screenshot has been captured, keep the example in text; never present a synthetic screen as a real capture. The plugin does not run that demonstration’s tests, and important facts still need source verification.

@@ -1,10 +1,13 @@
 {
   "name": "dsh-intent-router",
-  "version": "0.1.0",
-  "private": true,
-  "description": "A DeepSeek Harness plugin to spot AI assumptions, correct a requirement, and check the final result against your instructions.",
+  "version": "1.0.0",
+  "description": "See and correct the AI’s understanding during long conversations, then check results against the same intent.",
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/angel291592/Intent-Router.git"
+  },
   "engines": {
     "dsh": "^0.3.0-rc.2"
   },

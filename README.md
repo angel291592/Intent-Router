@@ -2,6 +2,10 @@
 
 English | [简体中文](README.zh-CN.md)
 
+> **Many turns in, do you still know what the AI thinks you want?**
+>
+> See the outcomes, boundaries, and definition of done the AI has recorded. Correct what it got wrong and add what you’ve figured out. Keep one intent up to date to help AI follow your decisions, reduce guesswork and rework, and check the result against it.
+
 > **You said “aim for Friday.” The AI wrote “confirmed for Friday.”**
 >
 > An AI can mistake its own guess for a decision you made. In a status update, that becomes a promise. In code, it becomes a feature nobody asked for.
@@ -20,6 +24,8 @@ Intent convergence is making clear what you want before work starts; intent mana
 > “Write an export plan for the orders page: only the checked rows, no phone numbers, no code.”
 
 Suppose there are 10 orders, filtering leaves 8, and 2 are checked. Testing only that the file “can be downloaded” still passes if all 10 orders are exported. In the right-side pane, change the scope from **“checked rows”** to **“filtered results”**, and have the AI revise the plan for the new scope. The acceptance example should then require the 8 filtered orders instead of the 2 checked ones—not all 10—with no phone-number column and no code written. **Turn a requirement that is easy to miss into a test condition that can catch a wrong delivery.** This checks the plan; it does not pretend that the plugin ran tests for you.
+
+Halfway through, you don’t have to scroll through the whole conversation or blindly click Continue: the goal, scope, and boundaries the AI has recorded are right there in the pane. Change **“the 2 checked rows”** to **“the 8 filtered rows”**, while **“no phone numbers”** and **“no code”** stay in place. The final check uses the updated scope: export those 8 filtered orders rather than the 2 checked ones, with no phone-number column and no code written. This is an illustrative example, not a real user testimonial or controlled experiment; it checks the plan and does not pretend that the plugin ran tests for you.
 
 <a id="example-weekly"></a>
 ## Example | Work: shorten the update without deleting the condition
@@ -44,27 +50,28 @@ See what you said, what the AI inferred, and what still needs checking. Intent-R
 <a id="deepseek-harness-plugin"></a>
 ## DeepSeek Harness plugin: manage intent after the request
 
-The original Skill converges a vague request before work starts. The plugin keeps that intent present while the work runs: the right-side pane separates what you said, what the AI understood, what is still a guess, and what was checked; you correct one item at a time and the main agent gets the change with its still-active constraints.
+The original Skill converges a vague request before work starts. The plugin keeps that intent present while the work runs: the right-side pane separates what you said, what the AI understood, what is still a guess, and what was checked; you correct one item at a time and the main agent gets the change with its still-active constraints. What you see is the understanding and proposed edits the AI has recorded, not its private thinking, step-by-step execution progress, or every internal decision.
 
-- **Visible first, then parked.** On a wide screen, not fullscreen, with the sidebar collapsed and no other sidebar tab open, the first live request opens the Intent-Router tab once. Refresh, switching back, widening the window, or later messages do not reopen it or take over another tab. When the pane is hidden, the input dock shows a readable strip and a mode selector; if opening the sidebar is refused or the sidebar service is unavailable, the same editor opens in place.
+- **First draft, marked tentative.** When a task is clear and produces a deliverable, the plugin guides the AI to record a correctable draft in its normal reply: a summary goal, with explicit scope, constraints, and acceptance recorded separately as outcomes, boundaries, and criteria. It does not invent unsupported items or turn a tentative guess into your decision. If an ambiguity could change the direction, the AI asks the key question first; greetings, explanations, and rounds with no change do not create a goal, and existing goals are not overwritten. An AI-created draft is marked “AI draft” and never substitutes for your confirmation. Live spot checks with two configured model routes in Chinese and English passed; model behavior is not guaranteed on every request.
+- **Always-available entry, without taking over.** On a wide screen, not fullscreen, with the sidebar collapsed and no other sidebar tab open, the first live request opens the Intent-Router tab once. Refresh, switching back, widening the window, or later messages do not reopen it or take over another tab. When the pane is hidden, loading, or not yet available, the input dock shows a readable strip: a fixed “Intent:” label (with a source label when a goal exists), a wide-layout grid with about 60% for the summary and the remainder for controls, long text left to single-line CSS ellipsis at its actual width, short button labels in narrow layouts, and wrapping controls at the narrowest widths so they avoid horizontal overflow. Pending decisions stay separately marked instead of disappearing with the ellipsis; summary text is not cut by character count, its full content stays in the accessible text and hover title, and the original request is available in the opened pane. “Refine intent, cut rework” (or “Refine intent” in narrow layouts) only opens the existing pane: it does not save, send a message, or wake the AI, and the strip is not repeated while the pane is visible. With a first message but no recorded goal yet, it says “No intent recorded yet” rather than pretending to summarize. Real widths, pixel-level appearance, and assistive-technology behavior still need isolated live checks.
 - **Three asking modes, session-local.** Deep, balanced, and low-question change how the AI asks (more questions one at a time; only the key user-owned question with a recommendation; conventions for reversible details with assumptions marked tentative). Low-question still asks before a change to scope or data disclosure, or any irreversible act, and never defaults to full data or permission. Balance is the default for each new session. A mode change never changes confirmed requirements, sends a wake-up, or restarts work.
 - **A correction is not a command to run.** Keeping an original meaning, accepting or rejecting a suggested change, editing, removing, undoing, starting a new goal, and resending are user actions. The AI can read, propose, acknowledge, and check; it cannot confirm its own guess. An acknowledged receipt only records understanding and impact—it does not claim that other work or teammates have stopped.
-- **Separate checks from acceptance.** Checks record evidence against the current content version. Content changes expire old checks; missing evidence stays unverified. A check result is not the user’s acceptance.
+- **Separate checks from acceptance.** Checks record evidence against the current content version. Content changes expire old checks; missing evidence stays unverified. **An AI check isn’t your acceptance: the plugin doesn’t run your tests, and important facts still need verification at the source.**
 - **Coexists and stops cleanly.** Team messages, task titles, file/terminal tabs, and other plugins are not treated as intent edits; the plugin does not modify task boards, old `.intent/` records, or other plugins. Disabling or uninstalling it leaves the original DSH sessions and their records in place. The plugin adds no external service calls and no separate content log; its state is derived from the DSH session log by a projection.
 
-This repository contains a **local candidate** (`dsh-intent-router` 0.1.0, targeting DeepSeek Harness `^0.3.0-rc.2`), not an npm or marketplace release. It was really installed on DSH `0.3.0-rc.3` through the plugin manager (`application: applied`, `warnings: []`), and disable/remove/reinstall were exercised on the same desktop profile. Real-model correction/delivery behavior and a pixel-level visual pass are still pending; the evaluation numbers and demos elsewhere in this README are for the original Skill, not the plugin. Runtime details, compatibility, recovery, and the exact verification status live in [docs/dsh-plugin.md](docs/dsh-plugin.md).
+This repository prepares the **`dsh-intent-router` 1.0.0 release** (targeting DeepSeek Harness `^0.3.0-rc.2`); it is not yet published on npm or in a plugin marketplace. The earlier 0.1.0 was installed on DSH `0.3.0-rc.3` through the plugin manager (`application: applied`, `warnings: []`), and its disable/remove/reinstall path was exercised. Version 1.0.0 passed 66 offline tests, an isolated tarball install on DSH `0.3.0-rc.3`, live browser checks of layout and interaction in Chinese and English, wide and narrow containers, and light and dark themes, and real-model spot checks on two configured routes for draft creation, clarification, corrections, and re-checks. Live screen-reader announcements and pixel-level checks in the Electron desktop shell were not performed. The evaluation numbers and demos elsewhere in this README are for the original Skill, not the plugin. Runtime details, exact evidence, compatibility, and recovery live in [docs/dsh-plugin.md](docs/dsh-plugin.md).
 
 <a id="dsh-install"></a>
 ### Install locally
 
-`dsh-intent-router` is installed from this repository as a local DSH bundle; there is no remote install command or marketplace badge. A DSH plugin affects the whole profile, so use a profile you can restore.
+`dsh-intent-router` can be installed from this repository as a local DSH bundle. The 1.0.0 staged tarball was installed on DSH `0.3.0-rc.3` with `dsh plugin --profile <isolated> add <tarball>` in isolated, recoverable profiles; an npm install command and marketplace badge are not yet available. A DSH plugin affects the whole profile, so use a profile you can restore.
 
 1. Confirm DSH satisfies the manifest range `^0.3.0-rc.2` (checked on `0.3.0-rc.3`) and record how to disable or uninstall the bundle.
 2. Install only this repository’s absolute directory through DSH’s plugin manager (`plugin_manager install_bundle`). Do not edit the profile by hand or copy plugin files into DSH.
-3. Start a new conversation. The Intent-Router dock strip or right-sidebar pane should be available, and the `/ir-intent` command and `intent_alignment` tool should be registered.
+3. Start a new conversation. The Intent-Router dock strip or right-sidebar pane should be available, and the `/ir-intent` command and `intent_alignment` tool should be registered. The 1.0.0 copy and interface were verified in isolated web profiles; recheck them in your own profile after install.
 4. To remove it, disable or uninstall `dsh-intent-router` in the plugin manager and confirm the dock, pane, command, and tool are gone. Existing sessions remain in DSH.
 
-The profile install, disable, remove, and reinstall steps were exercised on DSH `0.3.0-rc.3`; real-model behavior and screenshot-level UI checks remain pending. See [docs/dsh-plugin.md](docs/dsh-plugin.md) for the exact checks, evidence, and recovery notes.
+The 0.1.0 profile install, disable, remove, and reinstall history is recorded in the plugin guide. Version 1.0.0 passed isolated tarball installation, live browser checks, and real-model spot checks on DSH `0.3.0-rc.3`; see [docs/dsh-plugin.md](docs/dsh-plugin.md) for the exact checks, evidence, and recovery notes.
 
 ## Contents
 
@@ -469,7 +476,7 @@ hold the tool to.
 
 ## Where it works
 
-> **Skill scope.** This table and its measured/specified labels describe the general-purpose prompt-only **Skill**, not the DeepSeek Harness plugin. The plugin targets DeepSeek Harness `^0.3.0-rc.2` and was installed on `0.3.0-rc.3`; its local candidate status and verification checklist are in [docs/dsh-plugin.md](docs/dsh-plugin.md).
+> **Skill scope.** This table and its measured/specified labels describe the general-purpose prompt-only **Skill**, not the DeepSeek Harness plugin. Version `1.0.0` targets DeepSeek Harness `^0.3.0-rc.2`; the earlier `0.1.0` was installed on `0.3.0-rc.3`, and `1.0.0` passed isolated tarball installation, live browser checks, and real-model spot checks. Its status and verification checklist are in [docs/dsh-plugin.md](docs/dsh-plugin.md).
 
 The three passes and the sufficiency predicate are domain-independent. What changes between
 domains is one thing only: **where an objective answer can be found.** Status is stated the same

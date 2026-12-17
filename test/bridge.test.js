@@ -394,6 +394,53 @@ test('tool registration exposes only read/propose/ack/check with schema and guid
   assert.equal(tool.guidance.order, 'TOOL_GOAL')
   assert.match(tool.guidance.text, /Skip intent_alignment for greetings/u)
   assert.match(tool.guidance.text, /Never present a guess/u)
+  // Existing semantics stay while the first-draft rules are model-readable guidance.
+  assert.match(tool.guidance.text, /check checkable facts first/u)
+  assert.match(tool.guidance.text, /acknowledge that correction before proposing a new understanding/u)
+  assert.match(tool.guidance.text, /A user edit to one item changes only that item: treat every other current item as still in force exactly as written/u)
+  assert.match(tool.guidance.text, /Do not rewrite, tighten, reframe, or reformat any other item—including AI-draft boundaries or criteria—when acknowledging or applying the user's edit/u)
+  assert.match(tool.guidance.text, /leave it untouched, do not call propose on it, and mention the suggestion in your reply for the user to decide/u)
+  assert.match(tool.guidance.text, /Questioning modes: deep/u)
+  assert.match(tool.guidance.text, /Confirming or editing items in the Intent-Router pane is not host tool approval/u)
+  assert.match(tool.guidance.text, /in the same normal reply \(not a separate background turn\)/u)
+  assert.match(tool.guidance.text, /call intent_alignment with action read and then call propose once\./u)
+  assert.match(tool.guidance.text, /Build the first draft with exactly these separate roles: \(1\) goal = a concise name for the deliverable only/u)
+  assert.match(tool.guidance.text, /never containing scope words like "只导出\.\.\.", constraints like "不含手机号" or "不写代码", format requests, or acceptance text/u)
+  assert.match(tool.guidance.text, /before doing side-effectful work or giving the final deliverable/u)
+  assert.match(tool.guidance.text, /\(2\) outcome = each positive scope or sub-result the deliverable covers/u)
+  assert.match(tool.guidance.text, /\(3\) boundary = one item per explicit constraint, prohibition, or invariant, including prohibited data fields and actions/u)
+  assert.match(tool.guidance.text, /\(4\) criterion = each acceptance check inferable from the request, phrased against "the current scope"/u)
+  assert.match(tool.guidance.text, /Do not name checked\/selected rows, phone numbers, code, files, or sample counts in any criterion; use generic wording such as "the current scope", "the current field restrictions", or "the current delivery requirements"/u)
+  assert.match(tool.guidance.text, /Classify by meaning: "export only checked rows" is a positive scope and therefore an outcome, not a boundary/u)
+  assert.match(tool.guidance.text, /Every prohibition or exclusion—"no phone numbers", "exclude phone numbers", "omit X", "without Y", "do not include Z", "no code", "do not create files"—is always its own boundary item, never an outcome, never inside the goal, and not just mentioned in a criterion/u)
+  assert.match(tool.guidance.text, /Never absorb a boundary into the goal or an outcome, never put scope inside a boundary/u)
+  assert.match(tool.guidance.text, /never pack outcomes, boundaries or criteria into the goal text/u)
+  assert.match(tool.guidance.text, /New items contain only kind and text—never your own id; use id only to patch an existing item from read, and patch that item instead of adding a duplicate/u)
+  assert.match(tool.guidance.text, /never invent details/u)
+  assert.match(tool.guidance.text, /still record a clear goal if no outcome, boundary, or criterion is known yet/u)
+  assert.match(tool.guidance.text, /goal "给订单页出导出方案"/u)
+  assert.match(tool.guidance.text, /two separate boundary items "不含手机号" and "不写代码"/u)
+  assert.match(tool.guidance.text, /When only the scope changes later, patch just that outcome and keep the criterion phrased against the current scope/u)
+  assert.match(tool.guidance.text, /background or teammate messages/u)
+  assert.match(tool.guidance.text, /skip first creation/u)
+  assert.match(tool.guidance.text, /explicit goal item and omit its source field/u)
+  assert.match(tool.guidance.text, /ai-authored, unlocked and unconfirmed/u)
+  assert.match(tool.guidance.text, /call read again only to verify that it took effect/u)
+  assert.match(tool.guidance.text, /do not claim it is recorded based on the tool confirmation wording alone/u)
+  assert.match(tool.guidance.text, /criterionId \(the current criterion item id from read\), result \("met", "missed", or "unverified"\), and concrete evidence/u)
+  assert.match(tool.guidance.text, /do not invent other field names such as criterion, itemId, or status/u)
+  assert.match(tool.guidance.text, /re-read at most once/u)
+  assert.match(tool.guidance.text, /retry propose at most once only if that re-read shows no goal and the task is still the same clear one/u)
+  assert.match(tool.guidance.text, /stop first creation immediately/u)
+  assert.match(tool.guidance.text, /do not automatically wake the model or inject a new turn/u)
+  assert.match(tool.guidance.text, /do not alter existing data/u)
+  assert.match(tool.guidance.text, /not yet recorded/u)
+  assert.match(tool.guidance.text, /enter it manually/u)
+  assert.match(tool.guidance.text, /do not continue any action that awaits a necessary decision/u)
+  // The tool surface itself stays unchanged: same parameters and no new action or fields.
+  assert.deepEqual(Object.keys(tool.parameters.properties), ['action', 'baseRev', 'contentRev', 'changeId', 'impact', 'items', 'checks'])
+  assert.equal(tool.parameters.additionalProperties, false)
+  assert.equal(Object.hasOwn(tool.parameters.properties, 'opId'), false)
   // No user-only action is accepted through the tool.
   for (const action of ['edit', 'confirm', 'reject', 'accept', 'remove', 'undo', 'restart', 'mode', 'resend']) {
     assert.equal(tool.parameters.properties.action.enum.includes(action), false)
@@ -458,6 +505,236 @@ test('tool propose writes a structured post marker and duplicate calls are idemp
   const reused = await host.tool({ ...args, items: [{ kind: 'boundary', text: '另一条' }] }, { callId: 'call-propose-1' })
   assert.equal(reused.ok, false)
   assert.match(reused.error.message, /different arguments/u)
+  validate(host.state)
+})
+
+// The tests below drive the registered tool through the in-memory createHost fixture.
+// They verify what the host records and returns for the call sequences the guidance
+// asks the model to follow. They are not a real-model evaluation and do not prove
+// that a model follows the guidance.
+test('a guided first draft records separated items as ai, unlocked and unconfirmed, and a read verifies it', async () => {
+  const host = createHost()
+  const request = '给订单页做一份导出方案，只导出勾选行，不含手机号，不写代码'
+  host.startRequest(request)
+  const firstRead = await host.tool({ action: 'read' })
+  assert.equal(firstRead.ok, true)
+  const seen = JSON.parse(firstRead.value.message)
+  assert.equal(seen.hasRequest, true)
+  assert.deepEqual(seen.items, [])
+  const draftItems = [
+    { kind: 'goal', text: '给订单页出导出方案' },
+    { kind: 'outcome', text: '只导出勾选行' },
+    { kind: 'boundary', text: '不含手机号' },
+    { kind: 'boundary', text: '不写代码' },
+    { kind: 'criterion', text: '用样例核对当前导出范围和列是否符合要求' },
+  ]
+  const proposed = await host.tool({ action: 'propose', baseRev: seen.rev, items: draftItems }, { callId: 'call-first-draft' })
+  assert.equal(proposed.ok, true)
+  assert.equal(proposed.value.meta.type, 'intent-router/post')
+  assert.equal(proposed.value.meta.action, 'propose')
+  assert.equal(host.calls.injected.length, 0)
+  assert.equal(host.calls.steered.length, 0)
+  validate(host.state)
+  const items = host.state.items
+  assert.deepEqual(items.map(item => item.kind), ['goal', 'outcome', 'boundary', 'boundary', 'criterion'])
+  assert.deepEqual(items.map(item => item.text), draftItems.map(item => item.text))
+  assert.equal(items.filter(item => item.kind === 'goal').length, 1, 'the explicit goal is used instead of the first-message fallback')
+  const goal = items.find(item => item.kind === 'goal')
+  assert.notEqual(goal.text, host.state.requestRef.text)
+  assert.equal(goal.parentId, undefined)
+  assert.doesNotMatch(goal.text, /只导出勾选行|不含手机号|不写代码|样例核对/u)
+  for (const item of items) {
+    assert.equal(item.source, 'ai')
+    assert.equal(item.locked, false)
+    assert.equal(item.rev, 1)
+    assert.equal(Object.hasOwn(item, 'ref'), false)
+  }
+  assert.equal(items.find(item => item.kind === 'outcome').parentId, goal.id)
+  assert.equal(host.state.proposals.length, 0)
+  assert.equal(host.state.checks.length, 0)
+  assert.equal(host.state.receipt, undefined, 'an AI draft is neither user-confirmed nor a correction receipt')
+  assert.equal(host.state.operations.length, 1)
+  assert.equal(host.state.operations[0].actor, 'ai')
+  assert.equal(host.state.requestRef.text, request, 'the raw first message remains only the request record')
+  // Success is verified by reading again, not by the confirmation text alone.
+  const stateBeforeVerify = host.state
+  const verified = await host.tool({ action: 'read' })
+  assert.equal(verified.ok, true)
+  const payload = JSON.parse(verified.value.message)
+  assert.deepEqual(payload.items.map(item => item.kind), draftItems.map(item => item.kind))
+  assert.deepEqual(payload.items.map(item => item.text), draftItems.map(item => item.text))
+  assert.equal(payload.items.every(item => item.source === 'ai' && item.locked === false), true)
+  assert.equal(payload.proposals.length, 0)
+  assert.equal(payload.checks.length, 0)
+  assert.equal(payload.receipt, null)
+  assert.equal(host.state, stateBeforeVerify, 'the verification read does not change state')
+})
+
+test('a clear task with no stated outcome, boundary or criterion still records a goal-only draft', async () => {
+  const host = createHost()
+  host.startRequest('给订单页做一份导出方案')
+  const firstRead = JSON.parse((await host.tool({ action: 'read' })).value.message)
+  const proposed = await host.tool({
+    action: 'propose', baseRev: firstRead.rev, items: [{ kind: 'goal', text: '给订单页出导出方案' }],
+  }, { callId: 'call-goal-only' })
+  assert.equal(proposed.ok, true)
+  validate(host.state)
+  assert.equal(host.state.items.length, 1)
+  assert.equal(host.state.items[0].kind, 'goal')
+  assert.equal(host.state.items[0].text, '给订单页出导出方案')
+  assert.equal(host.state.items[0].source, 'ai')
+  assert.equal(host.state.items[0].locked, false)
+  assert.equal(host.state.proposals.length, 0)
+  assert.equal(host.state.receipt, undefined)
+  const verified = JSON.parse((await host.tool({ action: 'read' })).value.message)
+  assert.deepEqual(verified.items, host.state.items)
+})
+
+test('read detects a user-written goal, first creation is skipped, and later goal changes stay pending proposals', async () => {
+  const host = createHost()
+  host.startRequest('给订单页做一份导出方案，只导出勾选行，不含手机号，不写代码')
+  const saved = await host.command({
+    action: 'edit', opId: 'op-user-goal', baseRev: host.state.rev, value: { kind: 'goal', text: '用户先写下的目标' },
+  })
+  assert.equal(saved.kind, 'success')
+  const beforeRead = host.state
+  const firstRead = await host.tool({ action: 'read' })
+  const seen = JSON.parse(firstRead.value.message)
+  assert.equal(seen.items.length, 1)
+  assert.equal(seen.items[0].kind, 'goal')
+  assert.equal(seen.items[0].text, '用户先写下的目标')
+  assert.equal(seen.items[0].source, 'confirmed')
+  assert.equal(seen.items[0].locked, true)
+  assert.equal(host.state, beforeRead, 'reading an existing goal neither duplicates nor rewrites it')
+  // A guided model skips first creation here. A later task change remains a proposal and never overwrites the goal.
+  const goalId = seen.items[0].id
+  const proposed = await host.tool({
+    action: 'propose', baseRev: seen.rev, items: [{ id: goalId, text: '改成导出筛选出的订单' }],
+  }, { callId: 'call-goal-change' })
+  assert.equal(proposed.ok, true)
+  assert.equal(host.state.items.length, 1)
+  assert.equal(host.state.items[0].text, '用户先写下的目标')
+  assert.equal(host.state.items[0].source, 'confirmed')
+  assert.equal(host.state.items[0].locked, true)
+  assert.equal(host.state.proposals.length, 1)
+  assert.equal(host.state.proposals[0].itemId, goalId)
+  assert.equal(host.state.proposals[0].before, '用户先写下的目标')
+  assert.equal(host.state.proposals[0].after, '改成导出筛选出的订单')
+  const reread = JSON.parse((await host.tool({ action: 'read' })).value.message)
+  assert.equal(reread.items[0].text, '用户先写下的目标')
+  assert.equal(reread.proposals.length, 1)
+  validate(host.state)
+})
+
+test('a non-conflict propose failure leaves the draft unrecorded without auto-waking, and manual entry still works', async () => {
+  const host = createHost()
+  host.startRequest('给订单页做一份导出方案，只导出勾选行，不含手机号，不写代码')
+  const firstRead = JSON.parse((await host.tool({ action: 'read' })).value.message)
+  const stateBeforeFailure = JSON.stringify(host.state)
+  const seqBeforeFailure = host.seq
+  const inboxBefore = { nextStep: host.agent.inbox.nextStep.length, nextTurn: host.agent.inbox.nextTurn.length }
+  const failedItems = [
+    { kind: 'goal', text: '给订单页出导出方案' },
+    { kind: 'outcome', text: '只导出勾选行' },
+    { kind: 'boundary', text: '不含手机号' },
+    { kind: 'boundary', text: '不含手机号' },
+  ]
+  const failed = await host.tool({ action: 'propose', baseRev: firstRead.rev, items: failedItems }, { callId: 'call-bad-draft' })
+  assert.equal(failed.ok, false)
+  assert.match(failed.error.message, /An equivalent item already exists/u)
+  assert.equal(JSON.stringify(host.state), stateBeforeFailure, 'the failed propose leaves intent data untouched')
+  assert.equal(host.state.items.length, 0)
+  assert.equal(host.state.operations.length, 0)
+  assert.equal(host.calls.injected.length, 0)
+  assert.equal(host.calls.steered.length, 0)
+  assert.deepEqual(
+    { nextStep: host.agent.inbox.nextStep.length, nextTurn: host.agent.inbox.nextTurn.length },
+    inboxBefore,
+    'no new turn or queued message is created',
+  )
+  assert.equal(host.seq, seqBeforeFailure + 2, 'only the failed call/result log pair is appended')
+  // What the model should say is not observable here; the fixture proves the host keeps the draft unrecorded and quiet.
+  const reread = await host.tool({ action: 'read' })
+  const payload = JSON.parse(reread.value.message)
+  assert.deepEqual(payload.items, [])
+  assert.equal(payload.receipt, null)
+  assert.equal(payload.proposals.length, 0)
+  // The existing human command can still record the goal by hand.
+  const manual = await host.command({
+    action: 'edit', opId: 'op-manual-goal', baseRev: host.state.rev, value: { kind: 'goal', text: '手工填写的目标' },
+  })
+  assert.equal(manual.kind, 'success')
+  assert.equal(host.state.items.length, 1)
+  assert.equal(host.state.items[0].text, '手工填写的目标')
+  assert.equal(host.state.items[0].source, 'confirmed')
+  assert.equal(host.state.items[0].locked, true)
+  validate(host.state)
+})
+
+test('a stale first draft is retried once after one re-read when no goal appeared and the task is unchanged', async () => {
+  const host = createHost()
+  host.startRequest('给订单页做一份导出方案，只导出勾选行，不含手机号，不写代码')
+  const firstRead = JSON.parse((await host.tool({ action: 'read' })).value.message)
+  assert.deepEqual(firstRead.items, [])
+  // A concurrent human change bumps rev without creating a goal.
+  const modeChanged = await host.command({ action: 'mode', opId: 'op-mode-race', baseRev: host.state.rev, value: 'deep' })
+  assert.equal(modeChanged.kind, 'success')
+  assert.equal(host.state.rev, firstRead.rev + 1)
+  assert.deepEqual(host.state.items, [])
+  const draftItems = [
+    { kind: 'goal', text: '给订单页出导出方案' },
+    { kind: 'outcome', text: '只导出勾选行' },
+    { kind: 'boundary', text: '不含手机号' },
+    { kind: 'boundary', text: '不写代码' },
+    { kind: 'criterion', text: '用样例核对当前导出范围和列是否符合要求' },
+  ]
+  const stale = await host.tool({ action: 'propose', baseRev: firstRead.rev, items: draftItems }, { callId: 'call-stale-draft' })
+  assert.equal(stale.ok, false)
+  assert.match(stale.error.message, /Intent changed since it was read; call intent_alignment read and retry/u)
+  assert.deepEqual(host.state.items, [])
+  // Simulated guided sequence: one re-read confirms no goal and the same clear task, then one propose retry with the fresh rev.
+  const secondRead = JSON.parse((await host.tool({ action: 'read' })).value.message)
+  assert.equal(secondRead.rev, host.state.rev)
+  assert.deepEqual(secondRead.items, [])
+  assert.equal(secondRead.hasRequest, true)
+  const retried = await host.tool({ action: 'propose', baseRev: secondRead.rev, items: draftItems }, { callId: 'call-retry-draft' })
+  assert.equal(retried.ok, true)
+  assert.equal(host.state.items.length, 5)
+  const verified = JSON.parse((await host.tool({ action: 'read' })).value.message)
+  assert.deepEqual(verified.items.map(item => item.kind), draftItems.map(item => item.kind))
+  assert.deepEqual(verified.items.map(item => item.text), draftItems.map(item => item.text))
+  assert.equal(verified.items.every(item => item.source === 'ai' && item.locked === false), true)
+  assert.equal(verified.proposals.length, 0)
+  assert.equal(verified.receipt, null)
+  validate(host.state)
+})
+
+test('when a stale propose is followed by a re-read that shows a concurrent goal, first creation stops and that goal stays', async () => {
+  const host = createHost()
+  host.startRequest('给订单页做一份导出方案，只导出勾选行，不含手机号，不写代码')
+  const firstRead = JSON.parse((await host.tool({ action: 'read' })).value.message)
+  assert.deepEqual(firstRead.items, [])
+  const concurrent = await host.tool({
+    action: 'propose', baseRev: firstRead.rev, items: [{ kind: 'goal', text: '并发的目标' }],
+  }, { callId: 'call-concurrent-draft' })
+  assert.equal(concurrent.ok, true)
+  const stale = await host.tool({
+    action: 'propose', baseRev: firstRead.rev, items: [{ kind: 'goal', text: '迟到的目标' }],
+  }, { callId: 'call-late-draft' })
+  assert.equal(stale.ok, false)
+  assert.match(stale.error.message, /Intent changed since it was read/u)
+  // Simulated guided sequence: the single re-read now shows a goal, so no retry propose is issued.
+  const reread = JSON.parse((await host.tool({ action: 'read' })).value.message)
+  assert.equal(reread.items.length, 1)
+  assert.equal(reread.items[0].text, '并发的目标')
+  assert.equal(reread.items[0].source, 'ai')
+  assert.equal(reread.items[0].locked, false)
+  assert.equal(reread.proposals.length, 0)
+  assert.equal(host.state.items.length, 1)
+  assert.equal(host.state.items[0].text, '并发的目标')
+  assert.equal(host.state.proposals.length, 0)
+  assert.equal(host.calls.injected.length, 0)
+  assert.equal(host.calls.steered.length, 0)
   validate(host.state)
 })
 

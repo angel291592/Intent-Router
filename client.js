@@ -67,6 +67,7 @@ window.__ModuleLoader__.load({
       'sections.history': '历史',
       'empty.noGoal': '说说你想得到什么',
       'empty.writeGoal': '写下目标',
+      'empty.draftGuide': '说清任务后，AI 可以先写一份草稿，你也可以自己写。',
       'empty.noUnderstanding': '还没收到 AI 的理解',
       'empty.gapHint': '可以手填，或等 AI 下一步再理解。',
       'empty.noItems': '还没有要求。',
@@ -162,14 +163,19 @@ window.__ModuleLoader__.load({
       'dock.prefix': '意图：',
       'dock.sep': '｜',
       'dock.noGoal': '还没有目标',
-      'dock.divergence': '有分歧，查看',
+      'dock.divergence': '有分歧',
       'dock.loading': '载入中…',
       'dock.start': '开始对话后可切换',
       'dock.closeInline': '收起',
       'dock.open': '查看意图',
+      'dock.refineWide': '优化意图，少走弯路',
+      'dock.refineShort': '优化意图',
+      'dock.notRecorded': '尚未记录意图',
       'dock.modeAria': '切换提问模式',
       fixedSummary: '常看区',
       fixedNoBoundaries: '尚未写边界',
+      'value.title': '别只点「继续」。先看清 AI 理解了什么。',
+      'value.body': '看见 AI 已记录的子目标、边界和完成标准。哪里理解偏了，直接改那一条；哪里想清楚了，就补进去。持续维护同一份意图，帮 AI 跟上你的决定、少猜少返工，再用它核对交付。',
       'errors.permission': '当前会话暂不能修改意图',
       'errors.conflict': '内容已更新，请对照后再保存',
       'errors.input': '请求内容有误，请检查后重试',
@@ -205,7 +211,7 @@ window.__ModuleLoader__.load({
       'source.user': 'You said',
       'source.confirmed': 'Confirmed',
       'source.verified': 'Verified',
-      'source.ai': 'AI assumed',
+      'source.ai': 'AI draft',
       locked: 'Locked',
       'source.ref': 'View source',
       'request.said': 'You said',
@@ -222,6 +228,7 @@ window.__ModuleLoader__.load({
       'sections.history': 'History',
       'empty.noGoal': 'Say what you want to get',
       'empty.writeGoal': 'Write the goal',
+      'empty.draftGuide': 'Once the task is clear, AI can draft a starting point. You can also write your own.',
       'empty.noUnderstanding': 'No AI understanding received yet',
       'empty.gapHint': 'Write it yourself, or wait for the AI’s next step.',
       'empty.noItems': 'No requirements yet.',
@@ -317,14 +324,19 @@ window.__ModuleLoader__.load({
       'dock.prefix': 'Intent: ',
       'dock.sep': ' | ',
       'dock.noGoal': 'No goal yet',
-      'dock.divergence': 'Differences to review',
+      'dock.divergence': 'Needs review',
       'dock.loading': 'Loading…',
       'dock.start': 'Start a conversation to switch modes',
       'dock.closeInline': 'Collapse',
       'dock.open': 'View intent',
+      'dock.refineWide': 'Refine intent, cut rework',
+      'dock.refineShort': 'Refine intent',
+      'dock.notRecorded': 'No intent recorded yet',
       'dock.modeAria': 'Switch questioning mode',
       fixedSummary: 'At a glance',
       fixedNoBoundaries: 'No boundaries yet',
+      'value.title': 'Don’t just click Continue. See what the AI understood.',
+      'value.body': 'See the outcomes, boundaries, and definition of done the AI has recorded. Correct what it got wrong and add what you’ve figured out. Keep one intent up to date to help AI follow your decisions, reduce guesswork and rework, and check the result against it.',
       'errors.permission': 'This session cannot change intent right now',
       'errors.conflict': 'Content changed; compare and save again',
       'errors.input': 'The request is invalid; check it and try again',
@@ -460,18 +472,37 @@ window.__ModuleLoader__.load({
 .ir-history-change { white-space: pre-wrap; font-size: 0.88em; }
 .ir-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 6px 0; color: var(--dsw-alias-label-secondary); }
 .ir-empty-title { color: var(--dsw-alias-label-primary); font-weight: 600; }
+.ir-empty-guide { line-height: 1.6; }
+.ir-value { display: flex; flex-direction: column; gap: 4px; padding: 8px; border-left: 2px solid var(--dsw-alias-border-l1); font-size: 0.84em; color: var(--dsw-alias-label-secondary); }
+.ir-value-title { font-weight: 600; color: var(--dsw-alias-label-primary); }
+.ir-value-body { margin: 0; line-height: 1.6; }
 .ir-footer-actions { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px; }
 .ir-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-.ir-dock-root { display: flex; flex-direction: column; gap: 4px; }
-.ir-dock { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 8px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 8px; background: var(--dsw-alias-bg-layer-1); font-size: 0.86em; }
-.ir-dock-open { flex: 1 1 12em; min-width: 0; text-align: left; white-space: normal; overflow-wrap: anywhere; color: var(--dsw-alias-label-primary) !important; padding-left: 4px !important; padding-right: 4px !important; }
-.ir-dock-open:hover { background: var(--dsw-alias-bg-layer-2) !important; }
-.ir-dock-mode { max-width: 8em; }
+.ir-dock-root { display: flex; flex-direction: column; gap: 4px; container-name: ir-dock; }
+.ir-dock { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: center; gap: 6px 8px; padding: 4px 8px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 8px; background: var(--dsw-alias-bg-layer-1); font-size: 0.86em; }
+.ir-dock-main { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.ir-dock-prefix { flex: 0 0 auto; white-space: nowrap; color: var(--dsw-alias-label-secondary); }
+.ir-dock-source { flex: 0 0 auto; }
+.ir-dock-text { flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--dsw-alias-label-primary); }
+.ir-dock-pending { flex: 0 0 auto; white-space: nowrap; font-weight: 600; color: var(--dsw-alias-label-primary); }
+.ir-dock-side { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; }
+.ir-dock-open { flex: 0 0 auto; white-space: nowrap; text-align: center; }
+.ir-dock-open:hover { background: var(--dsw-alias-bg-base) !important; }
+.ir-dock-cta-short { display: none; }
+.ir-dock-mode { max-width: 8em; min-width: 0; }
 .ir-dock-error { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 2px 6px; font-size: 0.8em; color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-layer-1); border: 1px solid var(--dsw-alias-state-error-primary); border-radius: 6px; }
 .ir-dock-inline { padding: 0; border: 0; background: transparent; display: block; }
 @container (max-width: 380px) {
   .ir-modes-wide { display: none; }
   .ir-modes-narrow { display: inline-flex; }
+}
+@container ir-dock (max-width: 600px) {
+  .ir-dock-cta-wide { display: none; }
+  .ir-dock-cta-short { display: inline; }
+}
+@container ir-dock (max-width: 520px) {
+  .ir-dock { grid-template-columns: minmax(0, 1fr); }
+  .ir-dock-side { justify-content: flex-start; }
 }
 @media (pointer: coarse) {
   .ir-root button, .ir-mode, .ir-modes-narrow select, .ir-dock-mode { min-height: 44px; }
@@ -1432,11 +1463,16 @@ window.__ModuleLoader__.load({
               view.proposals.map(renderProposal),
             ))
           }
+          const valueBlock = h('div', { key: 'value', className: 'ir-value' },
+            h('div', { className: 'ir-value-title' }, t('value.title')),
+            h('p', { className: 'ir-value-body' }, t('value.body')),
+          )
           if (goal === undefined) {
             rootChildren.push(h('div', { key: 'goal-empty', className: 'ir-section' },
               h('div', { className: 'ir-empty' },
                 h('span', { className: 'ir-empty-title' }, view.hasRequest ? t('empty.noUnderstanding') : t('empty.noGoal')),
                 view.hasRequest ? h('span', null, t('empty.gapHint')) : null,
+                h('span', { className: 'ir-empty-guide' }, t('empty.draftGuide')),
               ),
               editing?.type === 'add' && editing.kind === 'goal'
                 ? renderEditing()
@@ -1502,6 +1538,7 @@ window.__ModuleLoader__.load({
               ))
             }
           }
+          rootChildren.push(valueBlock)
           rootChildren.push(h('div', { key: 'history', className: 'ir-section-block' }, renderHistory()))
         }
       }
@@ -1604,31 +1641,46 @@ window.__ModuleLoader__.load({
           }),
         )
       }
+      const noSession = sessionId === undefined || sessionId === null
+      const viewReady = view !== undefined && view !== null
       const modeValue = view?.mode ?? 'balance'
       const goal = view?.items?.find(item => item.kind === 'goal')
       const boundary = view?.items?.find(item => item.kind === 'boundary')
-      const summary = view === undefined || view === null
-        ? (sessionId === undefined || sessionId === null ? t('dock.start') : t('dock.loading'))
-        : `${goal === undefined ? t('dock.noGoal') : shortText(goal.text, 80)}${boundary === undefined ? '' : ` · ${shortText(boundary.text, 50)}`}`
-      const divergence = view !== undefined && view !== null && view.proposals.length > 0 ? `｜${t('dock.divergence')}` : ''
-      const openText = `${t('dock.prefix')}${summary}${divergence}`
+      const summary = noSession
+        ? t('dock.start')
+        : !viewReady
+          ? t('dock.loading')
+          : goal === undefined
+            ? (view.hasRequest === true ? t('dock.notRecorded') : t('dock.noGoal'))
+            : (boundary === undefined ? goal.text : `${goal.text} · ${boundary.text}`)
+      const pending = !noSession && viewReady && Array.isArray(view.proposals) && view.proposals.length > 0
       return h('div', { className: 'ir-root ir-dock-root' },
         h('style', null, CSS),
         h('div', { className: 'ir-dock' },
-          h('button', {
-            type: 'button',
-            className: 'ir-dock-open',
-            disabled: sessionId === undefined || sessionId === null,
-            onClick: openManual,
-          }, openText),
-          h('span', { className: 'ir-muted', 'aria-hidden': 'true' }, t('dock.sep')),
-          h('select', {
-            className: 'ir-dock-mode',
-            'aria-label': t('dock.modeAria'),
-            value: modeValue,
-            disabled: sessionId === undefined || sessionId === null || view === undefined || view === null || busy,
-            onChange: event => { void changeMode(event.target.value) },
-          }, MODES.map(mode => h('option', { key: mode, value: mode }, t(`mode.${mode}`)))),
+          h('div', { className: 'ir-dock-main' },
+            h('span', { className: 'ir-dock-prefix' }, t('dock.prefix')),
+            noSession || goal === undefined ? null : h('span', { className: `ir-source ir-source-${goal.source} ir-dock-source` }, t(`source.${goal.source}`)),
+            h('span', { className: 'ir-dock-text', title: summary }, summary),
+            pending ? h('span', { className: 'ir-dock-pending' }, t('dock.divergence')) : null,
+          ),
+          h('div', { className: 'ir-dock-side' },
+            h('button', {
+              type: 'button',
+              className: 'ir-btn-secondary ir-dock-open',
+              disabled: noSession,
+              onClick: openManual,
+            },
+              h('span', { className: 'ir-dock-cta-wide' }, t('dock.refineWide')),
+              h('span', { className: 'ir-dock-cta-short' }, t('dock.refineShort')),
+            ),
+            h('select', {
+              className: 'ir-dock-mode',
+              'aria-label': t('dock.modeAria'),
+              value: modeValue,
+              disabled: noSession || !viewReady || busy,
+              onChange: event => { void changeMode(event.target.value) },
+            }, MODES.map(mode => h('option', { key: mode, value: mode }, t(`mode.${mode}`)))),
+          ),
         ),
         error !== null ? h('div', { className: 'ir-dock-error', role: 'alert' },
           h('span', null, t(`errors.${error}`)),

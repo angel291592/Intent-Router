@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Intent-Router · Intent",
-    "description": "See the goal and boundaries the AI understands, correct them when needed, and check the result."
+    "description": "See and correct the AI’s understanding during long conversations, then check results against the same intent."
   }
 }
