@@ -165,7 +165,15 @@ jobs:
           fi
           # Only unpublished draft assets can be replaced while finalizing a release.
           gh release upload "$TAG" "$TGZ" --repo "$REPO" --clobber
-          ASSET_STATE="$(ASSET_NAME="$ASSET_NAME" gh release view "$TAG" --repo "$REPO" --json assets | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const a=JSON.parse(s).assets.find(x=>x.name===process.env.ASSET_NAME);if(!a){process.exit(1)}console.log(`${a.state} ${a.digest}`)})')"
+          ASSET_STATE=""
+          for attempt in $(seq 1 30); do
+            ASSET_STATE="$(ASSET_NAME="$ASSET_NAME" gh release view "$TAG" --repo "$REPO" --json assets | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const a=JSON.parse(s).assets.find(x=>x.name===process.env.ASSET_NAME);if(a){console.log(`${a.state ?? ""} ${a.digest ?? ""}`)}})' || true)"
+            if [ "$ASSET_STATE" = "uploaded sha256:$SHA256" ]; then
+              break
+            fi
+            echo "Waiting for uploaded draft asset metadata (attempt $attempt/30)"
+            sleep 2
+          done
           if [ "$ASSET_STATE" != "uploaded sha256:$SHA256" ]; then
             echo "Draft asset verification failed: expected uploaded sha256:$SHA256" >&2
             exit 1
@@ -213,5 +221,18 @@ jobs:
             exit 1
           fi
           gh release edit "$TAG" --repo "$REPO" --draft=false --title "$TAG" --notes-file "$NOTES" --latest
+          for attempt in $(seq 1 15); do
+            IS_DRAFT_NOW="$(gh release view "$TAG" --repo "$REPO" --json isDraft --jq .isDraft 2>/dev/null || true)"
+            LATEST="$(gh api "repos/$REPO/releases/latest" --jq .tag_name 2>/dev/null || true)"
+            if [ "$IS_DRAFT_NOW" = "false" ] && [ "$LATEST" = "$TAG" ]; then
+              break
+            fi
+            echo "Waiting for the public release and latest tag to become visible (attempt $attempt/15)"
+            sleep 2
+          done
+          if [ "$IS_DRAFT_NOW" != "false" ] || [ "$LATEST" != "$TAG" ]; then
+            echo "Public release verification failed: draft=$IS_DRAFT_NOW latest=$LATEST" >&2
+            exit 1
+          fi
           gh release view "$TAG" --repo "$REPO" --json tagName,isDraft,isPrerelease,assets \
             --jq '{tagName,isDraft,isPrerelease,assets:[.assets[]|{name,size,digest,state}]}'
