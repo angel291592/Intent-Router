@@ -74,5 +74,6 @@ Realistic issue classes include:
 Only the latest released version is supported. Fixes land on `main`; there are no maintained
 release branches yet. The DSH plugin in this tree is `dsh-intent-router` 1.0.0, targeting
 DeepSeek Harness `^0.3.0-rc.2`; the earlier 0.1.0 was checked on `0.3.0-rc.3`, and 1.0.0 passed
-offline, isolated-profile, live-browser, and real-model spot checks on `0.3.0-rc.3`; it has not
-yet been published. Treat unversioned local copies as development builds.
+offline, isolated-profile, live-browser, and real-model spot checks on `0.3.0-rc.3`. It is
+published on npm as `dsh-intent-router@1.0.0` and in the GitHub Release tagged
+`dsh-intent-router@1.0.0`. Treat unversioned local copies as development builds.

@@ -59,12 +59,12 @@
 - **核对与验收分开。** 核对要针对当前内容版本给出证据；内容一变，旧核对即失效；缺证据只记为未核对。**AI 核对不等于你的验收：插件不替你跑测试，重要事实仍要查原始资料。**
 - **能共存，也能干净停用。** 团队消息、任务标题、文件/终端标签和其他插件的事件不会被当作意图修改；插件不会改任务看板、旧 `.intent/` 记录或其他插件。停用或卸载后，原 DSH 会话和记录保留。插件不新增外部服务调用，也不单独保存内容日志；状态由 DSH 会话日志的投影算出。
 
-本仓库正在准备发布 **`dsh-intent-router` 1.0.0**（面向 DeepSeek Harness `^0.3.0-rc.2`），目前尚未发布到 npm 或插件市场。此前 0.1.0 已在 DSH `0.3.0-rc.3` 上通过插件管理真实安装（`application: applied`、`warnings: []`），并走通停用、卸载和重装。1.0.0 已通过 66 项离线测试、在 DSH `0.3.0-rc.3` 上的隔离包试装、真实浏览器中的中英文／宽窄容器／明暗主题布局与交互检查，以及两条配置模型路线上的真实草稿、澄清、纠偏与重新核对抽测；未进行真实读屏播报或 Electron 桌面壳的逐像素检查。本 README 其他位置的评测数字与演示只属于原来的 Skill，不属于插件。运行时细节、准确证据、兼容和恢复办法见 [docs/dsh-plugin.md](docs/dsh-plugin.md)。
+1.0.0 已发布到 npm（**`dsh-intent-router@1.0.0`**）和 [GitHub Release](https://github.com/angel291592/Intent-Router/releases/tag/dsh-intent-router@1.0.0)（面向 DeepSeek Harness `^0.3.0-rc.2`）；目前尚无插件市场条目。此前 0.1.0 已在 DSH `0.3.0-rc.3` 上通过插件管理真实安装（`application: applied`、`warnings: []`），并走通停用、卸载和重装。1.0.0 已通过 66 项离线测试、在 DSH `0.3.0-rc.3` 上的隔离包试装、真实浏览器中的中英文／宽窄容器／明暗主题布局与交互检查，以及两条配置模型路线上的真实草稿、澄清、纠偏与重新核对抽测；未进行真实读屏播报或 Electron 桌面壳的逐像素检查。本 README 其他位置的评测数字与演示只属于原来的 Skill，不属于插件。运行时细节、准确证据、兼容和恢复办法见 [docs/dsh-plugin.md](docs/dsh-plugin.md)。
 
 <a id="dsh-install"></a>
 ### 本地安装
 
-`dsh-intent-router` 可从本仓库作为本地 DSH 包安装。1.0.0 的暂存包已在 DSH `0.3.0-rc.3` 上通过 `dsh plugin --profile <隔离配置> add <tarball>` 在隔离、可恢复的 profile 中试装成功；目前尚无 npm 安装命令或市场徽章。DSH 插件会影响整个 profile，请使用可以恢复的 profile。
+`dsh-intent-router` 可从 npm 或本仓库作为本地 DSH 包安装。1.0.0 的暂存包已在 DSH `0.3.0-rc.3` 上通过 `dsh plugin --profile <隔离配置> add <tarball>` 在隔离、可恢复的 profile 中试装成功；npm 注册表路径同样走通，`dsh plugin --profile <隔离配置> add dsh-intent-router@1.0.0` 已在全新隔离 profile 中安装并加载。目前尚无市场徽章。DSH 插件会影响整个 profile，请使用可以恢复的 profile。
 
 1. 确认 DSH 符合清单范围 `^0.3.0-rc.2`（已在 `0.3.0-rc.3` 上实测），并记下停用或卸载这个包的方法。
 2. 只通过 DSH 插件管理（`plugin_manager install_bundle`）指向本仓库的绝对目录进行安装；不要手改 profile，也不要手工把插件文件拷进 DSH。

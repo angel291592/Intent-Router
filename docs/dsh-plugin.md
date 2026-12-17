@@ -3,9 +3,10 @@
 This page is the module guide for the DeepSeek Harness (DSH) plugin in this repository. The
 plugin in this repository is `dsh-intent-router` 1.0.0 (package name `dsh-intent-router`,
 license MIT, targeting DeepSeek Harness `^0.3.0-rc.2`). It has passed offline tests, isolated
-tarball installation, live-browser checks, and real-model spot checks on DSH `0.3.0-rc.3`; it
-is not yet published on npm or in a plugin marketplace. See
-[Status](#status-in-this-candidate).
+tarball and public npm-registry installation, live-browser checks, and real-model spot checks
+on DSH `0.3.0-rc.3`. Version 1.0.0 is published on npm as `dsh-intent-router@1.0.0` and in the
+GitHub Release tagged `dsh-intent-router@1.0.0`; there is no plugin-marketplace listing yet.
+See [Status](#status-in-this-candidate).
 
 The original prompt-only Skill in `skills/intent-router/` is a separate product. The plugin does
 not require it, install it, or write `.intent/` files. Both can be present in the same repository.
@@ -256,6 +257,13 @@ As of **2026-12-17**, on Windows:
   dependency referenced the tarball, the installed package reported version `1.0.0`, and
   `--dump-config` contained the `dsh-intent-router` layer. The DSH `0.3.0-rc.3` isolated web
   profile loaded the plugin with no browser console errors.
+- **Published artifacts:** npm serves `dsh-intent-router@1.0.0` with 13 files, matching integrity
+  and shasum, and the repository back-link. A fresh isolated DSH `0.3.0-rc.3` profile installed
+  the registry version with `dsh plugin --profile <isolated> add dsh-intent-router@1.0.0`; the
+  plugin loaded in the isolated web UI with no console errors and uninstalled cleanly while the
+  recorded session file remained. The GitHub Release `dsh-intent-router@1.0.0` is public,
+  non-draft and non-prerelease, targets commit `f942671c3d5af78cf061435ce42e0d2b7b02907c`, and
+  carries the same tarball (asset SHA-256 `8309844f18405dc0ad1302a29364c495e9699c948ec45f3097db472ddd0b76d8`).
 - **Live browser checks:** in the installed isolated web profile, Chromium/Edge checks covered
   Chinese and English, light and dark themes, wide and narrow containers, and long Chinese and
   English summaries. At wide container widths (measured about 737–781 CSS px), the grid columns
@@ -284,17 +292,17 @@ As of **2026-12-17**, on Windows:
 - **Historical 0.1.0 evidence:** earlier DSH `0.3.0-rc.3` profile installation, disable, remove,
   and reinstall checks, real `read`/`propose`/`check`, mode switching, and the
   `remote.commands` binding fix belong to version `0.1.0`; they are not counted as 1.0.0 evidence.
-  Version `1.0.0` is not yet published on npm or in a plugin marketplace.
+  Version `1.0.0` is published on npm and GitHub Releases; it has no plugin-marketplace listing yet.
 
 ### Install and inspect
 
 Use a recoverable profile for any trial. Version `1.0.0` was installed and removed in isolated
-profiles through the installed DSH CLI with
-`dsh plugin --profile <isolated> add <path-to-dsh-intent-router-1.0.0.tgz>`; removal with
+profiles through the installed DSH CLI, both from its tarball with
+`dsh plugin --profile <isolated> add <path-to-dsh-intent-router-1.0.0.tgz>` and from npm with
+`dsh plugin --profile <isolated> add dsh-intent-router@1.0.0`. Removal with
 `dsh plugin --profile <isolated> remove dsh-intent-router` removed the profile dependency and
-composed layer, and the uninstalled profile's session directory remained intact. A registry
-install through npm is not yet verified here. Do not edit profile files by hand or copy plugin
-files into DSH.
+composed layer, and the uninstalled profile's session directory and recorded session file
+remained intact. Do not edit profile files by hand or copy plugin files into DSH.
 
 1. Use a DSH profile you can restore. Confirm DSH satisfies the manifest range
    (`^0.3.0-rc.2`; `0.1.0` was checked on `0.3.0-rc.3`) and record the disable/uninstall path.
@@ -388,11 +396,11 @@ Do not run paid model evaluations as part of a plugin check.
   treat restored content as a new event. Fork picks up content up to the cut, clears delivery
   state and pending tool-call correlations, and never retroactively edits the parent.
 
-## Copy drafts for future distribution (not published)
+## Copy drafts for distribution
 
-These finalized drafts are for a future, separately approved distribution step. Nothing here is
-published or submitted. The order and status-update stories are illustrative examples, not user
-testimonials, measured results, or evidence from the original Skill.
+These finalized drafts are used for the approved distribution steps; a listing or post depends
+on each channel’s rules and review. The order and status-update stories are illustrative
+examples, not user testimonials, measured results, or evidence from the original Skill.
 
 - **Short description (Chinese):** 在长对话中看清并修正 AI 对任务的理解，再用同一份意图核对交付。
 - **Short description (English):** See and correct the AI’s understanding during long conversations, then check results against the same intent.

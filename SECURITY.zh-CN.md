@@ -59,5 +59,6 @@ Intent-Router 有两种不同形态的产品：纯提示词 **Skill**（`skills/
 
 只支持最新发布的版本。修复落在 `main`；目前没有维护中的发布分支。本仓库的 DSH 插件是
 `dsh-intent-router` 1.0.0，面向 DeepSeek Harness `^0.3.0-rc.2`；此前 0.1.0 已在
-`0.3.0-rc.3` 上检查，1.0.0 已通过离线测试、隔离 profile 试装、真实浏览器和真实模型抽测，尚未发布；
+`0.3.0-rc.3` 上检查，1.0.0 已通过离线测试、隔离 profile 试装、真实浏览器和真实模型抽测，并已发布到
+npm（`dsh-intent-router@1.0.0`）和标签为 `dsh-intent-router@1.0.0` 的 GitHub Release；
 未标版本的本地副本请视为开发构建。
