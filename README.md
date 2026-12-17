@@ -2,6 +2,87 @@
 
 English | [简体中文](README.zh-CN.md)
 
+> **You said “aim for Friday.” The AI wrote “confirmed for Friday.”**
+>
+> An AI can mistake its own guess for a decision you made. In a status update, that becomes a promise. In code, it becomes a feature nobody asked for.
+>
+> Intent-Router is a DeepSeek Harness plugin that keeps your instructions, the AI’s interpretation, and open questions side by side. Correct one detail, then check the finished work against what you asked for.
+>
+> **[See the coding example](#example-coding) · [Try a status update](#example-weekly) · [Install locally](#dsh-install)**
+
+Intent convergence is making clear what you want before work starts; intent management is still knowing, after several rounds, which requirement changed, which must not change, and how the finished result counts as right. Look up what can be looked up; ask only what only you can decide. Deep, balanced, and low-question modes change how the AI asks; they never decide for you.
+
+<a id="example-coding"></a>
+## Example | Coding: the file downloads, so why is the delivery wrong?
+
+**Example.** Ask:
+
+> “Write an export plan for the orders page: only the checked rows, no phone numbers, no code.”
+
+Suppose there are 10 orders, filtering leaves 8, and 2 are checked. Testing only that the file “can be downloaded” still passes if all 10 orders are exported. In the right-side pane, change the scope from **“checked rows”** to **“filtered results”**, and have the AI revise the plan for the new scope. The acceptance example should then require the 8 filtered orders instead of the 2 checked ones—not all 10—with no phone-number column and no code written. **Turn a requirement that is easy to miss into a test condition that can catch a wrong delivery.** This checks the plan; it does not pretend that the plugin ran tests for you.
+
+<a id="example-weekly"></a>
+## Example | Work: shorten the update without deleting the condition
+
+**Example.** Ask:
+
+> “Write a customer status update for me. Aim for Friday; it must pass acceptance first. It hasn’t passed yet, so don’t promise a date.”
+
+Then ask: “Make it one sentence.” If the AI writes “confirmed for Friday,” correct the date item in the right-side pane to **“Friday is a target, not a promise”** and keep **“must pass acceptance first.”** Have the AI write one sentence again and check the result: “We aim to ship Friday, provided acceptance passes.” **The words got shorter; the promise did not get stronger.** Both sentences read smoothly, but only the second keeps the original intent.
+
+### What you said, what can go wrong, how to check
+
+| What you said | What can get written | How to check |
+|---|---|---|
+| “Aim for Friday; must pass acceptance first; it hasn’t passed yet, don’t promise a date.” | “Confirmed for Friday.” | Compare “aim” with “confirmed”; keep the acceptance precondition; ask for one sentence and expect “We aim to ship Friday, provided acceptance passes.” |
+| “Export checked rows only, no phone numbers, no code.” | All 10 rows, a phone-number column, or new code files | With 10 orders, 8 filtered and 2 checked, change the scope to filtered results; acceptance expects the 8 filtered orders, no phone-number column, and no code. |
+
+These examples are illustrative scenarios, not real user testimonials or controlled experiments.
+
+See what you said, what the AI inferred, and what still needs checking. Intent-Router can’t catch every mistake. Verify important facts at the source.
+
+<a id="deepseek-harness-plugin"></a>
+## DeepSeek Harness plugin: manage intent after the request
+
+The original Skill converges a vague request before work starts. The plugin keeps that intent present while the work runs: the right-side pane separates what you said, what the AI understood, what is still a guess, and what was checked; you correct one item at a time and the main agent gets the change with its still-active constraints.
+
+- **Visible first, then parked.** On a wide screen, not fullscreen, with the sidebar collapsed and no other sidebar tab open, the first live request opens the Intent-Router tab once. Refresh, switching back, widening the window, or later messages do not reopen it or take over another tab. When the pane is hidden, the input dock shows a readable strip and a mode selector; if opening the sidebar is refused or the sidebar service is unavailable, the same editor opens in place.
+- **Three asking modes, session-local.** Deep, balanced, and low-question change how the AI asks (more questions one at a time; only the key user-owned question with a recommendation; conventions for reversible details with assumptions marked tentative). Low-question still asks before a change to scope or data disclosure, or any irreversible act, and never defaults to full data or permission. Balance is the default for each new session. A mode change never changes confirmed requirements, sends a wake-up, or restarts work.
+- **A correction is not a command to run.** Keeping an original meaning, accepting or rejecting a suggested change, editing, removing, undoing, starting a new goal, and resending are user actions. The AI can read, propose, acknowledge, and check; it cannot confirm its own guess. An acknowledged receipt only records understanding and impact—it does not claim that other work or teammates have stopped.
+- **Separate checks from acceptance.** Checks record evidence against the current content version. Content changes expire old checks; missing evidence stays unverified. A check result is not the user’s acceptance.
+- **Coexists and stops cleanly.** Team messages, task titles, file/terminal tabs, and other plugins are not treated as intent edits; the plugin does not modify task boards, old `.intent/` records, or other plugins. Disabling or uninstalling it leaves the original DSH sessions and their records in place. The plugin adds no external service calls and no separate content log; its state is derived from the DSH session log by a projection.
+
+This repository contains a **local candidate** (`dsh-intent-router` 0.1.0, targeting DeepSeek Harness `^0.3.0-rc.2`), not an npm or marketplace release. It was really installed on DSH `0.3.0-rc.3` through the plugin manager (`application: applied`, `warnings: []`), and disable/remove/reinstall were exercised on the same desktop profile. Real-model correction/delivery behavior and a pixel-level visual pass are still pending; the evaluation numbers and demos elsewhere in this README are for the original Skill, not the plugin. Runtime details, compatibility, recovery, and the exact verification status live in [docs/dsh-plugin.md](docs/dsh-plugin.md).
+
+<a id="dsh-install"></a>
+### Install locally
+
+`dsh-intent-router` is installed from this repository as a local DSH bundle; there is no remote install command or marketplace badge. A DSH plugin affects the whole profile, so use a profile you can restore.
+
+1. Confirm DSH satisfies the manifest range `^0.3.0-rc.2` (checked on `0.3.0-rc.3`) and record how to disable or uninstall the bundle.
+2. Install only this repository’s absolute directory through DSH’s plugin manager (`plugin_manager install_bundle`). Do not edit the profile by hand or copy plugin files into DSH.
+3. Start a new conversation. The Intent-Router dock strip or right-sidebar pane should be available, and the `/ir-intent` command and `intent_alignment` tool should be registered.
+4. To remove it, disable or uninstall `dsh-intent-router` in the plugin manager and confirm the dock, pane, command, and tool are gone. Existing sessions remain in DSH.
+
+The profile install, disable, remove, and reinstall steps were exercised on DSH `0.3.0-rc.3`; real-model behavior and screenshot-level UI checks remain pending. See [docs/dsh-plugin.md](docs/dsh-plugin.md) for the exact checks, evidence, and recovery notes.
+
+## Contents
+
+- [Coding example](#example-coding) · [Work example](#example-weekly)
+- [DeepSeek Harness plugin](#deepseek-harness-plugin) · [Install locally](#dsh-install) · [Plugin runtime and recovery](docs/dsh-plugin.md)
+- [Compatibility: the general-purpose Skill](#compatibility-the-general-purpose-skill)
+- [How it compares](#how-it-compares) · [The problem](#the-problem) · [How it works](#how-it-works) · [The four decision states](#the-four-decision-states)
+- [Two walkthroughs](#two-walkthroughs) — one in a codebase, one in a support queue
+- [The artifact](#the-artifact) · [Where it works](#where-it-works) · [Quick start](#quick-start) · [Evals](#evals)
+- [Design principles](#design-principles) · [Limitations](#limitations)
+- [Backends](#backends) · [Prior art](#prior-art) · [Contributing](#contributing)
+
+---
+
+## Compatibility: the general-purpose Skill
+
+The original prompt-only Skill in [`skills/intent-router/`](skills/intent-router/) remains available and is not installed by the plugin. Everything in this compatibility section and the Skill material below—the diff demo, the `npx skills add` command, the zero-dependency/prompt-only backends, and the evaluation numbers—describes that Skill only, not the DSH plugin. The plugin does not require the Skill and does not write `.intent/` files.
+
 **An intent compiler for AI agents.**
 
 Turns a vague request into a typed `IntentSpec`: it looks up what it can, asks only what it
@@ -114,17 +195,6 @@ npx skills add angel291592/Intent-Router
 ```
 
 Manual install, or an agent the installer doesn't know: [Quick start](#quick-start).
-
----
-
-## Contents
-
-- [How it compares](#how-it-compares)
-- [The problem](#the-problem) · [How it works](#how-it-works) · [The four decision states](#the-four-decision-states)
-- [Two walkthroughs](#two-walkthroughs) — one in a codebase, one in a support queue
-- [The artifact](#the-artifact) · [Where it works](#where-it-works) · [Quick start](#quick-start) · [Evals](#evals)
-- [Design principles](#design-principles) · [Limitations](#limitations)
-- [Backends](#backends) · [Prior art](#prior-art) · [Contributing](#contributing)
 
 ---
 
@@ -399,6 +469,8 @@ hold the tool to.
 
 ## Where it works
 
+> **Skill scope.** This table and its measured/specified labels describe the general-purpose prompt-only **Skill**, not the DeepSeek Harness plugin. The plugin targets DeepSeek Harness `^0.3.0-rc.2` and was installed on `0.3.0-rc.3`; its local candidate status and verification checklist are in [docs/dsh-plugin.md](docs/dsh-plugin.md).
+
 The three passes and the sufficiency predicate are domain-independent. What changes between
 domains is one thing only: **where an objective answer can be found.** Status is stated the same
 way this project states harness compatibility — measured, specified, or neither.
@@ -425,6 +497,8 @@ description never fixes an overlap — naming the neighbour does.
 ---
 
 ## Quick start
+
+> **Skill quick start.** This installs the general-purpose prompt-only **Skill**. For the DeepSeek Harness plugin, see [Install locally](#dsh-install) and [docs/dsh-plugin.md](docs/dsh-plugin.md).
 
 No install, no API key, no dependencies. It's a skill.
 
@@ -498,6 +572,8 @@ itself stays English-only):
 
 ## Evals
 
+> **Skill evidence.** The reports, case counts, and scores in this section measure the general-purpose **Skill**. They are not a measured evaluation of the DeepSeek Harness plugin; do not cite them as plugin test results.
+
 Eighteen cases against fixture workspaces built as probe targets, run in a real harness with
 nothing mocked. Cases assert the decision state, the counters, and that every evidence pointer
 names a file that exists — a single invented citation fails the suite regardless of everything
@@ -557,6 +633,8 @@ How to run it yourself, and what each case checks: [`evals/README.md`](evals/REA
 
 ## Limitations
 
+These limits describe the prompt-only **Skill** and its evaluation evidence; the DSH plugin's runtime, data, and verification limits are documented in [docs/dsh-plugin.md](docs/dsh-plugin.md).
+
 Stated up front, because you'll hit them.
 
 - **No sources, no probes.** The engine is only as good as what it can reach. Non-code domains are
@@ -594,8 +672,10 @@ Stated up front, because you'll hit them.
 
 ## Backends
 
-Same decision semantics at every tier. The default costs nothing, needs no key, and is the layer
-that ships today: **L0, prompt-only.** Two paid tiers are planned and optional.
+These tiers describe the **Skill**. The default costs nothing, needs no key, and is the layer that
+ships for the Skill today: **L0, prompt-only.** Two paid tiers are planned and optional. The
+DeepSeek Harness plugin adds Host/Client runtime in DSH; it does not call these backends or change
+the Skill's tiers.
 
 <details>
 <summary>The tier table, and why L2 is optional on purpose</summary>
@@ -668,7 +748,8 @@ problem). They deserve the credit for the parts they named.
 
 ## Contributing
 
-Issues and PRs welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
+Issues and PRs welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). Plugin runtime, recovery, and
+compatibility notes live in [docs/dsh-plugin.md](docs/dsh-plugin.md).
 
 ## License
 

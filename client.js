@@ -1,0 +1,1881 @@
+window.__ModuleLoader__.load({
+  id: 'dsh-intent-router',
+  factory(require) {
+    const React = require('react')
+    const h = React.createElement
+    const {
+      useState, useEffect, useRef, useMemo, useCallback, useId,
+    } = React
+
+    const NS = 'intentRouter'
+    const TAB_ID = 'dsh-intent-router'
+    const TAB_KIND = 'intent-router'
+    const MODES = ['deep', 'balance', 'low']
+
+    const HOST_TEXT = {
+      conflict: 'Content changed; compare and save again.',
+      unavailable: 'This session cannot change intent right now.',
+      input: 'The intent request is invalid.',
+      duplicate: 'An equivalent requirement already exists; edit the existing item.',
+      notFound: 'That requirement is no longer there; refresh and try again.',
+      pending: 'Resolve the pending difference for this item first.',
+      reused: 'That operation id was already used with different content.',
+      queued: 'That change is still queued; it was not sent again.',
+      cancelled: 'The operation was cancelled.',
+      send: 'The change could not be saved. Please retry.',
+    }
+    const HOST_CATEGORY = new Map([
+      [HOST_TEXT.conflict, 'conflict'],
+      [HOST_TEXT.unavailable, 'permission'],
+      [HOST_TEXT.input, 'input'],
+      [HOST_TEXT.duplicate, 'duplicate'],
+      [HOST_TEXT.notFound, 'notFound'],
+      [HOST_TEXT.pending, 'pending'],
+      [HOST_TEXT.reused, 'reused'],
+      [HOST_TEXT.queued, 'queued'],
+      [HOST_TEXT.cancelled, 'cancelled'],
+      [HOST_TEXT.send, 'send'],
+    ])
+
+    const zh = {
+      title: 'Intent-Router · 意图',
+      subtitle: '看清 AI 理解的目标和边界，随时纠正并核对结果',
+      modeGroup: '提问模式',
+      'mode.deep': '深问',
+      'mode.balance': '平衡',
+      'mode.low': '少问',
+      sessionOnly: '仅本会话 · 从 AI 下一步起',
+      startAfterChat: '开始对话后可切换',
+      loading: '载入中…',
+      'source.user': '你说过',
+      'source.confirmed': '已确认',
+      'source.verified': '已查到',
+      'source.ai': 'AI 暂定',
+      locked: '已锁定',
+      'source.ref': '查看出处',
+      'request.said': '你说过',
+      'request.attachments': '（含附件）',
+      expand: '展开',
+      collapse: '收起',
+      'sections.goal': '想要的结果',
+      'sections.outcomes': '子结果',
+      'sections.boundaries': '不能变',
+      'sections.criteria': '怎样才算对',
+      'sections.questions': '待澄清',
+      'sections.proposals': '需要你看一眼',
+      'sections.receipt': '本次纠偏',
+      'sections.history': '历史',
+      'empty.noGoal': '说说你想得到什么',
+      'empty.writeGoal': '写下目标',
+      'empty.noUnderstanding': '还没收到 AI 的理解',
+      'empty.gapHint': '可以手填，或等 AI 下一步再理解。',
+      'empty.noItems': '还没有要求。',
+      'add.outcome': '添加子结果',
+      'add.boundary': '添加不能变',
+      'add.criterion': '添加验收',
+      'add.question': '添加待澄清',
+      edit: '修改',
+      confirm: '确认',
+      reject: '否决',
+      remove: '删除',
+      undo: '撤回',
+      keepOriginal: '保持原意',
+      acceptChange: '改成新要求',
+      editOwn: '编辑',
+      startNew: '开始新目标',
+      undoNote: '撤回只恢复选中条，不会撤回已执行的操作；已开始的工作请在宿主中停止。',
+      confirmUndo: '确认撤回',
+      cancel: '取消',
+      'proposal.said': '你说：',
+      'proposal.confirmedBefore': '已确认：',
+      'proposal.verifiedBefore': '原记录：',
+      'proposal.aiBefore': 'AI 原理解：',
+      'proposal.currentBefore': '原内容：',
+      'proposal.willDo': 'AI 拟做：',
+      'proposal.why': '原因：',
+      'proposal.defaultWhy': 'AI 提出了与原内容不同的理解。',
+      'proposal.needDecision': '需要你决定',
+      'proposal.ref': '查看出处',
+      'editor.titleEdit': '修改要求',
+      'editor.titleAdd': '添加要求',
+      'editor.titleRestart': '开始新目标',
+      'editor.old': '旧值',
+      'editor.new': '新值',
+      'editor.current': '当前值',
+      'editor.placeholder': '写下要求…',
+      'editor.newPreview': '对照新值',
+      'editor.impact': '保存后只改这一条，其他要求逐字保留；旧验收核对失效，AI 下一步读取。',
+      'editor.goalPlaceholder': '说说你想得到什么',
+      'editor.save': '保存并纠正',
+      'editor.saveAdd': '保存',
+      'editor.delete': '删除这条要求',
+      'editor.deleteConfirm': '删除后将失去：',
+      'editor.deleteButton': '确认删除',
+      'editor.keepLocked': '锁定这条要求',
+      'editor.wake': '保存后立即让 AI 回应',
+      'editor.wakeHint': '空闲时会开启一次回复。',
+      'editor.unchanged': '内容没有变化',
+      'editor.empty': '请填写要求',
+      'editor.restartPreview': '以下内容会归入历史：',
+      'editor.restartNote': '保留当前模式，切断待回应与验收关联。',
+      'editor.restartPlaceholder': '写下新目标（可稍后补充）',
+      'editor.restartConfirm': '开始新目标',
+      'editor.parent': '关联到',
+      'editor.parentGoal': '主目标',
+      'save.stale': '内容已更新，请对照后再保存',
+      'receipt.queued': '已保存 · 等 AI 下一步读取',
+      'receipt.entered': '已进入本轮输入 · 等 AI 回应',
+      'receipt.acknowledged': 'AI 已回应 · 查看调整',
+      'receipt.unanswered': '已保存 · 尚未回应',
+      'receipt.undelivered': '已保存 · 未送达',
+      'receipt.superseded': '内容已更新，之前的更正记录不再适用。',
+      'receipt.impact': 'AI 说明的影响：',
+      'receipt.ackNote': '只表示 AI 确认了理解，不代表已经执行；其他工作可能仍按原要求进行，可在宿主中停止。',
+      resend: '重发',
+      resendWake: '立即让 AI 回应',
+      queuedNote: '仍在队列，不会重复发送。',
+      'checks.unverified': '未核对',
+      'checks.met': 'AI 核对：符合',
+      'checks.missed': 'AI 核对：不符',
+      'checks.evidence': '查看依据',
+      'checks.version': '所核内容版本 {version}',
+      'checks.notAcceptance': 'AI 核对不等于你的验收',
+      'checks.unverifiedNote': '还没有可用于当前内容的依据；内容更新后旧依据会失效。',
+      'history.empty': '还没有修改记录',
+      'history.version': '版本 {version}',
+      'history.user': '你',
+      'history.ai': 'AI',
+      'history.added': '新增',
+      'history.deleted': '已删除',
+      'history.unchanged': '重申',
+      'history.sep': '：',
+      'action.edit': '修改',
+      'action.confirm': '确认',
+      'action.reject': '否决',
+      'action.accept': '采纳',
+      'action.remove': '删除',
+      'action.undo': '撤回',
+      'action.restart': '开始新目标',
+      'action.propose': 'AI 更新理解',
+      'action.mode': '切换模式',
+      'action.resend': '重发',
+      'dock.prefix': '意图：',
+      'dock.sep': '｜',
+      'dock.noGoal': '还没有目标',
+      'dock.divergence': '有分歧，查看',
+      'dock.loading': '载入中…',
+      'dock.start': '开始对话后可切换',
+      'dock.closeInline': '收起',
+      'dock.open': '查看意图',
+      'dock.modeAria': '切换提问模式',
+      fixedSummary: '常看区',
+      fixedNoBoundaries: '尚未写边界',
+      'errors.permission': '当前会话暂不能修改意图',
+      'errors.conflict': '内容已更新，请对照后再保存',
+      'errors.input': '请求内容有误，请检查后重试',
+      'errors.duplicate': '已有相同的要求，请直接修改现有条目',
+      'errors.notFound': '这条要求已不存在，请刷新后再试',
+      'errors.pending': '请先处理这条要求的待定差异',
+      'errors.unavailable': '会话暂不可用，请稍后重试',
+      'errors.send': '发送失败，请重试',
+      'errors.reused': '该操作与已有请求冲突，请刷新后再试',
+      'errors.queued': '仍在队列，不会重复发送',
+      'errors.cancelled': '操作已取消',
+      'errors.empty': '请填写要求',
+      'errors.retry': '重试',
+      'errors.back': '返回对照',
+      'errors.dismiss': '关闭',
+      'announce.saved': '已保存并提交',
+      'announce.mode': '提问模式已切换',
+      'announce.removed': '已删除并提交',
+      'announce.undo': '已撤回并提交',
+      'item.attachedTo': '针对：{text}',
+    }
+
+    const en = {
+      title: 'Intent-Router · Intent',
+      subtitle: 'See the goal and boundaries the AI understands, correct them, and check the result.',
+      modeGroup: 'Questioning mode',
+      'mode.deep': 'Deep ask',
+      'mode.balance': 'Balanced',
+      'mode.low': 'Ask less',
+      sessionOnly: 'This session only · From the AI’s next step',
+      startAfterChat: 'Start a conversation to switch modes',
+      loading: 'Loading…',
+      'source.user': 'You said',
+      'source.confirmed': 'Confirmed',
+      'source.verified': 'Verified',
+      'source.ai': 'AI assumed',
+      locked: 'Locked',
+      'source.ref': 'View source',
+      'request.said': 'You said',
+      'request.attachments': ' (with attachments)',
+      expand: 'Expand',
+      collapse: 'Collapse',
+      'sections.goal': 'Desired result',
+      'sections.outcomes': 'Sub-results',
+      'sections.boundaries': 'Can’t change',
+      'sections.criteria': 'What counts as right',
+      'sections.questions': 'Needs clarity',
+      'sections.proposals': 'Needs your look',
+      'sections.receipt': 'Latest correction',
+      'sections.history': 'History',
+      'empty.noGoal': 'Say what you want to get',
+      'empty.writeGoal': 'Write the goal',
+      'empty.noUnderstanding': 'No AI understanding received yet',
+      'empty.gapHint': 'Write it yourself, or wait for the AI’s next step.',
+      'empty.noItems': 'No requirements yet.',
+      'add.outcome': 'Add sub-result',
+      'add.boundary': 'Add constraint',
+      'add.criterion': 'Add acceptance check',
+      'add.question': 'Add question',
+      edit: 'Edit',
+      confirm: 'Confirm',
+      reject: 'Reject',
+      remove: 'Delete',
+      undo: 'Undo',
+      keepOriginal: 'Keep my meaning',
+      acceptChange: 'Use the new request',
+      editOwn: 'Edit',
+      startNew: 'Start new goal',
+      undoNote: 'Undo restores only the selected item and does not undo actions already executed; stop started work in the host.',
+      confirmUndo: 'Undo item',
+      cancel: 'Cancel',
+      'proposal.said': 'You: ',
+      'proposal.confirmedBefore': 'Confirmed: ',
+      'proposal.verifiedBefore': 'Recorded: ',
+      'proposal.aiBefore': 'AI previously understood: ',
+      'proposal.currentBefore': 'Current: ',
+      'proposal.willDo': 'AI proposes: ',
+      'proposal.why': 'Why: ',
+      'proposal.defaultWhy': 'The AI proposed a different understanding from the current content.',
+      'proposal.needDecision': 'Needs your decision',
+      'proposal.ref': 'View source',
+      'editor.titleEdit': 'Edit requirement',
+      'editor.titleAdd': 'Add requirement',
+      'editor.titleRestart': 'Start a new goal',
+      'editor.old': 'Current',
+      'editor.new': 'New',
+      'editor.current': 'Current',
+      'editor.placeholder': 'Write the requirement…',
+      'editor.newPreview': 'New value preview',
+      'editor.impact': 'Only this item changes; other requirements stay word for word. Old acceptance checks expire and the AI reads it on its next step.',
+      'editor.goalPlaceholder': 'Say what you want to get',
+      'editor.save': 'Save and correct',
+      'editor.saveAdd': 'Save',
+      'editor.delete': 'Delete this requirement',
+      'editor.deleteConfirm': 'Deleting will remove:',
+      'editor.deleteButton': 'Delete',
+      'editor.keepLocked': 'Lock this requirement',
+      'editor.wake': 'Have the AI respond immediately after saving',
+      'editor.wakeHint': 'Starts one reply when the session is idle.',
+      'editor.unchanged': 'No change',
+      'editor.empty': 'Enter a requirement',
+      'editor.restartPreview': 'These items move to history:',
+      'editor.restartNote': 'The current mode stays; pending replies and checks are detached.',
+      'editor.restartPlaceholder': 'Write the new goal (optional for now)',
+      'editor.restartConfirm': 'Start new goal',
+      'editor.parent': 'Attach to',
+      'editor.parentGoal': 'Main goal',
+      'save.stale': 'Content changed; compare and save again',
+      'receipt.queued': 'Saved · Waiting for the AI’s next step',
+      'receipt.entered': 'Entered this turn’s input · Waiting for the AI',
+      'receipt.acknowledged': 'AI responded · Review the effect',
+      'receipt.unanswered': 'Saved · No response yet',
+      'receipt.undelivered': 'Saved · Not delivered',
+      'receipt.superseded': 'Content changed; the earlier correction no longer applies.',
+      'receipt.impact': 'AI’s stated impact:',
+      'receipt.ackNote': 'This only confirms the AI’s understanding, not that anything ran; other work may still follow the old requirement and can be stopped in the host.',
+      resend: 'Send again',
+      resendWake: 'Have the AI respond now',
+      queuedNote: 'Still queued; it will not be sent twice.',
+      'checks.unverified': 'Unchecked',
+      'checks.met': 'AI check: met',
+      'checks.missed': 'AI check: missed',
+      'checks.evidence': 'View evidence',
+      'checks.version': 'Checked against content version {version}',
+      'checks.notAcceptance': 'An AI check is not your acceptance',
+      'checks.unverifiedNote': 'No evidence applies to the current content yet; old evidence expires when content changes.',
+      'history.empty': 'No changes yet',
+      'history.version': 'Version {version}',
+      'history.user': 'You',
+      'history.ai': 'AI',
+      'history.added': 'Added',
+      'history.deleted': 'Deleted',
+      'history.unchanged': 'Reaffirmed',
+      'history.sep': ': ',
+      'action.edit': 'Edit',
+      'action.confirm': 'Confirm',
+      'action.reject': 'Reject',
+      'action.accept': 'Adopt',
+      'action.remove': 'Delete',
+      'action.undo': 'Undo',
+      'action.restart': 'Start new goal',
+      'action.propose': 'AI updates understanding',
+      'action.mode': 'Switch mode',
+      'action.resend': 'Send again',
+      'dock.prefix': 'Intent: ',
+      'dock.sep': ' | ',
+      'dock.noGoal': 'No goal yet',
+      'dock.divergence': 'Differences to review',
+      'dock.loading': 'Loading…',
+      'dock.start': 'Start a conversation to switch modes',
+      'dock.closeInline': 'Collapse',
+      'dock.open': 'View intent',
+      'dock.modeAria': 'Switch questioning mode',
+      fixedSummary: 'At a glance',
+      fixedNoBoundaries: 'No boundaries yet',
+      'errors.permission': 'This session cannot change intent right now',
+      'errors.conflict': 'Content changed; compare and save again',
+      'errors.input': 'The request is invalid; check it and try again',
+      'errors.duplicate': 'An equivalent requirement already exists; edit the existing item',
+      'errors.notFound': 'That requirement is no longer there; refresh and try again',
+      'errors.pending': 'Resolve the pending difference for this item first',
+      'errors.unavailable': 'The session is unavailable; try again shortly',
+      'errors.send': 'Sending failed; please retry',
+      'errors.reused': 'That operation conflicts with an earlier request; refresh and try again',
+      'errors.queued': 'Still queued; it will not be sent twice',
+      'errors.cancelled': 'The operation was cancelled',
+      'errors.empty': 'Enter a requirement',
+      'errors.retry': 'Retry',
+      'errors.back': 'Back to comparison',
+      'errors.dismiss': 'Dismiss',
+      'announce.saved': 'Saved and submitted',
+      'announce.mode': 'Questioning mode switched',
+      'announce.removed': 'Deleted and submitted',
+      'announce.undo': 'Undone and submitted',
+      'item.attachedTo': 'For: {text}',
+    }
+
+    const CSS = `
+.ir-root {
+  container-type: inline-size;
+  box-sizing: border-box;
+  color: var(--dsw-alias-label-primary);
+  font-family: inherit;
+  font-size: var(--dsh-content-font-size, 14px);
+  line-height: 1.5;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ir-root *, .ir-root *::before, .ir-root *::after { box-sizing: border-box; }
+.ir-root.ir-pane, .ir-root.ir-inline { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.ir-pane { flex: 1 1 auto; height: 100%; padding: 0; gap: 0; }
+.ir-inline { border: 1px solid var(--dsw-alias-border-l1); border-radius: 8px; background: var(--dsw-alias-bg-layer-1); padding: 0; gap: 0; max-height: min(72vh, 760px); }
+.ir-sticky-head { flex: 0 0 auto; display: flex; flex-direction: column; gap: 8px; padding: 12px 12px 8px; background: var(--dsw-alias-bg-base); border-bottom: 1px solid var(--dsw-alias-border-l1); }
+.ir-inline .ir-sticky-head { background: var(--dsw-alias-bg-layer-1); }
+.ir-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 8px 12px 12px; display: flex; flex-direction: column; gap: 12px; }
+.ir-fixed-summary { display: flex; flex-direction: column; gap: 4px; padding: 6px 8px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 6px; background: var(--dsw-alias-bg-layer-1); font-size: 0.86em; }
+.ir-fixed-line { display: flex; gap: 6px; min-width: 0; }
+.ir-fixed-label { flex: 0 0 auto; color: var(--dsw-alias-label-secondary); }
+.ir-fixed-text { min-width: 0; flex: 1 1 auto; color: var(--dsw-alias-label-primary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.ir-titlebar { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.ir-title { font-size: 1.05em; font-weight: 600; color: var(--dsw-alias-label-primary); }
+.ir-subtitle { margin: 2px 0 0; font-size: 0.86em; color: var(--dsw-alias-label-secondary); }
+.ir-top { display: flex; flex-direction: column; gap: 8px; }
+.ir-mode-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.ir-modes-wide { display: inline-flex; border: 1px solid var(--dsw-alias-border-l1); border-radius: 8px; padding: 2px; gap: 2px; background: var(--dsw-alias-bg-layer-1); }
+.ir-modes-narrow { display: none; align-items: center; }
+.ir-mode { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 30px; padding: 3px 10px; border-radius: 6px; font-size: 0.9em; color: var(--dsw-alias-label-secondary); cursor: pointer; user-select: none; }
+.ir-mode input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.ir-mode.is-active { background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-primary); font-weight: 600; }
+.ir-mode:has(input:focus-visible), .ir-mode:focus-within { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 2px; }
+.ir-mode:has(input:disabled) { cursor: not-allowed; opacity: 0.55; }
+.ir-modes-narrow select, .ir-dock-mode { min-height: 32px; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary); font: inherit; font-size: 0.9em; }
+.ir-modes-narrow select:focus-visible, .ir-dock-mode:focus-visible, .ir-root button:focus-visible, .ir-root summary:focus-visible, .ir-root textarea:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 2px; }
+.ir-mode-caption { font-size: 0.82em; color: var(--dsw-alias-label-secondary); }
+.ir-notice { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-layer-1); font-size: 0.9em; }
+.ir-notice-error { border-color: var(--dsw-alias-state-error-primary); color: var(--dsw-alias-label-primary); }
+.ir-notice-warn { border-color: var(--dsw-alias-state-warn-primary); color: var(--dsw-alias-label-primary); }
+.ir-notice-text { flex: 1 1 auto; min-width: 0; }
+.ir-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ir-root button { font: inherit; cursor: pointer; border-radius: 6px; border: 1px solid transparent; min-height: 30px; padding: 3px 10px; background: transparent; color: inherit; }
+.ir-root button:disabled { cursor: not-allowed; opacity: 0.55; }
+.ir-btn-primary { background: var(--dsw-alias-brand-primary) !important; color: var(--dsw-alias-bg-base) !important; border-color: var(--dsw-alias-brand-primary) !important; font-weight: 600; }
+.ir-btn-secondary { background: var(--dsw-alias-bg-layer-2) !important; border-color: var(--dsw-alias-border-l1) !important; color: var(--dsw-alias-label-primary) !important; }
+.ir-btn-ghost { color: var(--dsw-alias-label-secondary) !important; }
+.ir-btn-ghost:hover { background: var(--dsw-alias-bg-layer-2) !important; color: var(--dsw-alias-label-primary) !important; }
+.ir-btn-danger { color: var(--dsw-alias-label-primary) !important; border-color: var(--dsw-alias-state-error-primary) !important; }
+.ir-btn-link { padding-left: 4px !important; padding-right: 4px !important; color: var(--dsw-alias-label-secondary) !important; text-decoration: underline; text-underline-offset: 2px; }
+.ir-said { border-left: 2px solid var(--dsw-alias-border-l2); padding: 2px 0 2px 10px; display: flex; flex-direction: column; gap: 3px; }
+.ir-said-label { font-size: 0.78em; font-weight: 600; color: var(--dsw-alias-label-secondary); }
+.ir-said-text, .ir-item-text { white-space: pre-wrap; }
+.ir-clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.ir-section { display: flex; flex-direction: column; gap: 8px; padding-top: 8px; border-top: 1px solid var(--dsw-alias-border-l1); }
+.ir-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.ir-section-head h3 { margin: 0; font-size: 0.88em; font-weight: 600; color: var(--dsw-alias-label-secondary); letter-spacing: 0.01em; }
+.ir-muted { font-size: 0.8em; color: var(--dsw-alias-label-secondary); font-weight: 400; }
+.ir-item { display: flex; flex-direction: column; gap: 5px; padding: 6px 0 6px 10px; border-left: 2px solid var(--dsw-alias-border-l1); min-width: 0; }
+.ir-item:focus { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 2px; }
+.ir-item-goal { border-left-color: var(--dsw-alias-brand-primary); }
+.ir-item-outcome { margin-left: 12px; }
+.ir-item-head { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ir-item-main { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; min-width: 0; }
+.ir-item-text { flex: 1 1 12em; min-width: 0; }
+.ir-item-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.78em; color: var(--dsw-alias-label-secondary); }
+.ir-source { display: inline-flex; align-items: center; border: 1px solid var(--dsw-alias-border-l1); border-radius: 999px; padding: 0 7px; line-height: 1.7; white-space: nowrap; }
+.ir-source-confirmed { color: var(--dsw-alias-label-primary); border-color: var(--dsw-alias-state-success-primary); }
+.ir-source-verified { color: var(--dsw-alias-label-primary); border-color: var(--dsw-alias-state-success-primary); }
+.ir-source-ai { color: var(--dsw-alias-label-primary); border-style: dashed; border-color: var(--dsw-alias-state-warn-primary); }
+.ir-source-user { color: var(--dsw-alias-label-secondary); }
+.ir-lock { color: var(--dsw-alias-label-secondary); }
+.ir-ref { display: inline; }
+.ir-ref summary { cursor: pointer; color: var(--dsw-alias-label-secondary); }
+.ir-ref-body, .ir-evidence-body { margin: 4px 0 0; padding: 6px 8px; border-radius: 6px; background: var(--dsw-alias-bg-layer-2); white-space: pre-wrap; font: inherit; font-size: 0.82em; max-height: 12em; overflow: auto; }
+.ir-check-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.82em; }
+.ir-check { font-weight: 600; padding-left: 6px; border-left: 2px solid var(--dsw-alias-border-l1); }
+.ir-check-met { color: var(--dsw-alias-label-primary); border-left-color: var(--dsw-alias-state-success-primary); }
+.ir-check-missed { color: var(--dsw-alias-label-primary); border-left-color: var(--dsw-alias-state-error-primary); }
+.ir-check-unverified { color: var(--dsw-alias-label-secondary); }
+.ir-check-note { flex: 1 0 100%; font-size: 0.86em; }
+.ir-evidence { display: block; margin-top: 2px; font-size: 0.9em; }
+.ir-proposal { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; border: 1px solid var(--dsw-alias-state-warn-primary); border-radius: 8px; background: var(--dsw-alias-bg-layer-1); }
+.ir-proposal-line { display: flex; flex-wrap: wrap; gap: 4px; white-space: pre-wrap; }
+.ir-proposal-label { font-size: 0.8em; font-weight: 600; color: var(--dsw-alias-label-secondary); }
+.ir-pill { display: inline-flex; align-items: center; border: 1px solid var(--dsw-alias-border-l1); border-radius: 999px; padding: 0 7px; font-size: 0.78em; line-height: 1.7; color: var(--dsw-alias-label-secondary); }
+.ir-pill-warn { color: var(--dsw-alias-label-primary); border-color: var(--dsw-alias-state-warn-primary); }
+.ir-editor { display: flex; flex-direction: column; gap: 8px; padding: 8px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 8px; background: var(--dsw-alias-bg-layer-1); }
+.ir-editor-title { font-size: 0.86em; font-weight: 600; color: var(--dsw-alias-label-primary); }
+.ir-editor-old, .ir-editor-new { display: flex; flex-direction: column; gap: 3px; }
+.ir-editor-label { font-size: 0.78em; color: var(--dsw-alias-label-secondary); }
+.ir-editor-value { white-space: pre-wrap; padding: 4px 8px; border-radius: 6px; background: var(--dsw-alias-bg-layer-2); }
+.ir-diff-del { text-decoration: line-through; text-decoration-thickness: 1px; background: var(--dsw-alias-bg-layer-2); border-radius: 2px; padding: 0 1px; }
+.ir-diff-ins { text-decoration: underline; text-underline-offset: 2px; background: var(--dsw-alias-bg-layer-2); border-radius: 2px; padding: 0 1px; font-weight: 600; }
+.ir-editor textarea { width: 100%; min-height: 4.5em; resize: vertical; font: inherit; color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-base); border: 1px solid var(--dsw-alias-border-l2); border-radius: 6px; padding: 6px 8px; }
+.ir-editor select { font: inherit; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--dsw-alias-border-l2); background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-primary); }
+.ir-checkbox { display: inline-flex; align-items: center; gap: 6px; font-size: 0.84em; color: var(--dsw-alias-label-secondary); }
+.ir-checkbox input { width: 16px; height: 16px; margin: 0; accent-color: var(--dsw-alias-brand-primary); }
+.ir-field { display: flex; flex-direction: column; gap: 4px; font-size: 0.84em; color: var(--dsw-alias-label-secondary); }
+.ir-lost-list, .ir-preview-list { margin: 0; padding-left: 1.3em; white-space: pre-wrap; display: flex; flex-direction: column; gap: 2px; }
+.ir-receipt { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 8px; background: var(--dsw-alias-bg-layer-1); }
+.ir-receipt-status { font-size: 0.88em; font-weight: 600; padding-left: 6px; border-left: 2px solid var(--dsw-alias-border-l1); }
+.ir-receipt-ack { color: var(--dsw-alias-label-primary); border-left-color: var(--dsw-alias-state-success-primary); }
+.ir-receipt-pending { color: var(--dsw-alias-label-primary); }
+.ir-receipt-warn { color: var(--dsw-alias-label-primary); border-left-color: var(--dsw-alias-state-warn-primary); }
+.ir-details { font-size: 0.86em; }
+.ir-details summary { cursor: pointer; color: var(--dsw-alias-label-secondary); }
+.ir-history-list { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 0; }
+.ir-history-row { display: flex; flex-direction: column; gap: 2px; padding-left: 8px; border-left: 2px solid var(--dsw-alias-border-l1); }
+.ir-history-meta { font-size: 0.78em; color: var(--dsw-alias-label-secondary); }
+.ir-history-change { white-space: pre-wrap; font-size: 0.88em; }
+.ir-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 6px 0; color: var(--dsw-alias-label-secondary); }
+.ir-empty-title { color: var(--dsw-alias-label-primary); font-weight: 600; }
+.ir-footer-actions { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px; }
+.ir-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.ir-dock-root { display: flex; flex-direction: column; gap: 4px; }
+.ir-dock { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 8px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 8px; background: var(--dsw-alias-bg-layer-1); font-size: 0.86em; }
+.ir-dock-open { flex: 1 1 12em; min-width: 0; text-align: left; white-space: normal; overflow-wrap: anywhere; color: var(--dsw-alias-label-primary) !important; padding-left: 4px !important; padding-right: 4px !important; }
+.ir-dock-open:hover { background: var(--dsw-alias-bg-layer-2) !important; }
+.ir-dock-mode { max-width: 8em; }
+.ir-dock-error { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 2px 6px; font-size: 0.8em; color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-layer-1); border: 1px solid var(--dsw-alias-state-error-primary); border-radius: 6px; }
+.ir-dock-inline { padding: 0; border: 0; background: transparent; display: block; }
+@container (max-width: 380px) {
+  .ir-modes-wide { display: none; }
+  .ir-modes-narrow { display: inline-flex; }
+}
+@media (pointer: coarse) {
+  .ir-root button, .ir-mode, .ir-modes-narrow select, .ir-dock-mode { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ir-root * { transition: none !important; animation: none !important; }
+}
+`
+
+    function createObservable(initial) {
+      let value = initial
+      const listeners = new Set()
+      return {
+        getSnapshot() { return value },
+        subscribe(listener) {
+          listeners.add(listener)
+          return () => { listeners.delete(listener) }
+        },
+        set(next) {
+          if (Object.is(value, next)) return
+          value = next
+          for (const listener of [...listeners]) {
+            try { listener() } catch { /* a stale subscriber must not block others */ }
+          }
+        },
+      }
+    }
+
+    function createUiStore() {
+      const pane = new Map()
+      const inline = new Map()
+      const paneEntry = (sessionId) => {
+        let entry = pane.get(sessionId)
+        if (entry === undefined) {
+          entry = { count: 0, source: createObservable(false) }
+          pane.set(sessionId, entry)
+        }
+        return entry
+      }
+      const inlineEntry = (sessionId) => {
+        let entry = inline.get(sessionId)
+        if (entry === undefined) {
+          entry = { open: false, source: createObservable(false) }
+          inline.set(sessionId, entry)
+        }
+        return entry
+      }
+      return {
+        paneSource(sessionId) { return paneEntry(sessionId).source },
+        enterPane(sessionId) {
+          const entry = paneEntry(sessionId)
+          entry.count += 1
+          if (entry.count === 1) entry.source.set(true)
+          const inlineState = inline.get(sessionId)
+          if (inlineState !== undefined && inlineState.open) {
+            inlineState.open = false
+            inlineState.source.set(false)
+          }
+        },
+        leavePane(sessionId) {
+          const entry = pane.get(sessionId)
+          if (entry === undefined) return
+          entry.count = Math.max(0, entry.count - 1)
+          if (entry.count === 0) entry.source.set(false)
+        },
+        inlineSource(sessionId) { return inlineEntry(sessionId).source },
+        setInline(sessionId, open) {
+          const entry = inlineEntry(sessionId)
+          entry.open = Boolean(open)
+          entry.source.set(entry.open)
+        },
+        dispose() {
+          for (const entry of pane.values()) entry.source.set(false)
+          for (const entry of inline.values()) entry.source.set(false)
+          pane.clear()
+          inline.clear()
+        },
+      }
+    }
+
+    let opCounter = 0
+    function newOpId() {
+      opCounter += 1
+      try {
+        if (globalThis.crypto !== undefined && typeof globalThis.crypto.randomUUID === 'function') {
+          return `op-${globalThis.crypto.randomUUID()}`
+        }
+      } catch { /* fall through */ }
+      return `op-${Date.now().toString(36)}-${opCounter}-${Math.random().toString(36).slice(2, 10)}`
+    }
+
+    function categoryForHostText(text) {
+      if (typeof text === 'string') return HOST_CATEGORY.get(text) ?? 'send'
+      return 'send'
+    }
+
+    function shortText(text, limit) {
+      const normalized = typeof text === 'string' ? text.trim().replace(/\s+/gu, ' ') : ''
+      return normalized.length > limit ? `${normalized.slice(0, limit - 1)}…` : normalized
+    }
+
+    function comparisonParts(before, after) {
+      const left = typeof before === 'string' ? before : ''
+      const right = typeof after === 'string' ? after : ''
+      const shortest = Math.min(left.length, right.length)
+      let prefix = 0
+      while (prefix < shortest && left[prefix] === right[prefix]) prefix += 1
+      let suffix = 0
+      while (suffix < shortest - prefix && left[left.length - 1 - suffix] === right[right.length - 1 - suffix]) suffix += 1
+      const prefixText = left.slice(0, prefix)
+      const removed = left.slice(prefix, left.length - suffix)
+      const added = right.slice(prefix, right.length - suffix)
+      const leftSuffix = suffix === 0 ? '' : left.slice(left.length - suffix)
+      const rightSuffix = suffix === 0 ? '' : right.slice(right.length - suffix)
+      return {
+        before: [
+          prefixText,
+          removed.length > 0 ? h('del', { className: 'ir-diff-del', key: 'del' }, removed) : null,
+          leftSuffix,
+        ],
+        after: [
+          prefixText,
+          added.length > 0 ? h('ins', { className: 'ir-diff-ins', key: 'ins' }, added) : null,
+          rightSuffix,
+        ],
+        changed: removed.length > 0 || added.length > 0,
+      }
+    }
+
+    function snapshotKey(item) {
+      if (item === null || item === undefined) return 'null'
+      return [
+        item.id, item.kind, item.text, item.source, item.locked, item.rev,
+        item.parentId ?? '', item.ref ?? '',
+      ].join('\u0000')
+    }
+
+    function childrenToRemove(items, item) {
+      const removed = new Set([item.id])
+      if (item.kind === 'goal') {
+        for (const candidate of items) removed.add(candidate.id)
+      } else if (item.kind === 'outcome') {
+        let changed = true
+        while (changed) {
+          changed = false
+          for (const candidate of items) {
+            if (candidate.parentId !== undefined && removed.has(candidate.parentId) && !removed.has(candidate.id)) {
+              removed.add(candidate.id)
+              changed = true
+            }
+          }
+        }
+      }
+      return items.filter(candidate => removed.has(candidate.id))
+    }
+
+    function IntentContent({
+      view, inbox, sessionId, running, t, send, inline, onClose,
+    }) {
+      const [editing, setEditing] = useState(null)
+      const [pendingUndo, setPendingUndo] = useState(null)
+      const [busy, setBusy] = useState(false)
+      const [error, setError] = useState(null)
+      const [announce, setAnnounce] = useState({ text: '', key: 0 })
+      const [expandedTexts, setExpandedTexts] = useState(() => new Set())
+      const [requestExpanded, setRequestExpanded] = useState(false)
+      const aliveRef = useRef(true)
+      const busyRef = useRef(false)
+      const rowRefs = useRef(new Map())
+      const pendingFocusRef = useRef(null)
+      const editorRef = useRef(null)
+      const deleteCancelRef = useRef(null)
+      const errorRef = useRef(null)
+      const undoButtonRef = useRef(null)
+      const radioName = `ir-mode-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
+      const announceResult = useCallback((text) => {
+        setAnnounce(previous => ({ text, key: previous.key + 1 }))
+      }, [])
+
+      useEffect(() => {
+        aliveRef.current = true
+        return () => { aliveRef.current = false }
+      }, [])
+      useEffect(() => {
+        if (editing !== null) {
+          const el = editorRef.current
+          if (el && typeof el.focus === 'function') el.focus()
+        }
+      }, [editing?.type, editing?.itemId, editing?.kind, editing?.deleting])
+      useEffect(() => {
+        if (editing?.deleting !== true) return
+        const el = deleteCancelRef.current
+        if (el && typeof el.focus === 'function') el.focus()
+      }, [editing?.deleting, editing?.itemId])
+      useEffect(() => {
+        if (busy || editing !== null) return
+        const id = pendingFocusRef.current
+        if (id === null) return
+        pendingFocusRef.current = null
+        const el = rowRefs.current.get(id)
+        if (el && typeof el.focus === 'function') el.focus()
+      }, [busy, editing, view])
+      useEffect(() => {
+        if (error === null) return
+        const el = errorRef.current
+        if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'nearest' })
+      }, [error])
+      useEffect(() => {
+        if (pendingUndo === null) return
+        const el = undoButtonRef.current
+        if (el && typeof el.focus === 'function') el.focus()
+      }, [pendingUndo])
+
+      const items = view?.items ?? []
+      const goal = items.find(item => item.kind === 'goal')
+      const outcomes = items.filter(item => item.kind === 'outcome')
+      const boundaries = items.filter(item => item.kind === 'boundary')
+      const criteria = items.filter(item => item.kind === 'criterion')
+      const questions = items.filter(item => item.kind === 'question')
+      const outcomeTitle = new Map(outcomes.map(item => [item.id, item.text]))
+      const hasCurrentReceipt = view?.receipt !== undefined && view.receipt.revision === view.contentRev
+      const receipt = hasCurrentReceipt ? view.receipt : undefined
+
+      const perform = useCallback(async (payload, options = {}) => {
+        if (busyRef.current) return false
+        busyRef.current = true
+        setBusy(true)
+        setError(null)
+        let response
+        try {
+          response = await send(payload)
+        } catch {
+          response = { ok: false, category: 'send' }
+        }
+        if (!aliveRef.current) return false
+        if (response !== undefined && response.ok === true) {
+          if (options.focusItemId !== undefined) pendingFocusRef.current = options.focusItemId
+          if (options.announceKey !== undefined) announceResult(t(options.announceKey))
+          if (typeof options.onSuccess === 'function') options.onSuccess()
+          setBusy(false)
+          busyRef.current = false
+          return true
+        }
+        const category = response?.category ?? 'send'
+        setError({ category, payload, options, retryable: category === 'send' })
+        announceResult(t(`errors.${category}`))
+        setBusy(false)
+        busyRef.current = false
+        return false
+      }, [send, t, announceResult])
+
+      const changeMode = useCallback((mode) => {
+        if (view === undefined || view === null || mode === view.mode || busyRef.current) return
+        void perform({
+          action: 'mode',
+          opId: newOpId(),
+          baseRev: view.rev,
+          value: mode,
+        }, { announceKey: 'announce.mode' })
+      }, [perform, view])
+
+      const openEdit = useCallback((item) => {
+        setPendingUndo(null)
+        setError(null)
+        setEditing({
+          type: 'edit',
+          itemId: item.id,
+          draft: item.text,
+          originalText: item.text,
+          originalLocked: item.locked,
+          keepLocked: true,
+          wake: false,
+          deleting: false,
+        })
+      }, [])
+
+      const openAdd = useCallback((kind, parentId) => {
+        setPendingUndo(null)
+        setError(null)
+        setEditing({
+          type: 'add',
+          kind,
+          parentId: parentId ?? '',
+          draft: '',
+          keepLocked: true,
+          wake: false,
+        })
+      }, [])
+
+      const openRestart = useCallback(() => {
+        setPendingUndo(null)
+        setError(null)
+        setEditing({ type: 'restart', draft: '', wake: false })
+      }, [])
+
+      const closeEditor = useCallback(() => {
+        setEditing(null)
+        setError(null)
+        setPendingUndo(null)
+      }, [])
+
+      const submitEditor = useCallback(async (editorOverride) => {
+        const editor = editorOverride ?? editing
+        if (editor === null || editor === undefined || view === null || view === undefined || busyRef.current) return
+        if (editor.type === 'edit') {
+          if (editor.deleting) return
+          const text = editor.draft.trim()
+          if (text.length === 0) {
+            setError({ category: 'empty', retryable: false })
+            announceResult(t('errors.empty'))
+            return
+          }
+          const current = items.find(item => item.id === editor.itemId)
+          if (current !== undefined && current.text === text && current.source === 'confirmed' && current.locked === editor.keepLocked && current.ref === undefined) {
+            setEditing(null)
+            pendingFocusRef.current = editor.itemId
+            setError(null)
+            return
+          }
+          const payload = {
+            action: 'edit',
+            opId: newOpId(),
+            baseRev: view.rev,
+            itemId: editor.itemId,
+            value: { text, locked: editor.keepLocked },
+          }
+          if (editor.wake === true && !running) payload.wake = true
+          await perform(payload, {
+            focusItemId: editor.itemId,
+            announceKey: 'announce.saved',
+            onSuccess: () => { setEditing(null); setError(null) },
+          })
+          return
+        }
+        if (editor.type === 'add') {
+          const text = editor.draft.trim()
+          if (text.length === 0) {
+            setError({ category: 'empty', retryable: false })
+            announceResult(t('errors.empty'))
+            return
+          }
+          const value = { kind: editor.kind, text, locked: editor.keepLocked }
+          if (editor.parentId !== undefined && editor.parentId !== '') value.parentId = editor.parentId
+          const payload = { action: 'edit', opId: newOpId(), baseRev: view.rev, value }
+          if (editor.wake === true && !running) payload.wake = true
+          await perform(payload, {
+            announceKey: 'announce.saved',
+            onSuccess: () => { setEditing(null); setError(null) },
+          })
+          return
+        }
+        if (editor.type === 'restart') {
+          const text = editor.draft.trim()
+          const payload = { action: 'restart', opId: newOpId(), baseRev: view.rev }
+          if (text.length > 0) payload.value = text
+          if (editor.wake === true && !running) payload.wake = true
+          await perform(payload, {
+            announceKey: 'announce.saved',
+            onSuccess: () => { setEditing(null); setError(null); setPendingUndo(null) },
+          })
+        }
+      }, [editing, perform, items, running, t, view, announceResult])
+
+      const quickAction = useCallback((action, itemId, wake) => {
+        if (view === null || view === undefined || busyRef.current) return
+        const payload = { action, opId: newOpId(), baseRev: view.rev }
+        if (itemId !== undefined) payload.itemId = itemId
+        if (wake === true && !running) payload.wake = true
+        const options = {
+          focusItemId: itemId,
+          announceKey: action === 'remove' ? 'announce.removed' : action === 'undo' ? 'announce.undo' : 'announce.saved',
+        }
+        if (action === 'remove') {
+          options.onSuccess = () => { setEditing(null); setPendingUndo(null) }
+        } else if (action === 'undo') {
+          options.onSuccess = () => setPendingUndo(null)
+        } else {
+          options.onSuccess = () => setPendingUndo(null)
+        }
+        void perform(payload, options)
+      }, [perform, running, view])
+
+      const confirmDelete = useCallback(() => {
+        if (editing?.type !== 'edit') return
+        const itemId = editing.itemId
+        if (view === null || view === undefined || busyRef.current) return
+        void perform({ action: 'remove', opId: newOpId(), baseRev: view.rev, itemId }, {
+          announceKey: 'announce.removed',
+          onSuccess: () => { setEditing(null); setPendingUndo(itemId) },
+        })
+      }, [editing, perform, view])
+
+      const toggleText = useCallback((key) => {
+        setExpandedTexts(previous => {
+          const next = new Set(previous)
+          if (next.has(key)) next.delete(key)
+          else next.add(key)
+          return next
+        })
+      }, [])
+
+      const retryError = useCallback(() => {
+        if (error === undefined || error === null || error.payload === undefined) return
+        void perform(error.payload, error.options ?? {})
+      }, [error, perform])
+
+      const renderSourceBadge = (item) => h(React.Fragment, null,
+        h('span', { className: `ir-source ir-source-${item.source}` }, t(`source.${item.source}`)),
+        item.ref !== undefined ? h('details', { className: 'ir-ref' },
+          h('summary', null, t('source.ref')),
+          h('div', { className: 'ir-ref-body' }, item.ref),
+        ) : null,
+      )
+
+      const canUndoItem = (itemId) => {
+        if (view === null || view === undefined) return false
+        const entries = view.history.filter(entry => entry.itemId === itemId && entry.action !== 'undo')
+        if (entries.length === 0) return false
+        const last = entries[entries.length - 1]
+        const current = items.find(item => item.id === itemId)
+        if (current === undefined) return last.after === null
+        if (last.after === null) return false
+        return snapshotKey(last.after) === snapshotKey(current)
+      }
+
+      const renderEditing = () => {
+        if (editing === null) return null
+        if (editing.type === 'edit') {
+          const current = items.find(item => item.id === editing.itemId)
+          if (editing.deleting) {
+            const lost = current === undefined ? [] : [current, ...childrenToRemove(items, current)]
+            return h('div', {
+              className: 'ir-editor',
+              key: 'editor-delete',
+              onKeyDown: event => {
+                if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeEditor() }
+              },
+            },
+              h('div', { className: 'ir-editor-title' }, t('editor.deleteConfirm')),
+              h('ul', { className: 'ir-lost-list' }, lost.map(item => h('li', { key: item.id }, item.text))),
+              h('div', { className: 'ir-actions' },
+                h('button', { type: 'button', className: 'ir-btn-danger', disabled: busy || current === undefined, onClick: confirmDelete }, t('editor.deleteButton')),
+                h('button', { type: 'button', ref: deleteCancelRef, className: 'ir-btn-secondary', disabled: busy, onClick: () => setEditing(previous => previous === null ? previous : { ...previous, deleting: false }) }, t('cancel')),
+              ),
+            )
+          }
+          const stale = current === undefined || current.text !== editing.originalText
+          const currentText = current === undefined ? '' : current.text
+          const parts = comparisonParts(currentText, editing.draft)
+          return h('div', {
+            className: 'ir-editor',
+            key: 'editor-edit',
+            onKeyDown: event => {
+              if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeEditor() }
+            },
+          },
+            h('div', { className: 'ir-editor-title' }, t('editor.titleEdit')),
+            stale ? h('div', { className: 'ir-notice ir-notice-warn', role: 'status' }, t('save.stale')) : null,
+            h('div', { className: 'ir-editor-old' },
+              h('span', { className: 'ir-editor-label' }, stale ? t('editor.current') : t('editor.old')),
+              h('div', { className: 'ir-editor-value' }, current === undefined
+                ? t('empty.noItems')
+                : (editing.draft.length > 0 ? parts.before : currentText)),
+            ),
+            h('div', { className: 'ir-editor-new' },
+              h('label', { className: 'ir-editor-label', htmlFor: undefined }, t('editor.new')),
+              h('textarea', {
+                ref: editorRef,
+                'aria-label': t('editor.new'),
+                value: editing.draft,
+                readOnly: busy,
+                onChange: event => setEditing(previous => previous === null ? previous : { ...previous, draft: event.target.value }),
+              }),
+            ),
+            editing.draft.length > 0 && parts.changed ? h('div', { className: 'ir-editor-new' },
+              h('span', { className: 'ir-editor-label' }, t('editor.newPreview')),
+              h('div', { className: 'ir-editor-value' }, ...parts.after),
+            ) : null,
+            h('label', { className: 'ir-checkbox' },
+              h('input', {
+                type: 'checkbox',
+                checked: editing.keepLocked,
+                disabled: busy,
+                onChange: event => setEditing(previous => previous === null ? previous : { ...previous, keepLocked: event.target.checked }),
+              }),
+              h('span', null, t('editor.keepLocked')),
+            ),
+            !running && sessionId !== undefined ? h('label', { className: 'ir-checkbox' },
+              h('input', {
+                type: 'checkbox',
+                checked: editing.wake,
+                disabled: busy,
+                onChange: event => setEditing(previous => previous === null ? previous : { ...previous, wake: event.target.checked }),
+              }),
+              h('span', null, t('editor.wake')),
+            ) : null,
+            !running && sessionId !== undefined ? h('div', { className: 'ir-muted' }, t('editor.wakeHint')) : null,
+            h('div', { className: 'ir-muted' }, t('editor.impact')),
+            h('div', { className: 'ir-actions' },
+              h('button', { type: 'button', className: 'ir-btn-primary', disabled: busy || current === undefined, onClick: () => { void submitEditor() } }, t('editor.save')),
+              h('button', { type: 'button', className: 'ir-btn-secondary', disabled: busy, onClick: closeEditor }, t('cancel')),
+              h('button', {
+                type: 'button',
+                className: 'ir-btn-ghost ir-btn-danger',
+                disabled: busy || current === undefined,
+                onClick: () => setEditing(previous => previous === null ? previous : { ...previous, deleting: true }),
+              }, t('editor.delete')),
+            ),
+          )
+        }
+        if (editing.type === 'add') {
+          const goalParentOptions = outcomes
+          return h('div', {
+            className: 'ir-editor',
+            key: 'editor-add',
+            onKeyDown: event => {
+              if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeEditor() }
+            },
+          },
+            h('div', { className: 'ir-editor-title' }, editing.kind === 'goal' ? t('empty.writeGoal') : t(`add.${editing.kind}`)),
+            h('textarea', {
+              ref: editorRef,
+              'aria-label': editing.kind === 'goal' ? t('empty.writeGoal') : t(`add.${editing.kind}`),
+              placeholder: editing.kind === 'goal' ? t('editor.goalPlaceholder') : t('editor.placeholder'),
+              value: editing.draft,
+              readOnly: busy,
+              onChange: event => setEditing(previous => previous === null ? previous : { ...previous, draft: event.target.value }),
+            }),
+            editing.kind !== 'goal' && editing.kind !== 'outcome' && goalParentOptions.length > 0
+              ? h('label', { className: 'ir-field' },
+                h('span', null, t('editor.parent')),
+                h('select', {
+                  value: editing.parentId ?? '',
+                  disabled: busy,
+                  onChange: event => setEditing(previous => previous === null ? previous : { ...previous, parentId: event.target.value }),
+                },
+                h('option', { value: '' }, t('editor.parentGoal')),
+                goalParentOptions.map(outcome => h('option', { key: outcome.id, value: outcome.id }, shortText(outcome.text, 60))),
+              ))
+              : null,
+            h('label', { className: 'ir-checkbox' },
+              h('input', {
+                type: 'checkbox',
+                checked: editing.keepLocked,
+                disabled: busy,
+                onChange: event => setEditing(previous => previous === null ? previous : { ...previous, keepLocked: event.target.checked }),
+              }),
+              h('span', null, t('editor.keepLocked')),
+            ),
+            !running && sessionId !== undefined ? h('label', { className: 'ir-checkbox' },
+              h('input', {
+                type: 'checkbox',
+                checked: editing.wake,
+                disabled: busy,
+                onChange: event => setEditing(previous => previous === null ? previous : { ...previous, wake: event.target.checked }),
+              }),
+              h('span', null, t('editor.wake')),
+            ) : null,
+            !running && sessionId !== undefined ? h('div', { className: 'ir-muted' }, t('editor.wakeHint')) : null,
+            h('div', { className: 'ir-muted' }, t('editor.impact')),
+            h('div', { className: 'ir-actions' },
+              h('button', { type: 'button', className: 'ir-btn-primary', disabled: busy, onClick: () => { void submitEditor() } }, t('editor.saveAdd')),
+              h('button', { type: 'button', className: 'ir-btn-secondary', disabled: busy, onClick: closeEditor }, t('cancel')),
+            ),
+          )
+        }
+        // restart
+        return h('div', {
+          className: 'ir-editor',
+          key: 'editor-restart',
+          onKeyDown: event => {
+            if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeEditor() }
+          },
+        },
+          h('div', { className: 'ir-editor-title' }, t('editor.titleRestart')),
+          h('div', { className: 'ir-muted' }, t('editor.restartNote')),
+          items.length > 0 ? h('div', null,
+            h('div', { className: 'ir-editor-label' }, t('editor.restartPreview')),
+            h('ul', { className: 'ir-preview-list' }, items.map(item => h('li', { key: item.id }, item.text))),
+          ) : null,
+          h('textarea', {
+            ref: editorRef,
+            'aria-label': t('editor.restartPlaceholder'),
+            placeholder: t('editor.restartPlaceholder'),
+            value: editing.draft,
+            readOnly: busy,
+            onChange: event => setEditing(previous => previous === null ? previous : { ...previous, draft: event.target.value }),
+          }),
+          !running && sessionId !== undefined ? h('label', { className: 'ir-checkbox' },
+            h('input', {
+              type: 'checkbox',
+              checked: editing.wake,
+              disabled: busy,
+              onChange: event => setEditing(previous => previous === null ? previous : { ...previous, wake: event.target.checked }),
+            }),
+            h('span', null, t('editor.wake')),
+          ) : null,
+          h('div', { className: 'ir-actions' },
+            h('button', { type: 'button', className: 'ir-btn-primary', disabled: busy, onClick: () => { void submitEditor() } }, t('editor.restartConfirm')),
+            h('button', { type: 'button', className: 'ir-btn-secondary', disabled: busy, onClick: closeEditor }, t('cancel')),
+          ),
+        )
+      }
+
+      const renderCheck = (item) => {
+        if (view === null || view === undefined) return null
+        const check = view.checks.find(candidate => candidate.criterionId === item.id)
+        const result = check !== undefined && check.revision === view.contentRev ? check.result : 'unverified'
+        return h('div', { className: 'ir-check-row' },
+          h('span', { className: `ir-check ir-check-${result}` }, t(`checks.${result}`)),
+          result !== 'unverified' ? h('span', { className: 'ir-muted' }, ` · ${t('checks.notAcceptance')}`) : null,
+          result !== 'unverified' && check?.evidence !== undefined ? h('details', { className: 'ir-evidence' },
+            h('summary', null, t('checks.evidence')),
+            h('pre', { className: 'ir-evidence-body' }, check.evidence),
+          ) : null,
+          result === 'unverified' ? h('div', { className: 'ir-muted ir-check-note' }, t('checks.unverifiedNote')) : null,
+        )
+      }
+
+      const renderItem = (item) => {
+        if (editing?.type === 'edit' && editing.itemId === item.id) return renderEditing()
+        const expanded = expandedTexts.has(item.id)
+        const long = item.text.length > 120 || item.text.includes('\n')
+        const parentTitle = item.parentId === undefined ? undefined : (item.parentId === goal?.id ? goal?.text : outcomeTitle.get(item.parentId))
+        const actions = []
+        const pendingProposal = view?.proposals?.some(proposal => proposal.itemId === item.id) === true
+        if (!pendingProposal && !(item.source === 'confirmed' && item.locked === true)) {
+          actions.push(h('button', {
+            key: 'confirm',
+            type: 'button',
+            className: 'ir-btn-ghost',
+            disabled: busy,
+            onClick: () => quickAction('confirm', item.id),
+          }, t('confirm')))
+        }
+        if (!pendingProposal && item.source === 'ai' && !item.locked) {
+          actions.push(h('button', {
+            key: 'reject',
+            type: 'button',
+            className: 'ir-btn-ghost',
+            disabled: busy,
+            onClick: () => quickAction('reject', item.id),
+          }, t('reject')))
+        }
+        actions.push(h('button', {
+          key: 'edit',
+          type: 'button',
+          className: 'ir-btn-ghost',
+          disabled: busy,
+          onClick: () => openEdit(item),
+        }, t('edit')))
+        actions.push(h('button', {
+          key: 'remove',
+          type: 'button',
+          className: 'ir-btn-ghost ir-btn-danger',
+          disabled: busy,
+          onClick: () => {
+            setPendingUndo(null)
+            setError(null)
+            setEditing({
+              type: 'edit',
+              itemId: item.id,
+              draft: item.text,
+              originalText: item.text,
+              originalLocked: item.locked,
+              keepLocked: true,
+              wake: false,
+              deleting: true,
+            })
+          },
+        }, t('remove')))
+        if (canUndoItem(item.id)) {
+          actions.push(h('button', {
+            key: 'undo',
+            type: 'button',
+            className: 'ir-btn-ghost',
+            disabled: busy,
+            onClick: () => { setPendingUndo(item.id); setError(null) },
+          }, t('undo')))
+        }
+        return h('div', {
+          key: item.id,
+          className: `ir-item ir-item-${item.kind}`,
+          'data-item-id': item.id,
+          tabIndex: -1,
+          ref: element => {
+            if (element === null) rowRefs.current.delete(item.id)
+            else rowRefs.current.set(item.id, element)
+          },
+        },
+          h('div', { className: 'ir-item-head' },
+            h('div', { className: 'ir-item-main' },
+              h('span', { className: `ir-item-text${long && !expanded ? ' ir-clamp' : ''}` }, item.text),
+              long ? h('button', {
+                type: 'button',
+                className: 'ir-btn-link',
+                onClick: () => toggleText(item.id),
+              }, expanded ? t('collapse') : t('expand')) : null,
+            ),
+            h('div', { className: 'ir-item-meta' },
+              renderSourceBadge(item),
+              item.locked ? h('span', { className: 'ir-lock' }, t('locked')) : null,
+              parentTitle !== undefined ? h('span', null, t('item.attachedTo', { text: shortText(parentTitle, 60) })) : null,
+            ),
+            h('div', { className: 'ir-actions' }, actions),
+          ),
+          item.kind === 'criterion' ? renderCheck(item) : null,
+        )
+      }
+
+      const renderProposal = (proposal) => {
+        const why = proposal.why === 'proposed-change' ? t('proposal.defaultWhy') : proposal.why
+        const parts = comparisonParts(proposal.before, proposal.after)
+        const targetItem = items.find(candidate => candidate.id === proposal.itemId)
+        const beforeKey = targetItem?.source === 'user'
+          ? 'proposal.said'
+          : targetItem?.source === 'confirmed'
+            ? 'proposal.confirmedBefore'
+            : targetItem?.source === 'verified'
+              ? 'proposal.verifiedBefore'
+              : targetItem?.source === 'ai'
+                ? 'proposal.aiBefore'
+                : 'proposal.currentBefore'
+        return h('div', { className: 'ir-proposal', key: proposal.itemId },
+          h('div', { className: 'ir-proposal-line' },
+            h('span', { className: 'ir-proposal-label' }, t(beforeKey)),
+            h('span', null, ...parts.before),
+          ),
+          h('div', { className: 'ir-proposal-line' },
+            h('span', { className: 'ir-proposal-label' }, t('proposal.willDo')),
+            h('span', null, ...parts.after),
+          ),
+          h('div', { className: 'ir-muted' }, t('proposal.why'), why),
+          proposal.ref !== undefined ? h('details', { className: 'ir-details' },
+            h('summary', null, t('proposal.ref')),
+            h('div', { className: 'ir-ref-body' }, proposal.ref),
+          ) : null,
+          h('div', { className: 'ir-actions' },
+            h('button', { type: 'button', className: 'ir-btn-secondary', disabled: busy, onClick: () => quickAction('reject', proposal.itemId) }, t('keepOriginal')),
+            h('button', { type: 'button', className: 'ir-btn-primary', disabled: busy, onClick: () => quickAction('accept', proposal.itemId) }, t('acceptChange')),
+            h('button', {
+              type: 'button',
+              className: 'ir-btn-ghost',
+              disabled: busy,
+              onClick: () => {
+                const item = items.find(candidate => candidate.id === proposal.itemId)
+                if (item !== undefined) openEdit(item)
+              },
+            }, t('editOwn')),
+          ),
+        )
+      }
+
+      const renderReceipt = () => {
+        if (view === null || view === undefined) return null
+        if (view.receipt !== undefined && !hasCurrentReceipt) {
+          return h('section', { className: 'ir-section', 'aria-label': t('sections.receipt') },
+            h('div', { className: 'ir-section-head' }, h('h3', null, t('sections.receipt'))),
+            h('div', { className: 'ir-muted' }, t('receipt.superseded')),
+          )
+        }
+        if (receipt === undefined) return null
+        const inboxQueues = inbox !== undefined && inbox !== null ? [inbox['next-turn'] ?? [], inbox['next-step'] ?? []] : undefined
+        const inQueue = inboxQueues === undefined ? undefined : inboxQueues.some(queue => queue.some(message => message?.id === receipt.messageId))
+        let phase = receipt.phase
+        if (phase === 'queued' && inQueue === false) phase = 'undelivered'
+        const statusText = t(`receipt.${phase}`)
+        const pending = phase !== 'acknowledged'
+        const canResend = pending && inQueue === false && phase !== 'entered'
+        const statusClass = phase === 'acknowledged' ? 'ir-receipt-ack' : (phase === 'undelivered' ? 'ir-receipt-warn' : 'ir-receipt-pending')
+        return h('section', { className: 'ir-receipt', 'aria-label': t('sections.receipt') },
+          h('div', { className: 'ir-section-head' },
+            h('h3', { className: 'ir-section-head-h3', style: { margin: 0, fontSize: '0.86em', color: 'var(--dsw-alias-label-secondary)' } }, t('sections.receipt')),
+            pending && view.proposals.length > 0 ? h('span', { className: 'ir-pill ir-pill-warn' }, t('proposal.needDecision')) : null,
+          ),
+          h('div', { className: `ir-receipt-status ${statusClass}`, role: 'status', 'aria-live': 'polite' }, statusText),
+          phase === 'queued' && inQueue === true ? h('div', { className: 'ir-muted' }, t('queuedNote')) : null,
+          phase === 'acknowledged' && receipt.impact !== undefined ? h('details', { className: 'ir-details' },
+            h('summary', null, t('receipt.impact')),
+            h('div', { className: 'ir-ref-body' }, receipt.impact),
+          ) : null,
+          phase === 'acknowledged' ? h('div', { className: 'ir-muted' }, t('receipt.ackNote')) : null,
+          canResend ? h('div', { className: 'ir-actions' },
+            h('button', {
+              type: 'button',
+              className: 'ir-btn-secondary',
+              disabled: busy,
+              onClick: () => quickAction('resend'),
+            }, t('resend')),
+            !running ? h('button', {
+              type: 'button',
+              className: 'ir-btn-primary',
+              disabled: busy,
+              onClick: () => quickAction('resend', undefined, true),
+            }, t('resendWake')) : null,
+          ) : null,
+        )
+      }
+
+      const renderHistory = () => {
+        if (view === null || view === undefined) return null
+        const groups = []
+        const index = new Map()
+        for (const entry of view.history) {
+          const key = `${entry.changeId}\u0000${entry.revision}\u0000${entry.action}`
+          let group = index.get(key)
+          if (group === undefined) {
+            group = { key, revision: entry.revision, action: entry.action, actor: entry.actor, entries: [] }
+            index.set(key, group)
+            groups.push(group)
+          }
+          group.entries.push(entry)
+        }
+        groups.reverse()
+        return h('section', { className: 'ir-section' },
+          h('div', { className: 'ir-section-head' }, h('h3', null, t('sections.history'))),
+          groups.length === 0
+            ? h('div', { className: 'ir-muted' }, t('history.empty'))
+            : h('details', { className: 'ir-details' },
+              h('summary', null, `${t('sections.history')} (${groups.length})`),
+              h('div', { className: 'ir-history-list' }, groups.map(group => h('div', { className: 'ir-history-row', key: group.key },
+                h('div', { className: 'ir-history-meta' },
+                  `${t('history.version', { version: group.revision })} · ${t(`history.${group.actor}`)} · ${t(`action.${group.action}`)}`,
+                ),
+                group.entries.map((entry, entryIndex) => {
+                  let text
+                  if (entry.before === null && entry.after !== null) text = `${t('history.added')}${t('history.sep')}${entry.after.text}`
+                  else if (entry.before !== null && entry.after === null) text = `${t('history.deleted')}${t('history.sep')}${entry.before.text}`
+                  else if (entry.before !== null && entry.after !== null && entry.before.text === entry.after.text) text = `${t('history.unchanged')}${t('history.sep')}${entry.after.text}`
+                  else text = `${entry.before?.text ?? ''} → ${entry.after?.text ?? ''}`
+                  return h('div', { className: 'ir-history-change', key: `${group.key}-${entryIndex}` }, text)
+                }),
+              ))),
+            ),
+        )
+      }
+
+      const renderRequest = () => {
+        if (view?.requestRef === undefined) return null
+        const text = view.requestRef.text
+        const long = text.length > 120 || text.includes('\n')
+        return h('div', { className: 'ir-said' },
+          h('span', { className: 'ir-said-label' }, t('request.said')),
+          h('div', { className: `ir-said-text${long && !requestExpanded ? ' ir-clamp' : ''}` },
+            text,
+            view.requestRef.attachments === true ? h('span', { className: 'ir-muted' }, t('request.attachments')) : null,
+          ),
+          long ? h('button', {
+            type: 'button',
+            className: 'ir-btn-link',
+            onClick: () => setRequestExpanded(previous => !previous),
+          }, requestExpanded ? t('collapse') : t('expand')) : null,
+        )
+      }
+
+      const modeDisabled = sessionId === undefined || sessionId === null || view === undefined || view === null || busy
+      const modeValue = view?.mode ?? 'balance'
+      const rootChildren = [
+        h('style', { key: 'style' }, CSS),
+        h('div', { key: 'titlebar', className: 'ir-titlebar' },
+          h('div', null,
+            h('div', { className: 'ir-title' }, t('title')),
+            h('p', { className: 'ir-subtitle' }, t('subtitle')),
+          ),
+          onClose !== undefined ? h('button', {
+            type: 'button',
+            className: 'ir-btn-ghost',
+            disabled: busy,
+            onClick: onClose,
+          }, t('dock.closeInline')) : null,
+        ),
+        h('div', { key: 'top', className: 'ir-top' },
+          h('div', { className: 'ir-mode-row' },
+            h('div', { className: 'ir-modes-wide', role: 'radiogroup', 'aria-label': t('modeGroup') },
+              MODES.map(mode => h('label', { key: mode, className: `ir-mode${modeValue === mode ? ' is-active' : ''}` },
+                h('input', {
+                  type: 'radio',
+                  name: radioName,
+                  value: mode,
+                  checked: modeValue === mode,
+                  disabled: modeDisabled,
+                  onChange: () => changeMode(mode),
+                }),
+                h('span', null, t(`mode.${mode}`)),
+              )),
+            ),
+            h('label', { className: 'ir-modes-narrow' },
+              h('span', { className: 'ir-sr' }, t('modeGroup')),
+              h('select', {
+                value: modeValue,
+                disabled: modeDisabled,
+                'aria-label': t('modeGroup'),
+                onChange: event => changeMode(event.target.value),
+              }, MODES.map(mode => h('option', { key: mode, value: mode }, t(`mode.${mode}`)))),
+            ),
+          ),
+          h('div', { className: 'ir-mode-caption' },
+            sessionId === undefined || sessionId === null
+              ? t('startAfterChat')
+              : (view === undefined || view === null ? t('loading') : t('sessionOnly')),
+          ),
+        ),
+      ]
+      if (error !== null) {
+        rootChildren.push(h('div', { key: 'error', ref: errorRef, className: 'ir-notice ir-notice-error', role: 'alert' },
+          h('div', { className: 'ir-notice-text' }, t(`errors.${error.category}`)),
+          h('div', { className: 'ir-actions' },
+            error.retryable && error.payload !== undefined ? h('button', {
+              type: 'button',
+              className: 'ir-btn-secondary',
+              disabled: busy,
+              onClick: retryError,
+            }, t('errors.retry')) : null,
+            h('button', {
+              type: 'button',
+              className: 'ir-btn-ghost',
+              disabled: busy,
+              onClick: () => {
+                setError(null)
+                if (editing !== null) {
+                  const el = editorRef.current
+                  if (el && typeof el.focus === 'function') el.focus()
+                }
+              },
+            }, editing !== null ? t('errors.back') : t('errors.dismiss')),
+          ),
+        ))
+      }
+      if (pendingUndo !== null) {
+        rootChildren.push(h('div', { key: 'undo', className: 'ir-notice ir-notice-warn', role: 'status' },
+          h('div', { className: 'ir-notice-text' }, t('undoNote')),
+          h('div', { className: 'ir-actions' },
+            h('button', { type: 'button', ref: undoButtonRef, className: 'ir-btn-secondary', disabled: busy, onClick: () => quickAction('undo', pendingUndo) }, t('confirmUndo')),
+            h('button', { type: 'button', className: 'ir-btn-ghost', disabled: busy, onClick: () => setPendingUndo(null) }, t('cancel')),
+          ),
+        ))
+      }
+      if (view !== undefined && view !== null) {
+        rootChildren.push(h('div', { key: 'request', className: 'ir-request' }, renderRequest()))
+      }
+      if (sessionId !== undefined && sessionId !== null && (view === undefined || view === null)) {
+        rootChildren.push(h('div', { key: 'loading', className: 'ir-empty' }, h('span', { className: 'ir-empty-title' }, t('loading'))))
+      } else if (view !== undefined && view !== null) {
+        if (editing?.type === 'restart') {
+          rootChildren.push(h('div', { key: 'restart', className: 'ir-section' }, renderEditing()))
+        } else {
+          if (!hasCurrentReceipt && receipt === undefined && view.receipt === undefined) {
+            // no receipt block
+          } else {
+            rootChildren.push(h('div', { key: 'receipt', className: 'ir-section-block' }, renderReceipt()))
+          }
+          if (view.proposals.length > 0) {
+            rootChildren.push(h('div', { key: 'proposals', className: 'ir-section' },
+              h('div', { className: 'ir-section-head' },
+                h('h3', null, t('sections.proposals')),
+                h('span', { className: 'ir-pill ir-pill-warn' }, t('proposal.needDecision')),
+              ),
+              view.proposals.map(renderProposal),
+            ))
+          }
+          if (goal === undefined) {
+            rootChildren.push(h('div', { key: 'goal-empty', className: 'ir-section' },
+              h('div', { className: 'ir-empty' },
+                h('span', { className: 'ir-empty-title' }, view.hasRequest ? t('empty.noUnderstanding') : t('empty.noGoal')),
+                view.hasRequest ? h('span', null, t('empty.gapHint')) : null,
+              ),
+              editing?.type === 'add' && editing.kind === 'goal'
+                ? renderEditing()
+                : h('div', { className: 'ir-actions' },
+                  h('button', { type: 'button', className: 'ir-btn-primary', disabled: busy, onClick: () => openAdd('goal') }, t('empty.writeGoal')),
+                ),
+            ))
+          } else {
+            rootChildren.push(h('div', { key: 'goal-section', className: 'ir-section' },
+              h('div', { className: 'ir-section-head' },
+                h('h3', null, t('sections.goal')),
+                h('button', { type: 'button', className: 'ir-btn-link', disabled: busy, onClick: openRestart }, t('startNew')),
+              ),
+              renderItem(goal),
+              editing?.type === 'add' && editing.kind === 'goal' ? renderEditing() : null,
+            ))
+            const hasOutcomes = outcomes.length > 0 || (editing?.type === 'add' && editing.kind === 'outcome')
+            if (hasOutcomes) {
+              rootChildren.push(h('div', { key: 'outcomes', className: 'ir-section' },
+                h('div', { className: 'ir-section-head' }, h('h3', null, t('sections.outcomes'))),
+                outcomes.map(renderItem),
+                editing?.type === 'add' && editing.kind === 'outcome' ? renderEditing() : null,
+              ))
+            }
+            const hasBoundaries = boundaries.length > 0 || (editing?.type === 'add' && editing.kind === 'boundary')
+            if (hasBoundaries) {
+              rootChildren.push(h('div', { key: 'boundaries', className: 'ir-section' },
+                h('div', { className: 'ir-section-head' }, h('h3', null, t('sections.boundaries'))),
+                boundaries.map(renderItem),
+                editing?.type === 'add' && editing.kind === 'boundary' ? renderEditing() : null,
+              ))
+            }
+            const hasCriteria = criteria.length > 0 || (editing?.type === 'add' && editing.kind === 'criterion') || view.checks.length > 0
+            if (hasCriteria) {
+              rootChildren.push(h('div', { key: 'criteria', className: 'ir-section' },
+                h('div', { className: 'ir-section-head' },
+                  h('h3', null, t('sections.criteria')),
+                  view.checks.length > 0 ? h('span', { className: 'ir-muted' }, t('checks.version', { version: view.contentRev })) : null,
+                ),
+                criteria.map(renderItem),
+                editing?.type === 'add' && editing.kind === 'criterion' ? renderEditing() : null,
+              ))
+            }
+            if (questions.length > 0 || (editing?.type === 'add' && editing.kind === 'question')) {
+              rootChildren.push(h('div', { key: 'questions', className: 'ir-section' },
+                h('div', { className: 'ir-section-head' }, h('h3', null, t('sections.questions'))),
+                questions.map(renderItem),
+                editing?.type === 'add' && editing.kind === 'question' ? renderEditing() : null,
+              ))
+            }
+            if (editing?.type === 'add' && editing.kind === 'question' && questions.length === 0) {
+              rootChildren.push(h('div', { key: 'question-editor', className: 'ir-section' }, renderEditing()))
+            }
+            // Keep the receipt visible even when it is the only extra block.
+            if (view.receipt === undefined) {
+              // nothing to show
+            }
+            if (editing === null) {
+              rootChildren.push(h('div', { key: 'add-actions', className: 'ir-footer-actions' },
+                h('button', { type: 'button', className: 'ir-btn-ghost', disabled: busy, onClick: () => openAdd('outcome') }, t('add.outcome')),
+                h('button', { type: 'button', className: 'ir-btn-ghost', disabled: busy, onClick: () => openAdd('boundary') }, t('add.boundary')),
+                h('button', { type: 'button', className: 'ir-btn-ghost', disabled: busy, onClick: () => openAdd('criterion') }, t('add.criterion')),
+              ))
+            }
+          }
+          rootChildren.push(h('div', { key: 'history', className: 'ir-section-block' }, renderHistory()))
+        }
+      }
+      const fixedSummary = h('div', { className: 'ir-fixed-summary', 'aria-label': t('fixedSummary') },
+        h('div', { className: 'ir-fixed-line' },
+          h('span', { className: 'ir-fixed-label' }, t('sections.goal')),
+          h('span', { className: 'ir-fixed-text', title: goal?.text }, goal === undefined ? t('dock.noGoal') : goal.text),
+        ),
+        h('div', { className: 'ir-fixed-line' },
+          h('span', { className: 'ir-fixed-label' }, t('sections.boundaries')),
+          h('span', { className: 'ir-fixed-text', title: boundaries.map(item => item.text).join('\n') },
+            boundaries.length === 0 ? t('fixedNoBoundaries') : boundaries.map(item => shortText(item.text, 100)).join(' · ')),
+        ),
+      )
+      return h('div', { className: `ir-root ${inline ? 'ir-inline' : 'ir-pane'}`, 'aria-busy': busy },
+        rootChildren[0],
+        h('div', { key: 'sticky-head', className: 'ir-sticky-head' }, rootChildren[1], rootChildren[2], fixedSummary),
+        h('div', { key: 'scroll-body', className: 'ir-scroll' }, ...rootChildren.slice(3)),
+        h('div', { key: `announce-${announce.key}`, className: 'ir-sr', role: 'status', 'aria-live': 'polite' }, announce.text),
+      )
+    }
+
+    function IntentPane(props) {
+      const {
+        sessionId, useProjection, useSession, useTabInfo, t, visibility, send, reportSidebarState,
+      } = props
+      const view = useProjection('intentRouter')
+      const inbox = useProjection('inbox')
+      const running = useSession(snapshot => Boolean(snapshot?.running))
+      const tabInfo = useTabInfo()
+      const visible = tabInfo.tab.visible
+      useEffect(() => {
+        if (!visible) return undefined
+        visibility.enterPane(sessionId)
+        return () => visibility.leavePane(sessionId)
+      }, [visible, sessionId, visibility])
+      useEffect(() => {
+        reportSidebarState(tabInfo.sidebar.expanded)
+      }, [reportSidebarState, tabInfo.sidebar.expanded])
+      return h(IntentContent, {
+        view,
+        inbox,
+        sessionId,
+        running,
+        t,
+        send,
+        inline: false,
+        onClose: undefined,
+      })
+    }
+
+    function IntentDock(props) {
+      const {
+        sessionId, useProjection, useSession, t, usePaneVisible, useInlineOpen,
+        send, openManual, closeInline,
+      } = props
+      const view = useProjection('intentRouter')
+      const inbox = useProjection('inbox')
+      const running = useSession(snapshot => Boolean(snapshot?.running))
+      const paneVisible = usePaneVisible(value => value)
+      const inlineOpen = useInlineOpen(value => value)
+      const [busy, setBusy] = useState(false)
+      const [error, setError] = useState(null)
+      const busyRef = useRef(false)
+      const aliveRef = useRef(true)
+      useEffect(() => {
+        aliveRef.current = true
+        return () => { aliveRef.current = false }
+      }, [])
+
+      const changeMode = useCallback(async (mode) => {
+        if (view === undefined || view === null || mode === view.mode || busyRef.current) return
+        busyRef.current = true
+        setBusy(true)
+        setError(null)
+        let response
+        try {
+          response = await send({ action: 'mode', opId: newOpId(), baseRev: view.rev, value: mode })
+        } catch {
+          response = { ok: false, category: 'send' }
+        }
+        if (!aliveRef.current) return
+        if (response === undefined || response.ok !== true) setError(response?.category ?? 'send')
+        setBusy(false)
+        busyRef.current = false
+      }, [send, view])
+
+      if (paneVisible) return null
+      if (inlineOpen) {
+        return h('div', { className: 'ir-root ir-dock-inline' },
+          h(IntentContent, {
+            view,
+            inbox,
+            sessionId,
+            running,
+            t,
+            send,
+            inline: true,
+            onClose: closeInline,
+          }),
+        )
+      }
+      const modeValue = view?.mode ?? 'balance'
+      const goal = view?.items?.find(item => item.kind === 'goal')
+      const boundary = view?.items?.find(item => item.kind === 'boundary')
+      const summary = view === undefined || view === null
+        ? (sessionId === undefined || sessionId === null ? t('dock.start') : t('dock.loading'))
+        : `${goal === undefined ? t('dock.noGoal') : shortText(goal.text, 80)}${boundary === undefined ? '' : ` · ${shortText(boundary.text, 50)}`}`
+      const divergence = view !== undefined && view !== null && view.proposals.length > 0 ? `｜${t('dock.divergence')}` : ''
+      const openText = `${t('dock.prefix')}${summary}${divergence}`
+      return h('div', { className: 'ir-root ir-dock-root' },
+        h('style', null, CSS),
+        h('div', { className: 'ir-dock' },
+          h('button', {
+            type: 'button',
+            className: 'ir-dock-open',
+            disabled: sessionId === undefined || sessionId === null,
+            onClick: openManual,
+          }, openText),
+          h('span', { className: 'ir-muted', 'aria-hidden': 'true' }, t('dock.sep')),
+          h('select', {
+            className: 'ir-dock-mode',
+            'aria-label': t('dock.modeAria'),
+            value: modeValue,
+            disabled: sessionId === undefined || sessionId === null || view === undefined || view === null || busy,
+            onChange: event => { void changeMode(event.target.value) },
+          }, MODES.map(mode => h('option', { key: mode, value: mode }, t(`mode.${mode}`)))),
+        ),
+        error !== null ? h('div', { className: 'ir-dock-error', role: 'alert' },
+          h('span', null, t(`errors.${error}`)),
+          h('button', { type: 'button', className: 'ir-btn-link', onClick: () => setError(null) }, t('errors.dismiss')),
+        ) : null,
+      )
+    }
+
+    return {
+      inject: ['slots', 'locale'],
+      apply(ctx) {
+        const store = createUiStore()
+        const t = ctx.locale.bind(NS)
+        let reportSidebar = () => {}
+        let commandRemote
+
+        const sendIntent = async (sessionId, payload) => {
+          if (typeof sessionId !== 'string' || sessionId.length === 0) {
+            return { ok: false, category: 'unavailable' }
+          }
+          const commands = commandRemote
+            ?? ctx.get('remote.commands')
+            ?? ctx.get('remote')?.commands
+            ?? ctx.remote?.commands
+          if (commands === undefined || typeof commands.execute !== 'function') {
+            return { ok: false, category: 'unavailable' }
+          }
+          let response
+          try {
+            response = await commands.execute(sessionId, `/ir-intent ${JSON.stringify(payload)}`, [])
+          } catch {
+            return { ok: false, category: 'send' }
+          }
+          if (response === null || response === undefined || response.ok !== true) {
+            const code = typeof response?.error?.code === 'string' ? response.error.code : ''
+            if (/(?:UNAUTHORIZED|FORBIDDEN|PERMISSION)/iu.test(code)) return { ok: false, category: 'permission' }
+            if (/(?:SESSION|NOT_FOUND|UNAVAILABLE)/iu.test(code)) return { ok: false, category: 'unavailable' }
+            return { ok: false, category: 'send' }
+          }
+          const value = response.value
+          if (value === null || value === undefined || typeof value !== 'object' || value.result === undefined) {
+            return { ok: false, category: 'input' }
+          }
+          if (value.result.kind === 'error') {
+            return { ok: false, category: categoryForHostText(value.result.text) }
+          }
+          return { ok: true, text: value.result.text }
+        }
+
+        const openManual = (sessionId) => {
+          if (typeof sessionId !== 'string' || sessionId.length === 0) return
+          const sidebar = ctx.get('sidebarRight')
+          if (sidebar !== undefined && typeof sidebar.openTab === 'function'
+            && typeof sidebar.mounted?.getSnapshot === 'function'
+            && sidebar.mounted.getSnapshot() === sessionId) {
+            try {
+              sidebar.openTab(TAB_KIND, { revealIfOpened: true })
+              store.setInline(sessionId, false)
+              return
+            } catch { /* fall back to the inline editor */ }
+          }
+          store.setInline(sessionId, true)
+        }
+
+        ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'intent-router: dictionaries')
+        ctx.effect(() => () => store.dispose(), 'intent-router: ui resources')
+        ctx.inject(['remote', 'remote.commands'], (scope) => {
+          const commands = scope.get('remote.commands') ?? scope.remote?.commands
+          if (commands !== undefined && typeof commands.execute === 'function') commandRemote = commands
+          scope.effect(() => () => { commandRemote = undefined }, 'intent-router: remote commands')
+        })
+
+        ctx.slots.inject('conversation.input.dock', () => ctx.slots.register({
+          name: 'conversation.input.dock',
+          id: TAB_ID,
+          order: 30,
+          locale: NS,
+          inject: sessionId => ({
+            hooks: {
+              paneVisible: store.paneSource(sessionId),
+              inlineOpen: store.inlineSource(sessionId),
+            },
+            send: payload => sendIntent(sessionId, payload),
+            openManual: () => openManual(sessionId),
+            closeInline: () => store.setInline(sessionId, false),
+          }),
+        }, IntentDock))
+
+        ctx.inject(['slots', 'locale', 'sidebarRight', 'sidebarRightTabs', 'sessions'], (scope) => {
+          const sidebar = scope.get('sidebarRight')
+          const tabs = scope.get('sidebarRightTabs')
+          const sessions = scope.get('sessions')
+          if (sidebar === undefined || tabs === undefined || sessions === undefined) return
+          const scopeT = scope.locale.bind(NS)
+          scope.effect(() => tabs.register({
+            id: TAB_ID,
+            kind: TAB_KIND,
+            priority: 'extension',
+            title: () => scopeT('title'),
+          }), 'intent-router: sidebar tab type')
+
+          scope.slots.inject('sidebar.right.pane.tab', () => scope.slots.register({
+            name: 'sidebar.right.pane.tab',
+            key: TAB_ID,
+            locale: NS,
+            inject: sessionId => ({
+              visibility: store,
+              send: payload => sendIntent(sessionId, payload),
+              openManual: () => openManual(sessionId),
+              reportSidebarState: expanded => reportSidebar(sessionId, expanded),
+            }),
+          }, IntentPane))
+
+          const tracks = new Map()
+          let observedSession
+          let observedFace
+          let stopFace
+          let stopMounted
+          let stopOpenTabs
+          let stopList
+
+          const trackOf = (sessionId) => {
+            let track = tracks.get(sessionId)
+            if (track === undefined) {
+              track = { initialized: false, hasRequest: false, attempted: false, suppressed: false, seenExpanded: false }
+              tracks.set(sessionId, track)
+            }
+            return track
+          }
+
+          const isExpanded = () => {
+            try { return sidebar.isExpanded() === true } catch { return false }
+          }
+          const isFullscreen = () => {
+            try { return sidebar.isFullscreen() === true } catch { return false }
+          }
+          const maybeAutoOpen = (sessionId, track) => {
+            if (track.suppressed) return
+            if (sidebar.mounted.getSnapshot() !== sessionId) return
+            const wide = typeof window !== 'undefined'
+              && (typeof window.innerWidth === 'number'
+                ? window.innerWidth >= 1024
+                : typeof window.matchMedia === 'function' && window.matchMedia('(min-width: 1024px)').matches)
+            if (!wide) return
+            if (isExpanded() || isFullscreen()) return
+            let openTabs = []
+            try { openTabs = sidebar.tabsIn(sessionId) } catch { openTabs = [] }
+            if (Array.isArray(openTabs) && openTabs.length > 0) return
+            try {
+              sidebar.openTabIn(sessionId, TAB_KIND)
+            } catch {
+              track.suppressed = true
+            }
+          }
+
+          const observeActive = (sessionId) => {
+            if (sessionId !== observedSession) {
+              if (typeof stopFace === 'function') stopFace()
+              stopFace = undefined
+              observedFace = undefined
+              observedSession = sessionId
+            }
+            if (sessionId === undefined) return
+            const binding = sessions.binding(sessionId)
+            const face = binding?.session?.projections?.faceOf?.('intentRouter')
+            if (face === undefined || face === observedFace) return
+            if (typeof stopFace === 'function') stopFace()
+            observedFace = face
+            let first = true
+            const handle = () => {
+              const snapshot = face.getSnapshot()
+              if (snapshot === null || snapshot === undefined || typeof snapshot !== 'object' || typeof snapshot.hasRequest !== 'boolean') return
+              if (sidebar.mounted.getSnapshot() !== sessionId) return
+              if (sessions.binding(sessionId)?.session?.projections?.faceOf?.('intentRouter') !== face) return
+              const track = trackOf(sessionId)
+              const expandedNow = isExpanded()
+              if (expandedNow) track.seenExpanded = true
+              if (first) {
+                first = false
+                track.hasRequest = snapshot.hasRequest
+                if (!track.initialized) track.initialized = true
+                if (track.seenExpanded && !expandedNow && !track.attempted) track.suppressed = true
+                return
+              }
+              const wasRequest = track.hasRequest
+              track.hasRequest = snapshot.hasRequest
+              if (!wasRequest && snapshot.hasRequest === true) {
+                if (track.attempted) return
+                track.attempted = true
+                if (track.suppressed) return
+                if (track.seenExpanded && !expandedNow) {
+                  track.suppressed = true
+                  return
+                }
+                maybeAutoOpen(sessionId, track)
+              }
+            }
+            try {
+              stopFace = face.subscribe(handle)
+              handle()
+            } catch {
+              stopFace = undefined
+            }
+          }
+
+          const handleInventory = () => {
+            const sessionId = sidebar.mounted.getSnapshot()
+            if (sessionId === undefined) return
+            if (observedSession !== undefined && sessionId !== observedSession) return
+            const track = trackOf(sessionId)
+            const expandedNow = isExpanded()
+            if (expandedNow) track.seenExpanded = true
+            else if (track.seenExpanded && !track.attempted) track.suppressed = true
+          }
+
+          const syncActive = () => {
+            const sessionId = sidebar.mounted.getSnapshot()
+            observeActive(sessionId)
+            handleInventory()
+          }
+
+          reportSidebar = (sessionId, expanded) => {
+            const track = trackOf(sessionId)
+            if (expanded) track.seenExpanded = true
+            else if (track.seenExpanded && !track.attempted) track.suppressed = true
+          }
+
+          stopMounted = sidebar.mounted.subscribe(syncActive)
+          if (typeof sidebar.openTabs?.subscribe === 'function') {
+            stopOpenTabs = sidebar.openTabs.subscribe(handleInventory)
+          }
+          if (typeof sessions.list?.subscribe === 'function') {
+            stopList = sessions.list.subscribe(() => {
+              if (observedSession !== undefined) observeActive(observedSession)
+            })
+          }
+          scope.effect(() => () => {
+            if (typeof stopMounted === 'function') stopMounted()
+            if (typeof stopOpenTabs === 'function') stopOpenTabs()
+            if (typeof stopList === 'function') stopList()
+            if (typeof stopFace === 'function') stopFace()
+            tracks.clear()
+            reportSidebar = () => {}
+          }, 'intent-router: auto-open observer')
+          syncActive()
+        })
+      },
+    }
+  },
+})
