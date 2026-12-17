@@ -1,6 +1,6 @@
 {
   "name": "dsh-intent-router",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "See and correct the AI’s understanding during long conversations, then check results against the same intent.",
   "type": "module",
   "license": "MIT",

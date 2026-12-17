@@ -196,6 +196,29 @@ window.__ModuleLoader__.load({
       'announce.removed': '已删除并提交',
       'announce.undo': '已撤回并提交',
       'item.attachedTo': '针对：{text}',
+      'review.title': '先看这次变化',
+      'review.count': '{count} 处待决定',
+      'review.more': '更多',
+      'review.original': '查看我的原话',
+      'review.draft': '符合你的想法就确认，有偏差就直接修改。',
+      'review.example': '例如：写一份订单导出方案，只导出勾选的订单。',
+      'review.exampleLabel': '可以这样描述任务',
+      'review.checks': 'AI 核对结果',
+      'review.met': '{count} 项符合',
+      'review.missed': '{count} 项不符',
+      'review.unverified': '{count} 项未核对',
+      'review.waiting': '还没有核对结果。交付时，可请 AI 逐条核对。',
+      'review.rows': '查看核对明细',
+      'review.mode.deep': '逐项厘清范围和验收方式',
+      'review.mode.balance': '只问影响方向的关键问题',
+      'review.mode.low': '可撤回的细节先按惯例处理',
+      'review.saving': '正在提交…',
+      'review.editEffect': '保存后将以你的修改为准，不再保留这条待选建议。',
+      'review.rejectGroup': '否决这组要求',
+      'review.rejectEffect': '否决会一并移除以下内容，包括已确认的子项。',
+      'review.undoBlocked': '这条要求下还有其他内容，不能单独撤回新增操作。',
+      'review.rejected': '已否决：{text}',
+      'review.firstMiss': '不符：{text}',
     }
 
     const en = {
@@ -357,10 +380,64 @@ window.__ModuleLoader__.load({
       'announce.removed': 'Deleted and submitted',
       'announce.undo': 'Undone and submitted',
       'item.attachedTo': 'For: {text}',
+      'review.title': 'Review changes first',
+      'review.count': 'To decide: {count}',
+      'review.more': 'More',
+      'review.original': 'View my original request',
+      'review.draft': 'Confirm what looks right. Edit anything the AI misunderstood.',
+      'review.example': 'Draft an order export plan. Include only the orders I select.',
+      'review.exampleLabel': 'Try a request like this',
+      'review.checks': 'AI checks',
+      'review.met': 'Met: {count}',
+      'review.missed': 'Missed: {count}',
+      'review.unverified': 'Unchecked: {count}',
+      'review.waiting': 'No checks yet. Ask the AI to check each item at delivery.',
+      'review.rows': 'View check details',
+      'review.mode.deep': 'Clarify scope and checks in detail',
+      'review.mode.balance': 'Ask only when the answer changes the plan',
+      'review.mode.low': 'Use conventions for reversible details',
+      'review.saving': 'Submitting…',
+      'review.editEffect': 'Saving your edit replaces the pending suggestion for this item.',
+      'review.rejectGroup': 'Reject this group',
+      'review.rejectEffect': 'Rejecting removes all items below, including any confirmed children.',
+      'review.undoBlocked': 'This item has children, so adding it cannot be undone on its own.',
+      'review.rejected': 'Rejected: {text}',
+      'review.firstMiss': 'Missed: {text}',
+    }
+
+    const marks = {
+      intent: 'M10 17H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2M7 7h4M7 10h1M12 7h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Zm1 7 2 2 3-4',
+      branch: 'M7 16V8m0 6c0-5 10 0 10-6M4 5a3 3 0 1 0 6 0 3 3 0 1 0-6 0m10 0a3 3 0 1 0 6 0 3 3 0 1 0-6 0M4 19a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+      edit: 'm4 16 12-12a2 2 0 0 1 3 0l1 1a2 2 0 0 1 0 3L8 20l-5 1 1-5zm10-10 4 4M13 20h8',
+      plus: 'M5 12h14M12 5v14',
+      check: 'm4.5 12 5 5 10-11',
+      cross: 'm6 6 12 12m0-12L6 18',
+      lock: 'M7 10V7a5 5 0 0 1 10 0v3M6 10h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2m6 4v3',
+      clock: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2',
+      back: 'M4 11h10a6 6 0 0 1 0 12M4 11l5-5m-5 5 5 5',
+      next: 'm9 6 6 6-6 6',
+    }
+    function mark(name) {
+      return h('svg', {
+        className: 'ir-icon', viewBox: '0 0 24 24', width: 16, height: 16,
+        fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round',
+        strokeLinejoin: 'round', 'aria-hidden': true, focusable: false,
+      }, h('path', { d: marks[name] }))
     }
 
     const CSS = `
 .ir-root {
+  --ir-ink: var(--dsw-alias-label-primary);
+  --ir-note: var(--dsw-alias-label-secondary);
+  --ir-pen: var(--dsw-alias-brand-primary);
+  --ir-paper: var(--dsw-alias-bg-base);
+  --ir-fold: color-mix(in srgb, var(--ir-ink) 5%, var(--ir-paper));
+  --ir-wash: color-mix(in srgb, var(--ir-pen) 9%, var(--ir-paper));
+  --ir-rule: var(--dsw-alias-border-l1);
+  --ir-accepted: var(--dsw-alias-state-success-primary);
+  --ir-review: var(--dsw-alias-state-warn-primary);
+  --ir-missed: var(--dsw-alias-state-error-primary);
+  --ir-muted: var(--dsw-alias-state-idle-primary);
   container-type: inline-size;
   box-sizing: border-box;
   color: var(--dsw-alias-label-primary);
@@ -374,85 +451,124 @@ window.__ModuleLoader__.load({
 .ir-root.ir-pane, .ir-root.ir-inline { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 .ir-pane { flex: 1 1 auto; height: 100%; padding: 0; gap: 0; }
 .ir-inline { border: 1px solid var(--dsw-alias-border-l1); border-radius: 8px; background: var(--dsw-alias-bg-layer-1); padding: 0; gap: 0; max-height: min(72vh, 760px); }
-.ir-sticky-head { flex: 0 0 auto; display: flex; flex-direction: column; gap: 8px; padding: 12px 12px 8px; background: var(--dsw-alias-bg-base); border-bottom: 1px solid var(--dsw-alias-border-l1); }
-.ir-inline .ir-sticky-head { background: var(--dsw-alias-bg-layer-1); }
-.ir-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 8px 12px 12px; display: flex; flex-direction: column; gap: 12px; }
-.ir-fixed-summary { display: flex; flex-direction: column; gap: 4px; padding: 6px 8px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 6px; background: var(--dsw-alias-bg-layer-1); font-size: 0.86em; }
-.ir-fixed-line { display: flex; gap: 6px; min-width: 0; }
+.ir-sticky-head { flex: none; display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; background: var(--ir-paper); border-bottom: 1px solid var(--ir-rule); max-height: 48%; overflow: auto; }
+.ir-inline .ir-sticky-head { background: var(--dsw-alias-bg-layer-1); max-height: 32vh; }
+.ir-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 16px; display: flex; flex-direction: column; gap: 20px; scroll-padding: 12px; }
+.ir-scroll > * { flex-shrink: 0; min-width: 0; }
+.ir-fixed-summary { display: grid; gap: 4px; padding-top: 4px; font-size: .93em; }
+.ir-fixed-line { display: flex; gap: 8px; min-width: 0; align-items: baseline; }
+.ir-goal-line { align-items: center; }
+.ir-goal-line .ir-fixed-text { font-size: 1.32em; font-weight: 650; line-height: 1.35; flex: 0 1 auto; text-wrap: pretty; }
+.ir-goal-line .ir-source { font-size: .92em; flex-shrink: 0; }
 .ir-fixed-label { flex: 0 0 auto; color: var(--dsw-alias-label-secondary); }
 .ir-fixed-text { min-width: 0; flex: 1 1 auto; color: var(--dsw-alias-label-primary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
-.ir-titlebar { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-.ir-title { font-size: 1.05em; font-weight: 600; color: var(--dsw-alias-label-primary); }
-.ir-subtitle { margin: 2px 0 0; font-size: 0.86em; color: var(--dsw-alias-label-secondary); }
-.ir-top { display: flex; flex-direction: column; gap: 8px; }
-.ir-mode-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.ir-modes-wide { display: inline-flex; border: 1px solid var(--dsw-alias-border-l1); border-radius: 8px; padding: 2px; gap: 2px; background: var(--dsw-alias-bg-layer-1); }
+.ir-icon { display: inline-block; vertical-align: middle; flex: none; }
+.ir-titlebar, .ir-mode-row, .ir-mode-caption { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 4px 8px; }
+.ir-title { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.ir-title .ir-icon, .ir-start .ir-empty > .ir-icon { color: var(--ir-pen); width: 22px; height: 22px; }
+.ir-top { display: grid; gap: 4px; }
+.ir-mode-label { font-size: .93em; font-weight: 500; }
+.ir-modes-wide { display: inline-flex; flex-wrap: wrap; border-radius: 10px; padding: 2px; gap: 2px; background: var(--ir-fold); }
 .ir-modes-narrow { display: none; align-items: center; }
-.ir-mode { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 30px; padding: 3px 10px; border-radius: 6px; font-size: 0.9em; color: var(--dsw-alias-label-secondary); cursor: pointer; user-select: none; }
+.ir-mode { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 4px 12px; border-radius: 8px; font-size: .93em; color: var(--ir-note); cursor: pointer; user-select: none; }
 .ir-mode input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.ir-mode.is-active { background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-primary); font-weight: 600; }
+.ir-mode:hover { color: var(--ir-ink); }
+.ir-mode.is-active { background: var(--ir-paper); color: var(--ir-ink); font-weight: 600; box-shadow: inset 0 0 0 1px var(--ir-rule); }
 .ir-mode:has(input:focus-visible), .ir-mode:focus-within { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 2px; }
 .ir-mode:has(input:disabled) { cursor: not-allowed; opacity: 0.55; }
-.ir-modes-narrow select, .ir-dock-mode { min-height: 32px; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary); font: inherit; font-size: 0.9em; }
+.ir-modes-narrow select, .ir-dock-mode { padding: 4px 8px; }
 .ir-modes-narrow select:focus-visible, .ir-dock-mode:focus-visible, .ir-root button:focus-visible, .ir-root summary:focus-visible, .ir-root textarea:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 2px; }
-.ir-mode-caption { font-size: 0.82em; color: var(--dsw-alias-label-secondary); }
+.ir-mode-caption { font-size: .86em; color: var(--ir-note); }
+.ir-root select { min-height: 40px; max-width: 100%; font: inherit; border-radius: 8px; background: var(--ir-fold); border: 1px solid var(--ir-rule); color: var(--ir-ink); cursor: pointer; }
+.ir-root select:disabled { opacity: .55; cursor: not-allowed; }
+.ir-root select:focus-visible, .ir-section:focus-visible { outline: 2px solid var(--ir-pen); outline-offset: 2px; }
+.ir-root select:not(:disabled):hover { border-color: var(--dsw-alias-border-l2); }
 .ir-notice { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-layer-1); font-size: 0.9em; }
 .ir-notice-error { border-color: var(--dsw-alias-state-error-primary); color: var(--dsw-alias-label-primary); }
 .ir-notice-warn { border-color: var(--dsw-alias-state-warn-primary); color: var(--dsw-alias-label-primary); }
 .ir-notice-text { flex: 1 1 auto; min-width: 0; }
-.ir-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.ir-root button { font: inherit; cursor: pointer; border-radius: 6px; border: 1px solid transparent; min-height: 30px; padding: 3px 10px; background: transparent; color: inherit; }
-.ir-root button:disabled { cursor: not-allowed; opacity: 0.55; }
-.ir-btn-primary { background: var(--dsw-alias-brand-primary) !important; color: var(--dsw-alias-bg-base) !important; border-color: var(--dsw-alias-brand-primary) !important; font-weight: 600; }
-.ir-btn-secondary { background: var(--dsw-alias-bg-layer-2) !important; border-color: var(--dsw-alias-border-l1) !important; color: var(--dsw-alias-label-primary) !important; }
-.ir-btn-ghost { color: var(--dsw-alias-label-secondary) !important; }
-.ir-btn-ghost:hover { background: var(--dsw-alias-bg-layer-2) !important; color: var(--dsw-alias-label-primary) !important; }
-.ir-btn-danger { color: var(--dsw-alias-label-primary) !important; border-color: var(--dsw-alias-state-error-primary) !important; }
-.ir-btn-link { padding-left: 4px !important; padding-right: 4px !important; color: var(--dsw-alias-label-secondary) !important; text-decoration: underline; text-underline-offset: 2px; }
-.ir-said { border-left: 2px solid var(--dsw-alias-border-l2); padding: 2px 0 2px 10px; display: flex; flex-direction: column; gap: 3px; }
-.ir-said-label { font-size: 0.78em; font-weight: 600; color: var(--dsw-alias-label-secondary); }
+.ir-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.ir-root button, .ir-root summary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  min-height: 40px; max-width: 100%; border-radius: 8px; padding: 6px 12px;
+  font: inherit; font-size: .93em; font-weight: 500; cursor: pointer; color: var(--ir-ink);
+  background: var(--ir-button, transparent); border: 1px solid var(--ir-edge, transparent);
+  transition: transform 120ms cubic-bezier(.23,1,.32,1); touch-action: manipulation;
+}
+.ir-root summary { list-style: none; justify-content: flex-start; padding-inline: 4px; color: var(--ir-note); }
+.ir-root summary::-webkit-details-marker { display: none; }
+.ir-root details:not(.ir-more) > summary::before { content: ''; display: inline-block; width: 7px; height: 7px; margin: 0 8px 0 2px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); flex: none; }
+.ir-root details[open]:not(.ir-more) > summary::before { transform: rotate(45deg); }
+.ir-root button:disabled { cursor: not-allowed; opacity: .55; }
+.ir-root .ir-btn-primary { --ir-button: var(--ir-pen); color: var(--ir-paper); font-weight: 600; }
+.ir-root .ir-btn-accent { --ir-button: var(--ir-wash); --ir-edge: color-mix(in srgb, var(--ir-pen) 16%, transparent); color: color-mix(in srgb, var(--ir-pen) 55%, var(--ir-ink)); font-weight: 600; }
+.ir-root .ir-btn-secondary { --ir-button: var(--ir-paper); --ir-edge: var(--ir-rule); }
+.ir-root .ir-btn-ghost, .ir-root .ir-btn-link { color: var(--ir-note); padding-inline: 8px; }
+.ir-root .ir-btn-link { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--dsw-alias-border-l2); }
+.ir-root .ir-btn-danger { color: color-mix(in srgb, var(--ir-missed) 64%, var(--ir-ink)); --ir-button: color-mix(in srgb, var(--ir-missed) 9%, var(--ir-paper)); }
+.ir-root button:enabled:hover, .ir-root summary:hover { background: color-mix(in srgb, var(--ir-ink) 7%, var(--ir-button, transparent)); border-color: var(--dsw-alias-border-l2); }
+.ir-root button:enabled:active, .ir-root summary:active { transform: scale(.97); }
+.ir-more { margin-inline-start: auto; min-width: 0; max-width: 100%; }
+.ir-more[open] { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ir-more[open] > summary .ir-icon { transform: rotate(90deg); }
+.ir-reject[open] { flex-basis: 100%; }
+.ir-reject[open] .ir-preview-list { margin: 8px 0; }
+.ir-said-text { padding: 8px 12px; border-inline-start: 2px solid var(--dsw-alias-border-l2); color: var(--ir-note); }
 .ir-said-text, .ir-item-text { white-space: pre-wrap; }
 .ir-clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.ir-section { display: flex; flex-direction: column; gap: 8px; padding-top: 8px; border-top: 1px solid var(--dsw-alias-border-l1); }
-.ir-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-.ir-section-head h3 { margin: 0; font-size: 0.88em; font-weight: 600; color: var(--dsw-alias-label-secondary); letter-spacing: 0.01em; }
-.ir-muted { font-size: 0.8em; color: var(--dsw-alias-label-secondary); font-weight: 400; }
-.ir-item { display: flex; flex-direction: column; gap: 5px; padding: 6px 0 6px 10px; border-left: 2px solid var(--dsw-alias-border-l1); min-width: 0; }
+.ir-section { display: flex; flex-direction: column; gap: 8px; }
+.ir-section-head { display: flex; align-items: center; justify-content: space-between; gap: 4px 8px; flex-wrap: wrap; }
+.ir-section-head h3 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1.07em; font-weight: 650; color: var(--ir-ink); }
+.ir-muted { font-size: .86em; color: var(--ir-note); font-weight: 400; }
+.ir-item { display: flex; flex-direction: column; gap: 4px; padding: 4px 0 8px 12px; border-inline-start: 2px solid var(--ir-rule); min-width: 0; }
+.ir-item:has(.ir-source-confirmed) { border-inline-start-color: color-mix(in srgb, var(--ir-accepted) 50%, transparent); }
+.ir-item:has(.ir-source-ai) { border-inline-start-color: color-mix(in srgb, var(--ir-review) 60%, transparent); }
 .ir-item:focus { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 2px; }
 .ir-item-goal { border-left-color: var(--dsw-alias-brand-primary); }
-.ir-item-outcome { margin-left: 12px; }
 .ir-item-head { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .ir-item-main { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; min-width: 0; }
 .ir-item-text { flex: 1 1 12em; min-width: 0; }
-.ir-item-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.78em; color: var(--dsw-alias-label-secondary); }
-.ir-source { display: inline-flex; align-items: center; border: 1px solid var(--dsw-alias-border-l1); border-radius: 999px; padding: 0 7px; line-height: 1.7; white-space: nowrap; }
-.ir-source-confirmed { color: var(--dsw-alias-label-primary); border-color: var(--dsw-alias-state-success-primary); }
-.ir-source-verified { color: var(--dsw-alias-label-primary); border-color: var(--dsw-alias-state-success-primary); }
-.ir-source-ai { color: var(--dsw-alias-label-primary); border-style: dashed; border-color: var(--dsw-alias-state-warn-primary); }
-.ir-source-user { color: var(--dsw-alias-label-secondary); }
-.ir-lock { color: var(--dsw-alias-label-secondary); }
+.ir-item-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: .86em; color: var(--ir-note); }
+.ir-source, .ir-lock, .ir-dock-pending, .ir-dock-prefix { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.ir-source, .ir-dock-pending { border-radius: 6px; padding: 2px 8px; font-weight: 500; background: color-mix(in srgb, var(--ir-signal, var(--ir-muted)) 12%, var(--ir-paper)); color: var(--ir-ink); }
+.ir-source::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--ir-signal, var(--ir-muted)); }
+.ir-source-confirmed, .ir-source-verified { --ir-signal: var(--ir-accepted); }
+.ir-source-ai, .ir-dock-pending { --ir-signal: var(--ir-review); }
+.ir-source-user { --ir-signal: var(--ir-pen); }
+.ir-lock .ir-icon { width: 13px; height: 13px; }
 .ir-ref { display: inline; }
 .ir-ref summary { cursor: pointer; color: var(--dsw-alias-label-secondary); }
 .ir-ref-body, .ir-evidence-body { margin: 4px 0 0; padding: 6px 8px; border-radius: 6px; background: var(--dsw-alias-bg-layer-2); white-space: pre-wrap; font: inherit; font-size: 0.82em; max-height: 12em; overflow: auto; }
-.ir-check-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.82em; }
-.ir-check { font-weight: 600; padding-left: 6px; border-left: 2px solid var(--dsw-alias-border-l1); }
-.ir-check-met { color: var(--dsw-alias-label-primary); border-left-color: var(--dsw-alias-state-success-primary); }
-.ir-check-missed { color: var(--dsw-alias-label-primary); border-left-color: var(--dsw-alias-state-error-primary); }
-.ir-check-unverified { color: var(--dsw-alias-label-secondary); }
-.ir-check-note { flex: 1 0 100%; font-size: 0.86em; }
-.ir-evidence { display: block; margin-top: 2px; font-size: 0.9em; }
-.ir-proposal { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; border: 1px solid var(--dsw-alias-state-warn-primary); border-radius: 8px; background: var(--dsw-alias-bg-layer-1); }
-.ir-proposal-line { display: flex; flex-wrap: wrap; gap: 4px; white-space: pre-wrap; }
-.ir-proposal-label { font-size: 0.8em; font-weight: 600; color: var(--dsw-alias-label-secondary); }
-.ir-pill { display: inline-flex; align-items: center; border: 1px solid var(--dsw-alias-border-l1); border-radius: 999px; padding: 0 7px; font-size: 0.78em; line-height: 1.7; color: var(--dsw-alias-label-secondary); }
-.ir-pill-warn { color: var(--dsw-alias-label-primary); border-color: var(--dsw-alias-state-warn-primary); }
+.ir-overview { display: flex; flex-direction: column; gap: 8px; padding-block: 4px 8px; border-bottom: 1px solid var(--ir-rule); }
+.ir-scale { display: flex; gap: 4px; height: 6px; margin-top: 4px; }
+.ir-scale > span { min-width: 4px; border-radius: 4px; background: var(--ir-signal); }
+.ir-legend, .ir-check-row { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; font-variant-numeric: tabular-nums; font-size: .93em; }
+.ir-legend { justify-content: space-between; }
+.ir-tone-met { --ir-signal: var(--ir-accepted); }
+.ir-tone-missed { --ir-signal: var(--ir-missed); }
+.ir-tone-unverified { --ir-signal: var(--ir-muted); }
+.ir-legend > span, .ir-check { display: inline-flex; align-items: center; gap: 4px; font-weight: 500; }
+.ir-legend .ir-icon, .ir-check .ir-icon { color: var(--ir-signal); stroke-width: 2.4; }
+.ir-first-miss { border-inline-start: 2px solid var(--ir-missed); padding-inline-start: 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ir-root .ir-jump { align-self: flex-start; color: var(--ir-ink); text-decoration: none; background: var(--ir-fold); }
+.ir-check-note { flex: 1 0 100%; font-size: .93em; }
+.ir-evidence, .ir-ref, .ir-ref-body { min-width: 0; max-width: 100%; }
+.ir-evidence[open] { flex-basis: 100%; }
+.ir-review { gap: 12px; }
+.ir-review h3 .ir-icon { color: var(--ir-review); width: 20px; height: 20px; }
+.ir-proposal, .ir-start { display: grid; grid-template-columns: minmax(0,1fr); gap: 12px; padding: 16px; border-radius: 12px; background: color-mix(in srgb, var(--ir-review) 8%, var(--ir-paper)); }
+.ir-proposal-line { display: grid; grid-template-columns: minmax(0, 5.5em) minmax(0, 1fr); align-items: baseline; gap: 4px 8px; white-space: pre-wrap; }
+.ir-proposal-label { font-size: .86em; font-weight: 500; color: var(--ir-note); }
+.ir-after { font-weight: 550; }
+.ir-pill { display: inline-flex; align-items: center; padding: 4px 8px; border-radius: 6px; font-size: .86em; font-weight: 500; }
+.ir-pill-warn { color: var(--ir-ink); background: color-mix(in srgb, var(--ir-review) 14%, var(--ir-paper)); }
 .ir-editor { display: flex; flex-direction: column; gap: 8px; padding: 8px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 8px; background: var(--dsw-alias-bg-layer-1); }
 .ir-editor-title { font-size: 0.86em; font-weight: 600; color: var(--dsw-alias-label-primary); }
 .ir-editor-old, .ir-editor-new { display: flex; flex-direction: column; gap: 3px; }
 .ir-editor-label { font-size: 0.78em; color: var(--dsw-alias-label-secondary); }
 .ir-editor-value { white-space: pre-wrap; padding: 4px 8px; border-radius: 6px; background: var(--dsw-alias-bg-layer-2); }
-.ir-diff-del { text-decoration: line-through; text-decoration-thickness: 1px; background: var(--dsw-alias-bg-layer-2); border-radius: 2px; padding: 0 1px; }
-.ir-diff-ins { text-decoration: underline; text-underline-offset: 2px; background: var(--dsw-alias-bg-layer-2); border-radius: 2px; padding: 0 1px; font-weight: 600; }
+.ir-diff-del { text-decoration: line-through; background: color-mix(in srgb, var(--ir-missed) 12%, transparent); border-radius: 3px; }
+.ir-diff-ins { text-decoration: underline; text-underline-offset: 3px; background: color-mix(in srgb, var(--ir-accepted) 15%, transparent); border-radius: 3px; font-weight: 600; }
 .ir-editor textarea { width: 100%; min-height: 4.5em; resize: vertical; font: inherit; color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-base); border: 1px solid var(--dsw-alias-border-l2); border-radius: 6px; padding: 6px 8px; }
 .ir-editor select { font: inherit; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--dsw-alias-border-l2); background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-primary); }
 .ir-checkbox { display: inline-flex; align-items: center; gap: 6px; font-size: 0.84em; color: var(--dsw-alias-label-secondary); }
@@ -464,14 +580,19 @@ window.__ModuleLoader__.load({
 .ir-receipt-ack { color: var(--dsw-alias-label-primary); border-left-color: var(--dsw-alias-state-success-primary); }
 .ir-receipt-pending { color: var(--dsw-alias-label-primary); }
 .ir-receipt-warn { color: var(--dsw-alias-label-primary); border-left-color: var(--dsw-alias-state-warn-primary); }
-.ir-details { font-size: 0.86em; }
+.ir-details { font-size: .93em; }
 .ir-details summary { cursor: pointer; color: var(--dsw-alias-label-secondary); }
 .ir-history-list { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 0; }
 .ir-history-row { display: flex; flex-direction: column; gap: 2px; padding-left: 8px; border-left: 2px solid var(--dsw-alias-border-l1); }
 .ir-history-meta { font-size: 0.78em; color: var(--dsw-alias-label-secondary); }
 .ir-history-change { white-space: pre-wrap; font-size: 0.88em; }
 .ir-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 6px 0; color: var(--dsw-alias-label-secondary); }
-.ir-empty-title { color: var(--dsw-alias-label-primary); font-weight: 600; }
+.ir-start { background: var(--ir-wash); }
+.ir-start .ir-empty { gap: 8px; padding: 0; }
+.ir-start .ir-empty > .ir-icon { width: 32px; height: 32px; }
+.ir-empty-title { color: var(--ir-ink); font-size: 1.2em; font-weight: 600; }
+.ir-example { display: grid; gap: 4px; padding-inline-start: 12px; border-inline-start: 2px solid var(--ir-pen); font-size: .93em; color: var(--ir-ink); }
+.ir-example strong { font-weight: 500; color: var(--ir-note); font-size: .93em; }
 .ir-empty-guide { line-height: 1.6; }
 .ir-value { display: flex; flex-direction: column; gap: 4px; padding: 8px; border-left: 2px solid var(--dsw-alias-border-l1); font-size: 0.84em; color: var(--dsw-alias-label-secondary); }
 .ir-value-title { font-weight: 600; color: var(--dsw-alias-label-primary); }
@@ -487,7 +608,10 @@ window.__ModuleLoader__.load({
 .ir-dock-pending { flex: 0 0 auto; white-space: nowrap; font-weight: 600; color: var(--dsw-alias-label-primary); }
 .ir-dock-side { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; }
 .ir-dock-open { flex: 0 0 auto; white-space: nowrap; text-align: center; }
-.ir-dock-open:hover { background: var(--dsw-alias-bg-base) !important; }
+.ir-dock-prefix .ir-icon { color: var(--ir-pen); width: 18px; height: 18px; }
+.ir-dock-pending .ir-icon { color: var(--ir-review); }
+.ir-root .ir-dock-mode { font-size: 1em; }
+.ir-root .ir-dock-open { font-size: 1em; }
 .ir-dock-cta-short { display: none; }
 .ir-dock-mode { max-width: 8em; min-width: 0; }
 .ir-dock-error { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 2px 6px; font-size: 0.8em; color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-layer-1); border: 1px solid var(--dsw-alias-state-error-primary); border-radius: 6px; }
@@ -495,6 +619,13 @@ window.__ModuleLoader__.load({
 @container (max-width: 380px) {
   .ir-modes-wide { display: none; }
   .ir-modes-narrow { display: inline-flex; }
+  .ir-scroll, .ir-sticky-head, .ir-proposal, .ir-start { padding: 12px; }
+  .ir-proposal-line { grid-template-columns: minmax(0,1fr); }
+  .ir-notice { flex-wrap: wrap; }
+  .ir-notice-text { flex-basis: 100%; }
+  .ir-root .ir-actions button { padding-inline: 8px; }
+  .ir-row-actions { column-gap: 4px; }
+  .ir-mode-caption { gap: 0 8px; }
 }
 @container ir-dock (max-width: 600px) {
   .ir-dock-cta-wide { display: none; }
@@ -504,11 +635,17 @@ window.__ModuleLoader__.load({
   .ir-dock { grid-template-columns: minmax(0, 1fr); }
   .ir-dock-side { justify-content: flex-start; }
 }
+@container ir-dock (max-width: 380px) {
+  .ir-dock-prefix .ir-icon, .ir-dock-pending .ir-icon { display: none; }
+  .ir-dock-main { gap: 4px; }
+  .ir-dock-source, .ir-dock-pending { padding-inline: 4px; }
+}
 @media (pointer: coarse) {
-  .ir-root button, .ir-mode, .ir-modes-narrow select, .ir-dock-mode { min-height: 44px; }
+  .ir-root button, .ir-root summary, .ir-mode, .ir-root select, .ir-checkbox { min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ir-root * { transition: none !important; animation: none !important; }
+  .ir-root button:enabled:active, .ir-root summary:active { transform: none; }
 }
 `
 
@@ -672,6 +809,7 @@ window.__ModuleLoader__.load({
       const aliveRef = useRef(true)
       const busyRef = useRef(false)
       const rowRefs = useRef(new Map())
+      const criteriaRef = useRef(null)
       const pendingFocusRef = useRef(null)
       const editorRef = useRef(null)
       const deleteCancelRef = useRef(null)
@@ -725,6 +863,10 @@ window.__ModuleLoader__.load({
       const outcomeTitle = new Map(outcomes.map(item => [item.id, item.text]))
       const hasCurrentReceipt = view?.receipt !== undefined && view.receipt.revision === view.contentRev
       const receipt = hasCurrentReceipt ? view.receipt : undefined
+      // Keeping the original also records “reject”, but does not remove a draft.
+      const changes = receipt === undefined ? [] : view.history.filter(entry => entry.changeId === receipt.changeId)
+      const rejected = changes.length === 1 && changes[0].action === 'reject' && changes[0].after === null
+        ? changes[0].before : null
 
       const perform = useCallback(async (payload, options = {}) => {
         if (busyRef.current) return false
@@ -877,8 +1019,10 @@ window.__ModuleLoader__.load({
         }
         if (action === 'remove') {
           options.onSuccess = () => { setEditing(null); setPendingUndo(null) }
-        } else if (action === 'undo') {
-          options.onSuccess = () => setPendingUndo(null)
+        } else if (action === 'reject' && !view.proposals.some(proposal => proposal.itemId === itemId)) {
+          const item = view.items.find(candidate => candidate.id === itemId)
+          const single = item !== undefined && childrenToRemove(view.items, item).length === 1
+          options.onSuccess = () => setPendingUndo(single ? itemId : null)
         } else {
           options.onSuccess = () => setPendingUndo(null)
         }
@@ -917,7 +1061,7 @@ window.__ModuleLoader__.load({
         ) : null,
       )
 
-      const canUndoItem = (itemId) => {
+      const undoStatus = (itemId) => {
         if (view === null || view === undefined) return false
         const entries = view.history.filter(entry => entry.itemId === itemId && entry.action !== 'undo')
         if (entries.length === 0) return false
@@ -925,7 +1069,9 @@ window.__ModuleLoader__.load({
         const current = items.find(item => item.id === itemId)
         if (current === undefined) return last.after === null
         if (last.after === null) return false
-        return snapshotKey(last.after) === snapshotKey(current)
+        if (snapshotKey(last.after) !== snapshotKey(current)) return false
+        if (last.before === null && childrenToRemove(items, current).length > 1) return 'hasChildren'
+        return true
       }
 
       const renderEditing = () => {
@@ -933,7 +1079,7 @@ window.__ModuleLoader__.load({
         if (editing.type === 'edit') {
           const current = items.find(item => item.id === editing.itemId)
           if (editing.deleting) {
-            const lost = current === undefined ? [] : [current, ...childrenToRemove(items, current)]
+            const lost = current === undefined ? [] : childrenToRemove(items, current)
             return h('div', {
               className: 'ir-editor',
               key: 'editor-delete',
@@ -1001,6 +1147,8 @@ window.__ModuleLoader__.load({
             ) : null,
             !running && sessionId !== undefined ? h('div', { className: 'ir-muted' }, t('editor.wakeHint')) : null,
             h('div', { className: 'ir-muted' }, t('editor.impact')),
+            view.proposals.some(proposal => proposal.itemId === editing.itemId)
+              ? h('div', { className: 'ir-notice ir-notice-warn' }, t('review.editEffect')) : null,
             h('div', { className: 'ir-actions' },
               h('button', { type: 'button', className: 'ir-btn-primary', disabled: busy || current === undefined, onClick: () => { void submitEditor() } }, t('editor.save')),
               h('button', { type: 'button', className: 'ir-btn-secondary', disabled: busy, onClick: closeEditor }, t('cancel')),
@@ -1107,13 +1255,49 @@ window.__ModuleLoader__.load({
         )
       }
 
+      // Count only checks that still belong to a visible criterion at this content revision.
+      const currentChecks = new Map((view?.checks ?? [])
+        .filter(check => check.revision === view.contentRev)
+        .map(check => [check.criterionId, check]))
+      const resultOf = item => currentChecks.get(item.id)?.result ?? 'unverified'
+      const renderOverview = () => {
+        if (criteria.length === 0) return null
+        const counts = { met: 0, missed: 0, unverified: 0 }
+        for (const item of criteria) counts[resultOf(item)] += 1
+        const groups = Object.entries(counts).filter(([, count]) => count > 0)
+        const first = criteria.find(item => resultOf(item) === 'missed') ?? criteria[0]
+        return h('section', { key: 'overview', className: 'ir-overview', 'aria-label': t('review.checks') },
+          h('div', { className: 'ir-section-head' },
+            h('h3', null, t('review.checks')),
+            h('span', { className: 'ir-muted' }, t('checks.notAcceptance')),
+          ),
+          h('div', { className: 'ir-scale', 'aria-hidden': true },
+            groups.map(([result, count]) => h('span', {
+              key: result, className: `ir-tone-${result}`, style: { flex: count },
+            })),
+          ),
+          h('div', { className: 'ir-legend' }, groups.map(([result, count]) => h('span', {
+            key: result, className: `ir-tone-${result}`,
+          }, mark(result === 'met' ? 'check' : result === 'missed' ? 'cross' : 'clock'), t(`review.${result}`, { count })))),
+          counts.unverified === criteria.length ? h('div', { className: 'ir-muted' }, t('review.waiting')) : null,
+          counts.missed > 0 ? h('div', { className: 'ir-first-miss' }, t('review.firstMiss', { text: first.text })) : null,
+          h('button', {
+            type: 'button', className: 'ir-btn-link ir-jump',
+            onClick: () => {
+              const row = rowRefs.current.get(first.id) ?? criteriaRef.current
+              row?.focus({ preventScroll: true })
+              row?.scrollIntoView({ block: 'nearest' })
+            },
+          }, t('review.rows'), mark('next')),
+        )
+      }
+
       const renderCheck = (item) => {
-        if (view === null || view === undefined) return null
-        const check = view.checks.find(candidate => candidate.criterionId === item.id)
-        const result = check !== undefined && check.revision === view.contentRev ? check.result : 'unverified'
+        const check = currentChecks.get(item.id)
+        const result = resultOf(item)
         return h('div', { className: 'ir-check-row' },
-          h('span', { className: `ir-check ir-check-${result}` }, t(`checks.${result}`)),
-          result !== 'unverified' ? h('span', { className: 'ir-muted' }, ` · ${t('checks.notAcceptance')}`) : null,
+          h('span', { className: `ir-check ir-tone-${result}` },
+            mark(result === 'met' ? 'check' : result === 'missed' ? 'cross' : 'clock'), t(`checks.${result}`)),
           result !== 'unverified' && check?.evidence !== undefined ? h('details', { className: 'ir-evidence' },
             h('summary', null, t('checks.evidence')),
             h('pre', { className: 'ir-evidence-body' }, check.evidence),
@@ -1123,38 +1307,46 @@ window.__ModuleLoader__.load({
       }
 
       const renderItem = (item) => {
-        if (editing?.type === 'edit' && editing.itemId === item.id) return renderEditing()
+        const pendingProposal = view?.proposals?.some(proposal => proposal.itemId === item.id) === true
+        if (editing?.type === 'edit' && editing.itemId === item.id) return pendingProposal ? null : renderEditing()
         const expanded = expandedTexts.has(item.id)
         const long = item.text.length > 120 || item.text.includes('\n')
         const parentTitle = item.parentId === undefined ? undefined : (item.parentId === goal?.id ? goal?.text : outcomeTitle.get(item.parentId))
         const actions = []
-        const pendingProposal = view?.proposals?.some(proposal => proposal.itemId === item.id) === true
+        const secondary = []
         if (!pendingProposal && !(item.source === 'confirmed' && item.locked === true)) {
           actions.push(h('button', {
             key: 'confirm',
             type: 'button',
-            className: 'ir-btn-ghost',
+            className: 'ir-btn-accent',
             disabled: busy,
             onClick: () => quickAction('confirm', item.id),
-          }, t('confirm')))
-        }
-        if (!pendingProposal && item.source === 'ai' && !item.locked) {
-          actions.push(h('button', {
-            key: 'reject',
-            type: 'button',
-            className: 'ir-btn-ghost',
-            disabled: busy,
-            onClick: () => quickAction('reject', item.id),
-          }, t('reject')))
+          }, mark('check'), t('confirm')))
         }
         actions.push(h('button', {
           key: 'edit',
           type: 'button',
-          className: 'ir-btn-ghost',
+          className: 'ir-btn-secondary',
           disabled: busy,
           onClick: () => openEdit(item),
-        }, t('edit')))
-        actions.push(h('button', {
+        }, mark('edit'), t('edit')))
+        if (!pendingProposal && item.source === 'ai' && !item.locked) {
+          const affected = childrenToRemove(items, item)
+          const reject = h('button', {
+            key: 'reject',
+            type: 'button',
+            className: affected.length > 1 ? 'ir-btn-danger' : 'ir-btn-ghost',
+            disabled: busy,
+            onClick: () => quickAction('reject', item.id),
+          }, t(affected.length > 1 ? 'review.rejectGroup' : 'reject'))
+          actions.push(affected.length === 1 ? reject : h('details', { key: 'reject-group', className: 'ir-reject' },
+            h('summary', null, t('reject')),
+            h('div', { className: 'ir-muted' }, t('review.rejectEffect')),
+            h('ul', { className: 'ir-preview-list' }, affected.map(entry => h('li', { key: entry.id }, entry.text))),
+            reject,
+          ))
+        }
+        secondary.push(h('button', {
           key: 'remove',
           type: 'button',
           className: 'ir-btn-ghost ir-btn-danger',
@@ -1174,14 +1366,17 @@ window.__ModuleLoader__.load({
             })
           },
         }, t('remove')))
-        if (canUndoItem(item.id)) {
-          actions.push(h('button', {
+        const undo = undoStatus(item.id)
+        if (undo === 'hasChildren') {
+          secondary.unshift(h('span', { key: 'undo-reason', className: 'ir-muted' }, t('review.undoBlocked')))
+        } else if (undo) {
+          secondary.unshift(h('button', {
             key: 'undo',
             type: 'button',
             className: 'ir-btn-ghost',
             disabled: busy,
             onClick: () => { setPendingUndo(item.id); setError(null) },
-          }, t('undo')))
+          }, mark('back'), t('undo')))
         }
         return h('div', {
           key: item.id,
@@ -1199,15 +1394,21 @@ window.__ModuleLoader__.load({
               long ? h('button', {
                 type: 'button',
                 className: 'ir-btn-link',
+                'aria-expanded': expanded,
                 onClick: () => toggleText(item.id),
               }, expanded ? t('collapse') : t('expand')) : null,
             ),
             h('div', { className: 'ir-item-meta' },
               renderSourceBadge(item),
-              item.locked ? h('span', { className: 'ir-lock' }, t('locked')) : null,
+              item.locked ? h('span', { className: 'ir-lock' }, mark('lock'), t('locked')) : null,
               parentTitle !== undefined ? h('span', null, t('item.attachedTo', { text: shortText(parentTitle, 60) })) : null,
             ),
-            h('div', { className: 'ir-actions' }, actions),
+            h('div', { className: 'ir-actions ir-row-actions' }, actions,
+              h('details', { className: 'ir-more' },
+                h('summary', null, t('review.more'), mark('next')),
+                h('div', { className: 'ir-actions' }, secondary),
+              ),
+            ),
           ),
           item.kind === 'criterion' ? renderCheck(item) : null,
         )
@@ -1226,12 +1427,13 @@ window.__ModuleLoader__.load({
               : targetItem?.source === 'ai'
                 ? 'proposal.aiBefore'
                 : 'proposal.currentBefore'
+        const editingHere = editing?.type === 'edit' && editing.itemId === proposal.itemId && targetItem !== undefined
         return h('div', { className: 'ir-proposal', key: proposal.itemId },
-          h('div', { className: 'ir-proposal-line' },
+          h('div', { className: 'ir-proposal-line ir-before' },
             h('span', { className: 'ir-proposal-label' }, t(beforeKey)),
             h('span', null, ...parts.before),
           ),
-          h('div', { className: 'ir-proposal-line' },
+          h('div', { className: 'ir-proposal-line ir-after' },
             h('span', { className: 'ir-proposal-label' }, t('proposal.willDo')),
             h('span', null, ...parts.after),
           ),
@@ -1240,9 +1442,9 @@ window.__ModuleLoader__.load({
             h('summary', null, t('proposal.ref')),
             h('div', { className: 'ir-ref-body' }, proposal.ref),
           ) : null,
-          h('div', { className: 'ir-actions' },
-            h('button', { type: 'button', className: 'ir-btn-secondary', disabled: busy, onClick: () => quickAction('reject', proposal.itemId) }, t('keepOriginal')),
-            h('button', { type: 'button', className: 'ir-btn-primary', disabled: busy, onClick: () => quickAction('accept', proposal.itemId) }, t('acceptChange')),
+          editingHere ? renderEditing() : h('div', { className: 'ir-actions' },
+            h('button', { type: 'button', className: 'ir-btn-primary', disabled: busy, onClick: () => quickAction('reject', proposal.itemId) }, t('keepOriginal')),
+            h('button', { type: 'button', className: 'ir-btn-secondary', disabled: busy, onClick: () => quickAction('accept', proposal.itemId) }, t('acceptChange')),
             h('button', {
               type: 'button',
               className: 'ir-btn-ghost',
@@ -1251,7 +1453,7 @@ window.__ModuleLoader__.load({
                 const item = items.find(candidate => candidate.id === proposal.itemId)
                 if (item !== undefined) openEdit(item)
               },
-            }, t('editOwn')),
+            }, mark('edit'), t('editOwn')),
           ),
         )
       }
@@ -1279,6 +1481,12 @@ window.__ModuleLoader__.load({
             pending && view.proposals.length > 0 ? h('span', { className: 'ir-pill ir-pill-warn' }, t('proposal.needDecision')) : null,
           ),
           h('div', { className: `ir-receipt-status ${statusClass}`, role: 'status', 'aria-live': 'polite' }, statusText),
+          rejected && pendingUndo !== rejected.id ? h('div', { className: 'ir-actions ir-rejected' },
+            h('span', null, t('review.rejected', { text: rejected.text })),
+            h('button', { type: 'button', className: 'ir-btn-secondary', disabled: busy,
+              onClick: () => { setPendingUndo(rejected.id); setError(null) },
+            }, mark('back'), t('undo')),
+          ) : null,
           phase === 'queued' && inQueue === true ? h('div', { className: 'ir-muted' }, t('queuedNote')) : null,
           phase === 'acknowledged' && receipt.impact !== undefined ? h('details', { className: 'ir-details' },
             h('summary', null, t('receipt.impact')),
@@ -1317,12 +1525,11 @@ window.__ModuleLoader__.load({
           group.entries.push(entry)
         }
         groups.reverse()
-        return h('section', { className: 'ir-section' },
-          h('div', { className: 'ir-section-head' }, h('h3', null, t('sections.history'))),
+        return h('section', { className: 'ir-section', 'aria-label': t('sections.history') },
           groups.length === 0
             ? h('div', { className: 'ir-muted' }, t('history.empty'))
             : h('details', { className: 'ir-details' },
-              h('summary', null, `${t('sections.history')} (${groups.length})`),
+              h('summary', null, mark('clock'), `${t('sections.history')} (${groups.length})`),
               h('div', { className: 'ir-history-list' }, groups.map(group => h('div', { className: 'ir-history-row', key: group.key },
                 h('div', { className: 'ir-history-meta' },
                   `${t('history.version', { version: group.revision })} · ${t(`history.${group.actor}`)} · ${t(`action.${group.action}`)}`,
@@ -1344,8 +1551,8 @@ window.__ModuleLoader__.load({
         if (view?.requestRef === undefined) return null
         const text = view.requestRef.text
         const long = text.length > 120 || text.includes('\n')
-        return h('div', { className: 'ir-said' },
-          h('span', { className: 'ir-said-label' }, t('request.said')),
+        return h('details', { className: 'ir-said ir-details' },
+          h('summary', null, t('review.original')),
           h('div', { className: `ir-said-text${long && !requestExpanded ? ' ir-clamp' : ''}` },
             text,
             view.requestRef.attachments === true ? h('span', { className: 'ir-muted' }, t('request.attachments')) : null,
@@ -1353,6 +1560,7 @@ window.__ModuleLoader__.load({
           long ? h('button', {
             type: 'button',
             className: 'ir-btn-link',
+            'aria-expanded': requestExpanded,
             onClick: () => setRequestExpanded(previous => !previous),
           }, requestExpanded ? t('collapse') : t('expand')) : null,
         )
@@ -1363,10 +1571,8 @@ window.__ModuleLoader__.load({
       const rootChildren = [
         h('style', { key: 'style' }, CSS),
         h('div', { key: 'titlebar', className: 'ir-titlebar' },
-          h('div', null,
-            h('div', { className: 'ir-title' }, t('title')),
-            h('p', { className: 'ir-subtitle' }, t('subtitle')),
-          ),
+          h('div', { className: 'ir-title', 'aria-description': t('subtitle') }, mark('intent'), t('title')),
+          busy ? h('span', { className: 'ir-muted', role: 'status' }, t('review.saving')) : null,
           onClose !== undefined ? h('button', {
             type: 'button',
             className: 'ir-btn-ghost',
@@ -1376,6 +1582,7 @@ window.__ModuleLoader__.load({
         ),
         h('div', { key: 'top', className: 'ir-top' },
           h('div', { className: 'ir-mode-row' },
+            h('span', { className: 'ir-mode-label' }, t('modeGroup')),
             h('div', { className: 'ir-modes-wide', role: 'radiogroup', 'aria-label': t('modeGroup') },
               MODES.map(mode => h('label', { key: mode, className: `ir-mode${modeValue === mode ? ' is-active' : ''}` },
                 h('input', {
@@ -1402,7 +1609,8 @@ window.__ModuleLoader__.load({
           h('div', { className: 'ir-mode-caption' },
             sessionId === undefined || sessionId === null
               ? t('startAfterChat')
-              : (view === undefined || view === null ? t('loading') : t('sessionOnly')),
+              : (view === undefined || view === null ? t('loading') : h(React.Fragment, null,
+                h('span', null, t(`review.mode.${modeValue}`)), h('span', null, t('sessionOnly')))),
           ),
         ),
       ]
@@ -1432,16 +1640,19 @@ window.__ModuleLoader__.load({
         ))
       }
       if (pendingUndo !== null) {
+        const undoTarget = items.find(item => item.id === pendingUndo) ??
+          view?.history.findLast(entry => entry.itemId === pendingUndo && entry.after === null)?.before
         rootChildren.push(h('div', { key: 'undo', className: 'ir-notice ir-notice-warn', role: 'status' },
-          h('div', { className: 'ir-notice-text' }, t('undoNote')),
+          h('div', { className: 'ir-notice-text' },
+            undoTarget ? h('strong', null, rejected?.id === pendingUndo
+              ? t('review.rejected', { text: undoTarget.text }) : undoTarget.text) : null,
+            h('div', { className: 'ir-muted' }, t('undoNote')),
+          ),
           h('div', { className: 'ir-actions' },
             h('button', { type: 'button', ref: undoButtonRef, className: 'ir-btn-secondary', disabled: busy, onClick: () => quickAction('undo', pendingUndo) }, t('confirmUndo')),
             h('button', { type: 'button', className: 'ir-btn-ghost', disabled: busy, onClick: () => setPendingUndo(null) }, t('cancel')),
           ),
         ))
-      }
-      if (view !== undefined && view !== null) {
-        rootChildren.push(h('div', { key: 'request', className: 'ir-request' }, renderRequest()))
       }
       if (sessionId !== undefined && sessionId !== null && (view === undefined || view === null)) {
         rootChildren.push(h('div', { key: 'loading', className: 'ir-empty' }, h('span', { className: 'ir-empty-title' }, t('loading'))))
@@ -1449,35 +1660,40 @@ window.__ModuleLoader__.load({
         if (editing?.type === 'restart') {
           rootChildren.push(h('div', { key: 'restart', className: 'ir-section' }, renderEditing()))
         } else {
-          if (!hasCurrentReceipt && receipt === undefined && view.receipt === undefined) {
-            // no receipt block
-          } else {
-            rootChildren.push(h('div', { key: 'receipt', className: 'ir-section-block' }, renderReceipt()))
-          }
           if (view.proposals.length > 0) {
-            rootChildren.push(h('div', { key: 'proposals', className: 'ir-section' },
+            rootChildren.push(h('div', { key: 'proposals', className: 'ir-section ir-review' },
               h('div', { className: 'ir-section-head' },
-                h('h3', null, t('sections.proposals')),
-                h('span', { className: 'ir-pill ir-pill-warn' }, t('proposal.needDecision')),
+                h('h3', null, mark('branch'), t('review.title')),
+                h('span', { className: 'ir-pill ir-pill-warn' }, t('review.count', { count: view.proposals.length })),
               ),
               view.proposals.map(renderProposal),
             ))
           }
+          if (view.receipt !== undefined) {
+            rootChildren.push(h('div', { key: 'receipt', className: 'ir-section-block' }, renderReceipt()))
+          }
+          if (view.requestRef !== undefined) rootChildren.push(h('div', { key: 'request', className: 'ir-request' }, renderRequest()))
+          if (goal !== undefined && criteria.length > 0) rootChildren.push(renderOverview())
           const valueBlock = h('div', { key: 'value', className: 'ir-value' },
             h('div', { className: 'ir-value-title' }, t('value.title')),
             h('p', { className: 'ir-value-body' }, t('value.body')),
           )
           if (goal === undefined) {
-            rootChildren.push(h('div', { key: 'goal-empty', className: 'ir-section' },
+            rootChildren.push(h('div', { key: 'goal-empty', className: 'ir-section ir-start' },
               h('div', { className: 'ir-empty' },
+                mark('intent'),
                 h('span', { className: 'ir-empty-title' }, view.hasRequest ? t('empty.noUnderstanding') : t('empty.noGoal')),
+                !view.hasRequest ? h('span', { className: 'ir-empty-purpose' }, t('subtitle')) : null,
                 view.hasRequest ? h('span', null, t('empty.gapHint')) : null,
                 h('span', { className: 'ir-empty-guide' }, t('empty.draftGuide')),
+                !view.hasRequest ? h('div', { className: 'ir-example' },
+                  h('strong', null, t('review.exampleLabel')), h('span', null, t('review.example')),
+                ) : null,
               ),
               editing?.type === 'add' && editing.kind === 'goal'
                 ? renderEditing()
                 : h('div', { className: 'ir-actions' },
-                  h('button', { type: 'button', className: 'ir-btn-primary', disabled: busy, onClick: () => openAdd('goal') }, t('empty.writeGoal')),
+                  h('button', { type: 'button', className: 'ir-btn-primary', disabled: busy, onClick: () => openAdd('goal') }, mark('edit'), t('empty.writeGoal')),
                 ),
             ))
           } else {
@@ -1486,6 +1702,7 @@ window.__ModuleLoader__.load({
                 h('h3', null, t('sections.goal')),
                 h('button', { type: 'button', className: 'ir-btn-link', disabled: busy, onClick: openRestart }, t('startNew')),
               ),
+              goal.source === 'ai' && !view.proposals.length ? h('div', { className: 'ir-muted' }, t('review.draft')) : null,
               renderItem(goal),
               editing?.type === 'add' && editing.kind === 'goal' ? renderEditing() : null,
             ))
@@ -1507,10 +1724,10 @@ window.__ModuleLoader__.load({
             }
             const hasCriteria = criteria.length > 0 || (editing?.type === 'add' && editing.kind === 'criterion') || view.checks.length > 0
             if (hasCriteria) {
-              rootChildren.push(h('div', { key: 'criteria', className: 'ir-section' },
+              rootChildren.push(h('div', { key: 'criteria', className: 'ir-section', ref: criteriaRef, tabIndex: -1 },
                 h('div', { className: 'ir-section-head' },
                   h('h3', null, t('sections.criteria')),
-                  view.checks.length > 0 ? h('span', { className: 'ir-muted' }, t('checks.version', { version: view.contentRev })) : null,
+                  currentChecks.size > 0 ? h('span', { className: 'ir-muted' }, t('checks.version', { version: view.contentRev })) : null,
                 ),
                 criteria.map(renderItem),
                 editing?.type === 'add' && editing.kind === 'criterion' ? renderEditing() : null,
@@ -1526,15 +1743,11 @@ window.__ModuleLoader__.load({
             if (editing?.type === 'add' && editing.kind === 'question' && questions.length === 0) {
               rootChildren.push(h('div', { key: 'question-editor', className: 'ir-section' }, renderEditing()))
             }
-            // Keep the receipt visible even when it is the only extra block.
-            if (view.receipt === undefined) {
-              // nothing to show
-            }
             if (editing === null) {
               rootChildren.push(h('div', { key: 'add-actions', className: 'ir-footer-actions' },
-                h('button', { type: 'button', className: 'ir-btn-ghost', disabled: busy, onClick: () => openAdd('outcome') }, t('add.outcome')),
-                h('button', { type: 'button', className: 'ir-btn-ghost', disabled: busy, onClick: () => openAdd('boundary') }, t('add.boundary')),
-                h('button', { type: 'button', className: 'ir-btn-ghost', disabled: busy, onClick: () => openAdd('criterion') }, t('add.criterion')),
+                ['outcome', 'boundary', 'criterion'].map(kind => h('button', {
+                  key: kind, type: 'button', className: 'ir-btn-secondary', disabled: busy, onClick: () => openAdd(kind),
+                }, mark('plus'), t(`add.${kind}`))),
               ))
             }
           }
@@ -1542,10 +1755,10 @@ window.__ModuleLoader__.load({
           rootChildren.push(h('div', { key: 'history', className: 'ir-section-block' }, renderHistory()))
         }
       }
-      const fixedSummary = h('div', { className: 'ir-fixed-summary', 'aria-label': t('fixedSummary') },
-        h('div', { className: 'ir-fixed-line' },
-          h('span', { className: 'ir-fixed-label' }, t('sections.goal')),
-          h('span', { className: 'ir-fixed-text', title: goal?.text }, goal === undefined ? t('dock.noGoal') : goal.text),
+      const fixedSummary = goal === undefined ? null : h('div', { className: 'ir-fixed-summary', 'aria-label': t('fixedSummary') },
+        h('div', { className: 'ir-fixed-line ir-goal-line' },
+          h('span', { className: 'ir-fixed-text', title: goal.text }, goal.text),
+          h('span', { className: `ir-source ir-source-${goal.source}` }, t(`source.${goal.source}`)),
         ),
         h('div', { className: 'ir-fixed-line' },
           h('span', { className: 'ir-fixed-label' }, t('sections.boundaries')),
@@ -1658,20 +1871,21 @@ window.__ModuleLoader__.load({
         h('style', null, CSS),
         h('div', { className: 'ir-dock' },
           h('div', { className: 'ir-dock-main' },
-            h('span', { className: 'ir-dock-prefix' }, t('dock.prefix')),
+            h('span', { className: 'ir-dock-prefix' }, mark('intent'), t('dock.prefix')),
             noSession || goal === undefined ? null : h('span', { className: `ir-source ir-source-${goal.source} ir-dock-source` }, t(`source.${goal.source}`)),
             h('span', { className: 'ir-dock-text', title: summary }, summary),
-            pending ? h('span', { className: 'ir-dock-pending' }, t('dock.divergence')) : null,
+            pending ? h('span', { className: 'ir-dock-pending' }, mark('branch'), t('dock.divergence')) : null,
           ),
           h('div', { className: 'ir-dock-side' },
             h('button', {
               type: 'button',
-              className: 'ir-btn-secondary ir-dock-open',
+              className: 'ir-btn-accent ir-dock-open',
               disabled: noSession,
               onClick: openManual,
             },
               h('span', { className: 'ir-dock-cta-wide' }, t('dock.refineWide')),
               h('span', { className: 'ir-dock-cta-short' }, t('dock.refineShort')),
+              mark('next'),
             ),
             h('select', {
               className: 'ir-dock-mode',

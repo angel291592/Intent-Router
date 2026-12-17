@@ -201,7 +201,7 @@ function createClientRuntime(options = {}) {
 test('manifest, patch, exports, files and icon form a local DSH bundle', () => {
   const pkg = JSON.parse(read('package.json'))
   assert.equal(pkg.name, 'dsh-intent-router')
-  assert.equal(pkg.version, '1.0.0')
+  assert.equal(pkg.version, '1.1.0')
   assert.equal(Object.hasOwn(pkg, 'private'), false)
   assert.equal(pkg.type, 'module')
   assert.equal(pkg.license, 'MIT')
@@ -1066,6 +1066,161 @@ test('panel empty state shows the draft guide and keeps write-goal; the value bl
     const radios = findAll(findByClass(panel, 'ir-modes-wide'), node => node.tag === 'input')
     assert.deepEqual(radios.map(radio => radio.props.value), ['deep', 'balance', 'low'])
     assert.equal(findAll(goalNode, node => node.tag === 'button').length >= 2, true)
+    fixture.runtime.dispose()
+  }
+})
+
+test('review leads with the source-aware comparison and keeps the three choices distinct', async () => {
+  for (const locale of ['zh', 'en']) {
+    const fixture = createRenderFixture({ locale })
+    const { t, runtime } = fixture
+    const goal = goalItem('confirmed', 'Export selected orders', { locked: true })
+    const view = makeView({
+      rev: 9, contentRev: 4, hasRequest: true, requestRef: { text: 'Export orders' },
+      items: [goal], receipt: { revision: 3 },
+      proposals: [{ itemId: goal.id, before: goal.text, after: 'Export filtered orders', why: 'proposed-change' }],
+    })
+    const pane = renderPanel(fixture, { view })
+    const scroll = findByClass(pane, 'ir-scroll')
+    assert.equal(scroll.children[0].props.key, 'proposals')
+    const sections = scroll.children.map(child => child.props.key)
+    assert.ok(sections.indexOf('request') > 0 && sections.indexOf('request') < sections.indexOf('goal-section'))
+    const proposal = findByClass(scroll, 'ir-proposal')
+    assert.equal(nodeText(findByClass(proposal, 'ir-before')), t('proposal.confirmedBefore') + goal.text)
+    assert.equal(nodeText(findByClass(proposal, 'ir-after')), t('proposal.willDo') + view.proposals[0].after)
+    assert.equal(byTag(proposal, 'del').length, 1)
+    assert.equal(byTag(proposal, 'ins').length, 1)
+    assert.equal(findByClass(pane, 'ir-said').tag, 'details')
+    assert.equal(findByClass(pane, 'ir-overview'), null)
+    const buttons = byTag(proposal, 'button')
+    assert.deepEqual(buttons.map(nodeText), ['keepOriginal', 'acceptChange', 'editOwn'].map(key => t(key)))
+    buttons[2].props.onClick()
+    assert.equal(runtime.remoteCalls.length, 0, 'editing alone cannot accept or reject')
+    for (const [index, action] of ['reject', 'accept'].entries()) {
+      const fresh = renderPanel(fixture, { view })
+      byTag(findByClass(fresh, 'ir-proposal'), 'button')[index].props.onClick()
+      await new Promise(resolve => setImmediate(resolve))
+      assert.equal(runtime.remoteCalls.length, index + 1)
+      const payload = JSON.parse(runtime.remoteCalls[index].line.slice('/ir-intent '.length))
+      assert.equal(payload.action, action)
+      assert.equal(payload.itemId, goal.id)
+      assert.equal(payload.baseRev, 9)
+      assert.notEqual(payload.wake, true)
+    }
+    runtime.dispose()
+  }
+})
+
+test('check breakdown uses only current criteria and evidence, never counts an old or unrelated success', () => {
+  for (const locale of ['zh', 'en']) {
+    const fixture = createRenderFixture({ locale })
+    const { t } = fixture
+    const criteria = ['Scope', 'Privacy', 'Format', 'Totals'].map(text => ({
+      id: text, text, source: 'ai', kind: 'criterion', rev: 1, locked: false,
+    }))
+    const view = makeView({
+      items: [goalItem(), ...criteria], contentRev: 2, rev: 7,
+      checks: [
+        { criterionId: 'Scope', result: 'met', revision: 2, evidence: 'Only selected orders.' },
+        { criterionId: 'Privacy', result: 'missed', revision: 2, evidence: 'Extra column.' },
+        { criterionId: 'Format', result: 'met', revision: 1, evidence: 'Old format' },
+        { criterionId: 'Other', result: 'met', revision: 2, evidence: 'Unrelated' },
+      ],
+    })
+    const panel = renderPanel(fixture, { view })
+    const summary = findByClass(panel, 'ir-overview')
+    assert.equal(nodeText(findByClass(summary, 'ir-first-miss')), t('review.firstMiss', { text: 'Privacy' }))
+    assert.deepEqual(findByClass(summary, 'ir-scale').children.map(node => node.props.style.flex), [1, 1, 2])
+    assert.deepEqual(findByClass(summary, 'ir-legend').children.map(nodeText), [
+      t('review.met', { count: 1 }), t('review.missed', { count: 1 }), t('review.unverified', { count: 2 }),
+    ])
+    assert.ok(nodeText(summary).includes(t('checks.notAcceptance')))
+    assert.deepEqual(byTag(panel, 'pre').map(nodeText), ['Only selected orders.', 'Extra column.'])
+    const expired = renderPanel(fixture, { view: { ...view, contentRev: 3 } })
+    assert.equal(nodeText(findByClass(expired, 'ir-legend')), t('review.unverified', { count: 4 }))
+    assert.equal(byTag(expired, 'pre').length, 0)
+    assert.equal(findByClass(expired, 'ir-first-miss'), null)
+    assert.equal(fixture.runtime.remoteCalls.length, 0)
+    fixture.runtime.dispose()
+  }
+})
+
+test('first-use examples stay out of real requests, and destructive controls sit under More', () => {
+  for (const locale of ['zh', 'en']) {
+    const fixture = createRenderFixture({ locale })
+    const { t } = fixture
+    const empty = renderPanel(fixture, { view: makeView() })
+    assert.ok(nodeText(findByClass(empty, 'ir-example')).includes(t('review.example')))
+    assert.equal(nodeText(findByClass(empty, 'ir-empty-purpose')), t('subtitle'))
+    assert.equal(findByClass(empty, 'ir-fixed-summary'), null)
+    const waiting = renderPanel(fixture, { view: makeView({ hasRequest: true }) })
+    assert.equal(findByClass(waiting, 'ir-example'), null)
+    const pane = renderPanel(fixture, { view: makeView({ items: [goalItem()] }) })
+    const row = findByClass(pane, 'ir-item-goal')
+    const more = findByClass(row, 'ir-more')
+    assert.equal(more.tag, 'details')
+    assert.equal(more.props.open, undefined)
+    assert.equal(nodeText(byTag(more, 'summary')[0]), t('review.more'))
+    assert.equal(byTag(more, 'button').filter(node => nodeText(node) === t('remove')).length, 1)
+    assert.equal(nodeText(findByClass(row, 'ir-btn-accent')), t('confirm'))
+    assert.equal(nodeText(findByClass(row, 'ir-btn-secondary')), t('edit'))
+    assert.ok(nodeText(pane).includes(t('review.mode.balance')))
+    assert.ok(byTag(pane, 'svg').every(icon => icon.props['aria-hidden'] === true))
+    assert.equal(fixture.runtime.remoteCalls.length, 0)
+    fixture.runtime.dispose()
+  }
+})
+
+test('a parent draft previews every affected item before rejection and explains blocked undo', () => {
+  for (const locale of ['zh', 'en']) {
+    const fixture = createRenderFixture({ locale })
+    const { t } = fixture
+    const goal = goalItem('ai', 'Order export plan')
+    const child = { ...goal, id: 'scope', parentId: goal.id, kind: 'outcome', text: 'Selected orders' }
+    const locked = { ...child, id: 'limit', parentId: child.id, kind: 'boundary', source: 'confirmed', locked: true, text: 'Exclude contact details' }
+    const items = [goal, child, locked]
+    const view = makeView({
+      items, history: items.map(item => ({
+        actor: 'ai', action: 'propose', changeId: 'draft', revision: 1, itemId: item.id, before: null, after: item,
+      })),
+    })
+    const pane = renderPanel(fixture, { view })
+    for (const [index, kind] of ['goal', 'outcome'].entries()) {
+      const row = findByClass(pane, `ir-item-${kind}`)
+      const preview = findByClass(row, 'ir-reject')
+      assert.equal(preview.tag, 'details')
+      assert.equal(preview.props.open, undefined)
+      assert.deepEqual(byTag(preview, 'li').map(nodeText), items.slice(index).map(item => item.text))
+      assert.equal(nodeText(byTag(preview, 'button')[0]), t('review.rejectGroup'))
+      assert.ok(nodeText(findByClass(row, 'ir-more')).includes(t('review.undoBlocked')))
+      assert.equal(byTag(row, 'button').some(button => nodeText(button) === t('undo')), false)
+    }
+    const leaf = findByClass(pane, 'ir-item-boundary')
+    assert.equal(findByClass(leaf, 'ir-reject'), null)
+    assert.equal(byTag(leaf, 'button').some(button => nodeText(button) === t('undo')), true)
+    assert.equal(fixture.runtime.remoteCalls.length, 0)
+    fixture.runtime.dispose()
+  }
+})
+
+test('only the latest single rejected draft has an undo offer, never a kept proposal or an entire group', () => {
+  for (const locale of ['zh', 'en']) {
+    const fixture = createRenderFixture({ locale })
+    const goal = goalItem('confirmed', 'Weekly report')
+    const removed = { ...goal, id: 'limit', kind: 'boundary', source: 'ai', locked: false, text: 'Local settings stay unchanged' }
+    const first = { action: 'reject', itemId: 'other', revision: 1, changeId: 'old', before: { ...removed, id: 'other', text: 'Another draft' }, after: null, actor: 'user' }
+    const last = { ...first, itemId: removed.id, revision: 2, changeId: 'last', before: removed }
+    const receipt = { changeId: 'last', revision: 2, phase: 'acknowledged', messageId: 'sample' }
+    const show = (history, contentRev = 2) => findByClass(renderPanel(fixture, {
+      view: makeView({ items: [goal], history, receipt, contentRev }),
+    }), 'ir-rejected')
+    const offer = show([first, last])
+    assert.equal(nodeText(offer), fixture.t('review.rejected', { text: removed.text }) + fixture.t('undo'))
+    byTag(offer, 'button')[0].props.onClick()
+    assert.equal(fixture.runtime.remoteCalls.length, 0, 'undo needs explicit confirmation')
+    assert.equal(show([first, last], 3), null)
+    assert.equal(show([first, { ...last, after: removed }]), null)
+    assert.equal(show([{ ...first, changeId: 'last', revision: 2 }, last]), null)
     fixture.runtime.dispose()
   }
 })

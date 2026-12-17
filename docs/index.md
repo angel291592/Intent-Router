@@ -59,24 +59,12 @@ These are illustrative examples, not real user testimonials or measured experime
 
 ## Install
 
-Version 1.0.0 is published on npm as `dsh-intent-router@1.0.0` and as a
-[GitHub Release](https://github.com/angel291592/Intent-Router/releases/tag/dsh-intent-router@1.0.0),
-targeting DeepSeek Harness `^0.3.0-rc.2`; there is no marketplace listing yet. The earlier 0.1.0
-was installed through the plugin manager on DSH `0.3.0-rc.3` (`application: applied`, `warnings: []`).
-Version 1.0.0 passed 66 offline tests, an isolated tarball install and a fresh npm-registry install
-on DSH `0.3.0-rc.3`, live browser checks of layout and interaction in Chinese and English, wide and
-narrow containers, and light and dark themes, and real-model spot checks on two configured routes
-for draft creation, clarification, corrections, and re-checks. Live screen-reader announcements
-and pixel-level checks in the Electron desktop shell were not performed; see
-[the plugin runtime and verification notes](dsh-plugin.md).
+In **1.1.0**, review proposed changes before the full list. Keep the original, accept a suggestion
+or edit it in place. Open the check summary to find the first missed criterion and its evidence.
 
-1.0.0 已发布到 npm（`dsh-intent-router@1.0.0`）和
-[GitHub Release](https://github.com/angel291592/Intent-Router/releases/tag/dsh-intent-router@1.0.0)，
-面向 DeepSeek Harness `^0.3.0-rc.2`，目前尚无插件市场条目。此前 0.1.0 已在 DSH `0.3.0-rc.3`
-上通过插件管理真实安装（`application: applied`、`warnings: []`）。1.0.0 已通过 66 项离线测试、
-在 DSH `0.3.0-rc.3` 上的隔离包试装与全新 npm 注册表安装、真实浏览器中的中英文／宽窄容器／明暗主题布局与交互检查，
-以及两条配置模型路线上的真实草稿、澄清、纠偏与重新核对抽测。未进行真实读屏播报或 Electron 桌面壳的逐像素检查。
-具体状态见[插件运行与验证说明](dsh-plugin.md)。
+**1.1.0** 把原意和建议放在清单前面。保留、采纳，或当场改写。查看核对明细时，优先定位到第一条不符的要求。
+
+[npm](https://www.npmjs.com/package/dsh-intent-router) · [GitHub Releases](https://github.com/angel291592/Intent-Router/releases) · [Verification by version / 各版本实测](dsh-plugin.md)
 
 A DSH plugin affects the whole profile, so note how to disable or uninstall it first.
 安装插件影响整个 profile，请先记下停用或卸载方法。

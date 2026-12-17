@@ -1,11 +1,10 @@
 # Intent-Router for DeepSeek Harness (plugin)
 
 This page is the module guide for the DeepSeek Harness (DSH) plugin in this repository. The
-plugin in this repository is `dsh-intent-router` 1.0.0 (package name `dsh-intent-router`,
-license MIT, targeting DeepSeek Harness `^0.3.0-rc.2`). It has passed offline tests, isolated
-tarball and public npm-registry installation, live-browser checks, and real-model spot checks
-on DSH `0.3.0-rc.3`. Version 1.0.0 is published on npm as `dsh-intent-router@1.0.0` and in the
-GitHub Release tagged `dsh-intent-router@1.0.0`; there is no plugin-marketplace listing yet.
+plugin in this repository is `dsh-intent-router` 1.1.0 (MIT, targeting DeepSeek Harness
+`^0.3.0-rc.2`). The [npm versions](https://www.npmjs.com/package/dsh-intent-router?activeTab=versions)
+and [GitHub releases](https://github.com/angel291592/Intent-Router/releases) list published artifacts.
+Match the package version to its `dsh-intent-router@` tag, not the separate Skill's `v` tags.
 See [Status](#status-in-this-candidate).
 
 The original prompt-only Skill in `skills/intent-router/` is a separate product. The plugin does
@@ -65,7 +64,8 @@ User-only actions: `mode`, `edit`, `confirm`, `reject`, `accept`, `remove`, `und
 - `mode` changes only the session mode and `rev`, never confirmed requirements, receipts,
   checks, or work. It never wakes an idle session. Default mode is balanced for each new
   session; mode is kept across reloads and messages in that session.
-- Confirming, accepting, or editing an item marks it confirmed and locked. The AI cannot change
+- Confirming or accepting an item confirms and locks it. Editing confirms it with the lock
+  selected by default; the user can clear that checkbox. The AI cannot change
   a goal, confirmed item, or locked item in place; it gets a pending proposal for the user.
   Rejected or removed item text cannot be silently re-added by the AI; the user can still add it
   explicitly.
@@ -165,8 +165,8 @@ old session is written when no main session is on screen.
   and the original request remains available in the pane. Pending-decision markers are separate
   nodes and do not disappear with the ellipsis; their static status reads "Needs review" / "有分歧".
   Narrow containers switch to short button labels ("Refine intent" / "优化意图") and allow the two
-  controls to wrap onto a second line at the narrowest widths; this is designed to avoid horizontal
-  overflow, but actual widths and overflow still require the isolated live check described below.
+  controls to wrap onto a second line at the narrowest widths. Check actual widths in a live
+  session rather than inferring layout from the grid declarations alone.
   Wide and narrow labels are both translated.
 - **Entry behavior.** The button reuses `openManual`: it opens the existing tab for the same
   session when the right sidebar is available and falls back to the same inline editor otherwise.
@@ -176,13 +176,22 @@ old session is written when no main session is on screen.
   a first message with no goal it shows "No intent recorded yet" / "尚未记录意图" and never claims
   that a summary is in progress.
 - **Layout and scrolling.** In the sidebar pane, the title, mode selector, and an at-a-glance
-  summary of the goal and "can't change" boundaries stay in a fixed header; the request,
-  proposals, editable items, checks, history, and footer scroll in the remaining height. The
+  summary of the goal and "can't change" boundaries stay in a fixed header. The selected
+  mode has a short explanation. While loading, the pane makes no claim about a missing goal. The
   inline fallback uses the same fixed header and a bounded scrolling detail area. Long goal and
   boundary texts are clamped in the summary with the full text available in the detail rows.
+- **Review first (1.1.0).** Pending differences precede receipts and the requirement list.
+  The comparison keeps original, proposed text, source and reason together. Keep the original,
+  adopt the suggestion or edit it in place. Saving a changed item clears its pending suggestion.
+  The original request can be expanded before the full list without pushing the comparison down.
+- **Check summary.** The bar counts current criteria by result, not work completed. It uses
+  labels and symbols as well as color. A missing or expired result is unchecked. Open the
+  details to focus the first missed criterion, or the first criterion if none missed. No criteria
+  means no bar. Open the evidence on each checked row to verify the claim yourself.
 - **Empty state and guidance.** An empty goal still offers "Write the goal" / "写下目标" together
   with the localized starting-point guidance: "Once the task is clear, AI can draft a starting
-  point. You can also write your own." / "说清任务后，AI 可以先写一份草稿，你也可以自己写。" A
+  point. You can also write your own." / "说清任务后，AI 可以先写一份草稿，你也可以自己写。"
+  A short example appears before the first request; it is never submitted or saved. A
   low-emphasis value block sits below the goal and editing controls, never blocking them, with the
   finalized title "Don’t just click Continue. See what the AI understood." / "别只点「继续」。先看清
   AI 理解了什么。" and the localized explanation about correcting one recorded item, adding
@@ -190,13 +199,17 @@ old session is written when no main session is on screen.
   story to the pane.
 - **State labels.** The editor shows source labels, original words, goals, sub-outcomes,
   boundaries, criteria, questions, conflict proposals with semantic `<del>`/`<ins>` comparison,
-  editable history, checks with evidence, receipt status, and resend when applicable. An
+  change history, checks with evidence, receipt status, and resend when applicable. An
   AI-created item is labelled "AI draft" / "AI 暂定"; the other source labels stay unchanged. A
   proposal's "before" label follows the target item's source: only a raw user item is labelled
   "You said"; AI-inferred, confirmed, and verified values use their own labels. While an item has
   a pending difference, row-level Confirm/Reject actions are withdrawn so the proposal card owns
-  "Keep my meaning", "Use the new request", and "Edit". Undo, delete previews (including affected
-  children), and restart previews show what will be lost.
+  "Keep my meaning", "Use the new request", and "Edit". Open **More** to remove an item or undo
+  an eligible change. Adding a parent cannot be undone while its children remain. Rejecting a
+  draft with children shows the affected items first, including any confirmed descendants.
+  Removal and starting a new goal also preview what will be lost. Rejecting one draft shows
+  its text and offers undo, also available on its current receipt. This does not apply to
+  keeping the original in a comparison or to rejecting a whole group.
 - **Error recovery.** Version conflicts, permission/session problems, invalid input, duplicate
   requirements, missing items, pending differences, reused operation ids, queued resends,
   cancellation, and send failures map to distinct safe messages. An editing error keeps the
@@ -206,7 +219,7 @@ old session is written when no main session is on screen.
   visible, Escape cancels an editor, saving an existing-row edit returns focus to the row, and
   an undo prompt takes focus on its confirm button. Errors keep the draft and scroll into view.
   Repeated results replace the `aria-live` node so another announcement can occur. Status text
-  uses the primary label color with state-colored borders, while state is also written in words.
+  is written in words, with source markers and icons providing additional visual cues.
   Only host theme tokens are used for colors, and reduced-motion preferences are honored.
 - **Coexistence and cleanup.** The projection ignores unrelated events, team messages, task
   titles, file/terminal tabs, and model/tool events that are not this plugin's own. The client
@@ -240,6 +253,21 @@ old session is written when no main session is on screen.
 ### Status in this candidate
 
 As of **2026-12-17**, on Windows:
+
+- **1.1.0:** All six runtime files passed syntax checks and the four Node suites passed
+  **72/72**. These include source-aware comparisons, stale checks, grouped actions, and
+  rejecting two drafts then restoring just the second. The staged 13-file archive installed
+  and uninstalled in an isolated DSH `0.3.0-rc.3` web profile. The installed client matched
+  the source byte for byte, and the plugin layer appeared on install and disappeared on removal.
+- **1.1.0 desktop interaction:** In a new Chinese desktop conversation we opened the dock,
+  checked the first-use example, wrote and edited a fictional goal, verified the change preview
+  and save receipt, used More → Undo and confirmed that the original returned. Adding a criterion
+  displayed one unchecked item; opening details focused that row. These were live control and
+  position checks, not a screenshot comparison. The separate web sign-in was not completed.
+  The proposal choices and rejection cases were tested offline. Browser theme/width combinations,
+  screen-reader output and live model responses were not independently retested for 1.1.0.
+
+**Historical evidence for 1.0.0 and earlier** (including the repository screenshots):
 
 - **1.0.0 offline verification:** `node --check` passes for `index.js`, `client.js`, and the four
   files under `src/`; the four Node suites pass **66/66** (0 fail, 0 skip), up from the 53-test
@@ -296,7 +324,10 @@ As of **2026-12-17**, on Windows:
 
 ### Install and inspect
 
-Use a recoverable profile for any trial. Version `1.0.0` was installed and removed in isolated
+Use a recoverable profile for any trial. To install the 1.1.0 release, use the matching archive
+or `dsh plugin --profile <profile> add dsh-intent-router@1.1.0` once available on npm. To roll
+back, disable the plugin and use the same manager to reinstall `dsh-intent-router@1.0.0`.
+Version `1.0.0` was installed and removed in isolated
 profiles through the installed DSH CLI, both from its tarball with
 `dsh plugin --profile <isolated> add <path-to-dsh-intent-router-1.0.0.tgz>` and from npm with
 `dsh plugin --profile <isolated> add dsh-intent-router@1.0.0`. Removal with
@@ -308,7 +339,7 @@ remained intact. Do not edit profile files by hand or copy plugin files into DSH
    (`^0.3.0-rc.2`; `0.1.0` was checked on `0.3.0-rc.3`) and record the disable/uninstall path.
 2. Load only the artifact prepared and verified for that trial. Confirm the command exits 0, the
    profile dependency and bundle layer name `dsh-intent-router` are present, and the installed
-   package version is `1.0.0`.
+   package version matches the requested release.
 3. Open a **new** conversation. Check:
    - without a session the dock keeps its original disabled guidance, during loading it keeps the
      loading copy, and after a first message without a goal it says "No intent recorded yet" /

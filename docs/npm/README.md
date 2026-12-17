@@ -23,7 +23,9 @@ See the outcomes, boundaries, and definition of done the AI has recorded. Correc
 
 ### Installation and status
 
-This is the plugin-only package for `dsh-intent-router` version `1.0.0`. It is not the separate prompt-only Skill and does not install or write the Skill’s files. A DeepSeek Harness plugin affects the whole profile, so use a profile you can restore. For verified installation steps, compatibility, recovery, and the latest publication status, follow the repository’s [plugin guide](https://github.com/angel291592/Intent-Router/blob/main/docs/dsh-plugin.md). No marketplace listing is implied by this package.
+In **1.1.0**, open the pane to compare a proposed change with the original before you choose. Use the check summary to jump to the first missed criterion. Open **More** on a requirement to find removal and available undo actions.
+
+Install `dsh-intent-router@1.1.0` in a recoverable DeepSeek Harness profile. This package is independent of the prompt-only Skill. See the [plugin guide](https://github.com/angel291592/Intent-Router/blob/main/docs/dsh-plugin.md) for compatibility and recovery.
 
 ---
 
@@ -45,4 +47,6 @@ Intent-Router 是面向 DeepSeek Harness 的意图管理插件，让同一份意
 
 ### 安装与状态
 
-这是 `dsh-intent-router` 版本 `1.0.0` 的插件专用包，不是独立的纯提示词 Skill，也不会安装或写入该 Skill 的文件。DeepSeek Harness 插件会影响整个 profile，请使用可以恢复的 profile。经过核实的安装步骤、兼容情形、恢复办法与最新发布状态，以仓库里的[插件运行与验证说明](https://github.com/angel291592/Intent-Router/blob/main/docs/dsh-plugin.md)为准。本包不代表已在任何插件市场上架。
+**1.1.0** 把待决定的变化放在清单前面。你可以先对照原意和 AI 的建议再决定，也可以从核对概览直接跳到第一条不符的要求。删除和可用的撤回操作收在每条要求的「更多」里。
+
+请在可以恢复的 DeepSeek Harness 配置中安装 `dsh-intent-router@1.1.0`。此插件独立于纯提示词 Skill。兼容范围和恢复办法见[插件说明](https://github.com/angel291592/Intent-Router/blob/main/docs/dsh-plugin.md)。

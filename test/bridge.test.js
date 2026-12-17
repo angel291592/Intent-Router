@@ -205,6 +205,39 @@ test('command registration is human-only, silent about raw input, and saves an e
   validate(host.state)
 })
 
+test('undo after two rejections restores only the last named draft, preserving the edited goal', async () => {
+  const host = createHost()
+  const apply = async (opId, action, fields) => {
+    const result = await host.command({ action, opId, baseRev: host.state.rev, ...fields })
+    assert.equal(result.kind, 'success')
+    validate(host.state)
+  }
+  await apply('start', 'edit', { value: { kind: 'goal', text: 'Plan the export' } })
+  const goalId = host.state.items[0].id
+  await apply('revise', 'edit', { itemId: goalId, value: { text: 'Plan a CSV export', locked: true } })
+  const savedGoal = host.state.items[0]
+  const draft = await host.tool({ action: 'propose', baseRev: host.state.rev, items: [
+    { kind: 'boundary', text: 'Skip cancelled orders' },
+    { kind: 'boundary', text: 'Omit private notes' },
+  ] })
+  assert.equal(draft.ok, true)
+  const [, first, second] = host.state.items
+  for (const item of [first, second]) {
+    await apply(`reject-${item.id}`, 'reject', { itemId: item.id })
+    const removed = host.state.history.filter(entry => entry.changeId === host.state.receipt.changeId)
+    assert.equal(removed.length, 1)
+    assert.equal(removed[0].before.text, item.text)
+    assert.equal(removed[0].after, null)
+  }
+  assert.deepEqual(host.state.items, [savedGoal])
+  await apply('restore-second', 'undo', { itemId: second.id })
+  assert.deepEqual(host.state.items.map(item => item.text), [savedGoal.text, second.text])
+  assert.deepEqual(host.state.items[0], savedGoal)
+  assert.equal(host.state.items[1].source, 'ai')
+  assert.equal(host.state.items[1].locked, false)
+  assert.equal(host.calls.steered.length, 0)
+})
+
 test('command mode switches without wake or a new receipt and can be a no-op', async () => {
   const host = createHost()
   host.startRequest()
