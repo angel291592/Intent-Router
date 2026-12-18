@@ -23,7 +23,7 @@ ESM（`index.js` 与 `src/`），浏览器入口是单个 `client.js` 工厂，`
 评测、计划、测试、会话数据或私有材料。插件改动不要修改 DSH 本体、其他插件、任务看板或用户配置。
 状态与宿主契约见 [`docs/dsh-plugin.md`](docs/dsh-plugin.md)。
 
-**维护者发版。** 发布标签是固定在已推入 `main` 的提交上的注解标签 `dsh-intent-router@<版本>`。
+**维护者发版。** 发布标签是固定在已推入 `main` 的提交上的注解标签 `dsh-myintent@<版本>`。
 先用 `scripts/release.mjs build` 核对准确内容，把得到的 `pack-content-sha256:<摘要>` 写进标签
 说明，并在 `docs/releases/<标签>.md` 放公开发布说明。推送标签会运行
 `.github/workflows/release.yml`：测试并从 Git 原始内容打出该提交的包，通过 npm Trusted

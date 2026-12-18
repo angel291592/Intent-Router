@@ -33,7 +33,7 @@ const TREE = [
 ]
 
 function manifest(files) {
-  return { name: 'dsh-intent-router', version: '1.1.0', files }
+  return { name: 'dsh-myintent', version: '2.0.0', files }
 }
 
 function sri(bytes) {
@@ -73,8 +73,8 @@ test('buildPackage packs committed raw blobs and refuses a digest mismatch', () 
   try {
     const out = path.join(temp, 'build')
     const result = buildPackage({ ref: 'HEAD', outDir: out })
-    assert.equal(result.name, 'dsh-intent-router')
-    assert.equal(result.version, '1.1.0')
+    assert.equal(result.name, 'dsh-myintent')
+    assert.equal(result.version, '2.0.0')
     assert.equal(result.files.length, 13)
     assert.deepEqual(result.files, [...result.files].sort())
     assert.match(result.sha256, /^[0-9a-f]{64}$/)
@@ -98,26 +98,27 @@ test('buildPackage packs committed raw blobs and refuses a digest mismatch', () 
 })
 
 test('registryCheck stops on occupied versions and latest rollback', async () => {
-  const target = '1.1.0'
-  const existing = { 'dist-tags': { latest: '1.1.0' }, versions: { '1.1.0': {} } }
+  const target = '2.0.0'
+  const existing = { 'dist-tags': { latest: '2.0.0' }, versions: { '2.0.0': {} } }
   await assert.rejects(
-    () => registryCheck({ name: 'dsh-intent-router', version: target, fetchImpl: async () => jsonResponse(existing) }),
+    () => registryCheck({ name: 'dsh-myintent', version: target, fetchImpl: async () => jsonResponse(existing) }),
     /already exists; refusing to overwrite/,
   )
-  const newerLatest = { 'dist-tags': { latest: '2.0.0' }, versions: { '2.0.0': {} } }
+  const newerLatest = { 'dist-tags': { latest: '3.0.0' }, versions: { '3.0.0': {} } }
   await assert.rejects(
-    () => registryCheck({ name: 'dsh-intent-router', version: target, fetchImpl: async () => jsonResponse(newerLatest) }),
-    /refusing to publish 1.1.0 over latest 2.0.0/,
+    () => registryCheck({ name: 'dsh-myintent', version: target, fetchImpl: async () => jsonResponse(newerLatest) }),
+    /refusing to publish 2.0.0 over latest 3.0.0/,
   )
   const available = await registryCheck({
-    name: 'dsh-intent-router',
+    name: 'dsh-myintent',
     version: target,
-    fetchImpl: async () => jsonResponse({ 'dist-tags': { latest: '1.0.0' }, versions: { '1.0.0': {} } }),
+    fetchImpl: async () => jsonResponse({ 'dist-tags': { latest: '1.1.0' }, versions: { '1.1.0': {} } }),
   })
   assert.equal(available.status, 'available')
-  assert.equal(compareSemver('1.1.0', '1.0.0'), 1)
-  assert.equal(compareSemver('1.1.0-rc.1', '1.1.0'), -1)
-  assert.equal(compareSemver('1.1.0', '1.1.0'), 0)
+  assert.equal(available.latest, '1.1.0')
+  assert.equal(compareSemver('2.0.0', '1.1.0'), 1)
+  assert.equal(compareSemver('2.0.0-rc.1', '2.0.0'), -1)
+  assert.equal(compareSemver('2.0.0', '2.0.0'), 0)
 })
 
 test('registryVerify waits for the version and checks downloaded bytes', async () => {
@@ -129,11 +130,11 @@ test('registryVerify waits for the version and checks downloaded bytes', async (
   const fetchImpl = async (url) => {
     if (url === 'https://registry.example/pkg.tgz') return new Response(bytes, { status: 200 })
     packumentCalls += 1
-    if (packumentCalls === 1) return jsonResponse({ 'dist-tags': { latest: '1.0.0' }, versions: { '1.0.0': {} } })
+    if (packumentCalls === 1) return jsonResponse({ 'dist-tags': { latest: '1.1.0' }, versions: { '1.1.0': {} } })
     return jsonResponse({
-      'dist-tags': { latest: '1.1.0' },
+      'dist-tags': { latest: '2.0.0' },
       versions: {
-        '1.1.0': {
+        '2.0.0': {
           dist: {
             integrity,
             tarball: 'https://registry.example/pkg.tgz',
@@ -144,8 +145,8 @@ test('registryVerify waits for the version and checks downloaded bytes', async (
     })
   }
   const verified = await registryVerify({
-    name: 'dsh-intent-router',
-    version: '1.1.0',
+    name: 'dsh-myintent',
+    version: '2.0.0',
     sha256,
     integrity,
     registry: 'https://registry.example',
@@ -162,11 +163,11 @@ test('registryVerify waits for the version and checks downloaded bytes', async (
 
   const wrongFetch = async (url) => {
     if (url === 'https://registry.example/pkg.tgz') return new Response(Buffer.from('different'), { status: 200 })
-    return jsonResponse({ 'dist-tags': { latest: '1.1.0' }, versions: { '1.1.0': { dist: { integrity, tarball: url } } } })
+    return jsonResponse({ 'dist-tags': { latest: '2.0.0' }, versions: { '2.0.0': { dist: { integrity, tarball: url } } } })
   }
   await assert.rejects(
     () => registryVerify({
-      name: 'dsh-intent-router', version: '1.1.0', sha256, integrity, registry: 'https://registry.example',
+      name: 'dsh-myintent', version: '2.0.0', sha256, integrity, registry: 'https://registry.example',
       timeoutMs: 0, intervalMs: 1, fetchImpl: wrongFetch, sleepImpl: async () => {},
     }),
     /does not match the locally built bytes/,

@@ -11,10 +11,10 @@ license: MIT
 metadata:
   version: "1.4.1"
   author: angel291592
-  homepage: https://github.com/angel291592/Intent-Router
+  homepage: https://github.com/angel291592/dsh-myintent
 ---
 
-# Intent-Router
+# dsh-myintent
 
 A compiler does not guess the address of an undefined symbol. Do not guess the user's intent.
 

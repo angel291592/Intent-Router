@@ -1,11 +1,12 @@
-# Intent-Router for DeepSeek Harness (plugin)
+# dsh-myintent for DeepSeek Harness (plugin)
 
 This page is the module guide for the DeepSeek Harness (DSH) plugin in this repository. The
-plugin in this repository is `dsh-intent-router` 1.1.0 (MIT, targeting DeepSeek Harness
-`^0.3.0-rc.2`). The [npm versions](https://www.npmjs.com/package/dsh-intent-router?activeTab=versions)
-and [GitHub releases](https://github.com/angel291592/Intent-Router/releases) list published artifacts.
-Match the package version to its `dsh-intent-router@` tag, not the separate Skill's `v` tags.
-See [Release status](#release-status).
+plugin in this repository is `dsh-myintent` 2.0.0 (MIT, targeting DeepSeek Harness
+`^0.3.0-rc.2`). The [npm versions](https://www.npmjs.com/package/dsh-myintent?activeTab=versions)
+and [GitHub releases](https://github.com/angel291592/dsh-myintent/releases) list published artifacts.
+Match the package version to its `dsh-myintent@` tag, not the separate Skill's `v` tags. The
+pre-2.0.0 package name `dsh-intent-router` and its `1.x` releases remain historical and are not
+overwritten. See [Release status](#release-status).
 
 The original prompt-only Skill in `skills/intent-router/` is a separate product. The plugin does
 not require it, install it, or write `.intent/` files. Both can be present in the same repository.
@@ -14,10 +15,10 @@ not require it, install it, or write `.intent/` files. Both can be present in th
 
 | Piece | Location | Purpose |
 |---|---|---|
-| Bundle manifest | `package.json`, `cordis.patch.yml` | Declares the DSH bundle, exports, host/client entries, locale and icon files, and a single inserted plugin row named `dsh-intent-router`. |
+| Bundle manifest | `package.json`, `cordis.patch.yml` | Declares the DSH bundle, exports, host/client entries, locale and icon files, and a single inserted plugin row named `dsh-myintent`. |
 | Host entry | `index.js`, `src/contract.js`, `src/projection.js`, `src/commands.js`, `src/tool.js` | Registers one session projection, one command, and one tool after the projection handle is ready. Pure ESM; no build step and no runtime dependency list. |
 | Client entry | `client.js` | A single browser factory loaded through `window.__ModuleLoader__.load`. It hard-injects `slots` and `locale`; sidebar services and `remote.commands` are attached through optional `ctx.inject`, so a missing sidebar or remote namespace leaves the dock usable and reports unavailable rather than throwing. It imports only React. |
-| Locale and icon | `locale/zh.json`, `locale/en.json`, `icon.svg` | Bilingual metadata (`Intent-Router · 意图` / `Intent-Router · Intent`) and a self-contained 36×36 SVG icon. |
+| Locale and icon | `locale/zh.json`, `locale/en.json`, `icon.svg` | Bilingual metadata (the display title is `dsh-myintent` in both languages) and a self-contained 36×36 SVG icon. |
 
 The published files whitelist contains only `index.js`, `client.js`, `src`, `cordis.patch.yml`,
 `locale/*.json`, and `icon.svg`; the staged package also contains `package.json`, `LICENSE`, and
@@ -29,20 +30,20 @@ For a plugin-only npm package, do not publish a tarball packed directly from the
 stage it from the same approved commit with `docs/npm/README.md` placed as the staged root
 `README.md`, and take the other files from that commit's `package.json` `files` list plus
 `LICENSE`. The repository-root `README.zh-CN.md` is intentionally not added to the plugin-only
-package because the staged `README.md` already carries both languages. The 1.0.0 staged tarball
-and its contents were checked and installed in isolated profiles; the evidence is in
+package because the staged `README.md` already carries both languages. Earlier staged tarballs
+were checked and installed in isolated profiles under the old package name; the evidence is in
 [Release status](#release-status).
 
 ### Automated releases
 
-Pushing an annotated tag named `dsh-intent-router@<stable-version>` (for example
-`dsh-intent-router@1.1.0`, without a prerelease suffix) on a commit
+Pushing an annotated tag named `dsh-myintent@<stable-version>` (for example
+`dsh-myintent@2.0.0`, without a prerelease suffix) on a commit
 already on `main` triggers `.github/workflows/release.yml`. The tag message must contain exactly
 one `pack-content-sha256:<64 hex>` line for the payload, computed by `scripts/release.mjs build`;
 `docs/releases/<tag>.md` supplies the public release notes. The workflow checks the tag commit,
 runs the offline plugin and release-helper tests, packs raw Git blobs into a clean staged root,
 verifies the annotated digest, and refuses occupied or backward npm versions. With the package's
-npm Trusted Publisher bound to `angel291592/Intent-Router` and workflow filename `release.yml`,
+npm Trusted Publisher bound to `angel291592/dsh-myintent` and workflow filename `release.yml`,
 GitHub Actions publishes with OIDC and provenance, verifies the downloaded public tarball against
 the locally built digest, and then publishes the GitHub Release with the same asset. No npm token
 is stored in the repository. A failed pre-publish check stops before npm receives anything.
@@ -148,8 +149,9 @@ to use its existing `read` and `propose` actions as follows:
 
 This is model-facing guidance, not an enforced host behavior. Offline bridge tests execute the
 tool's existing behavior and assertions on the guidance text; they do not prove that a real model
-follows it. The initial user message still only records the raw request, and the dock shows that
-no intent is recorded yet until a goal actually exists.
+follows it. The initial user message still only records the raw request. Until a goal actually
+exists, the dock and pane show the short waiting copy only while the turn is running and switch
+to the neutral after-turn copy once it ends; neither state creates or saves a goal.
 
 ## Interface behavior
 
@@ -159,10 +161,10 @@ running desktop UI.
 
 The client registers:
 
-- a `conversation.input.dock` list entry (`id: dsh-intent-router`, order `30`) that shows the
+- a `conversation.input.dock` list entry (`id: dsh-myintent`, order `30`) that shows the
   always-available intent strip while the pane is not visible, with a guided entry button and the
   existing mode selector;
-- a `sidebar.right.pane.tab` entry with key `dsh-intent-router` and one sidebar tab type whose
+- a `sidebar.right.pane.tab` entry with key `dsh-myintent` and one sidebar tab type whose
   kind is `intent-router`.
 
 Both use the same editor content. The panel and strip are disabled without a session id, so no
@@ -188,35 +190,88 @@ old session is written when no main session is on screen.
   controls to wrap onto a second line at the narrowest widths. Check actual widths in a live
   session rather than inferring layout from the grid declarations alone.
   Wide and narrow labels are both translated.
+  The strip sits on a 14px rounded surface with a tinted icon tile for the prefix, pill-shaped
+  source and pending markers, a solid primary entry button, and a transparent mode select that
+  tints on hover. Below the strip, an optional note shows the complete waiting or after-turn
+  sentence: a warm-tinted `.ir-dock-note` with a clock icon while the AI is running, or the neutral
+  `.ir-dock-note-quiet` with an intent icon after the turn. The note wraps at every width
+  (`overflow-wrap: anywhere`) and never scrolls sideways. No note is rendered without a session,
+  while loading, before any request, or once a goal exists. `.ir-dock-waiting` marks the running
+  state on the dock root.
 - **Entry behavior.** The button reuses `openManual`: it opens the existing tab for the same
   session when the right sidebar is available and falls back to the same inline editor otherwise.
   Clicking it never saves, sends a message, wakes the AI, or changes registration/session write
   behavior. When the pane is already visible, the strip is not rendered a second time. Without a
   session it keeps the original disabled guidance; while loading it keeps the loading text; after
-  a first message with no goal it shows "No intent recorded yet" / "尚未记录意图" and never claims
-  that a summary is in progress.
-- **Layout and scrolling.** In the sidebar pane, the title, mode selector, and an at-a-glance
-  summary of the goal and "can't change" boundaries stay in a fixed header. The selected
-  mode has a short explanation. While loading, the pane makes no claim about a missing goal. The
-  inline fallback uses the same fixed header and a bounded scrolling detail area. Long goal and
-  boundary texts are clamped in the summary with the full text available in the detail rows.
-- **Review first (1.1.0).** Pending differences precede receipts and the requirement list.
+  a first message with no goal it shows "AI will share its understanding within minutes" /
+  "AI 将在数分钟内写出对你的理解" only while the turn is running, together with the full waiting
+  sentence in the note below. Once the turn ends without a goal it switches to "No intent
+  recorded for this turn" / "这一轮还没有写下意图" and never keeps promising a minutes-long output.
+- **Layout and scrolling.** In the sidebar pane, the title bar (icon tile, product title, visible
+  subtitle, busy indicator, optional inline close button), the quiet mode area (label, segmented
+  track or narrow select, short caption), and the at-a-glance summary stay in a fixed header
+  without its own `max-height` or inner scrollbar. `.ir-fixed-summary` is the compact current
+  context: a visible "Current understanding" / "当前理解" label, the source badge, a single-line
+  ellipsized goal whose full text is in `title`, and a single-line boundary summary
+  ("No boundaries yet" / "尚未写边界" when empty). It does not repeat the large goal weight. The
+  scrolling body is the only scroll region: 20px padding and 20px gaps, reduced to 14px and 16px
+  at container widths of 380px or less. The inline fallback uses the same fixed header and a
+  bounded scrolling detail area. While loading, the pane keeps the loading title and adds an
+  `aria-hidden` CSS-only spinner; it makes no claim about a missing goal.
+- **One focus and conditional guidance.** The goal section `.ir-goal-section` is the only large
+  type focus (18px radius, raised surface, 1.3em/650 goal text); other sections use clear 1.15em
+  headings, spacing, and hairline separators rather than repeated cards. Source badges are a dot
+  plus text in a pill; an AI draft is marked tentative only in its badge and pending marker, not
+  by tinting the whole row. Receipts use one `.ir-receipt` container for every phase, including
+  the superseded notice; status is carried by words, a dot, and a colored edge. The request
+  details, check overview, goal, outcomes, boundaries, criteria, questions, and add actions keep
+  their order. The value block appears only when a goal exists and no history entry was made by
+  the user; it remains a non-interactive pair of title and paragraph below the editing controls.
+  Empty history is not rendered at all.
+- **First-draft waiting state (2.0.0).** `waitingForUnderstanding` is true only when the view is
+  ready, `goal === undefined`, `view.hasRequest === true`, and the session's existing `running`
+  boolean is true. `unrecordedAfterTurn` uses the same conditions with `running !== true`. No new
+  state, event, field, timer, polling, or model call is added. While waiting, the pane shows
+  `.ir-start.ir-waiting` with a clock icon, the title "No need to fill it in first. AI will write
+  its understanding." / "不用先填，AI 会写出对你的理解", and the full `.ir-waiting-note` sentence
+  "Within a few minutes of the action starting, the AI will output its understanding of your
+  intent and keep updating it. You can add your understanding at any time to guide the AI
+  better." / "AI将在行动开始的数分钟内输出对你意图的理解，并持续更新，你随时可以加入你的理解用于更好地引领AI"
+  (exact spacing, including the opening `AI将` and ending `AI`). The note is the main
+  explanation, is never collapsed or truncated, and uses the primary text color. Only the
+  secondary "Add my understanding" / "补充我的理解" button opens the goal editor; the draft
+  guide, example, purpose, value block, and history are absent. Once a turn ends without a
+  goal—greetings, pure explanations, or a turn that waits for your clarification—the pane
+  switches immediately to `.ir-start.ir-after-turn` with the title "No intent recorded for this
+  turn" / "这一轮还没有写下意图", the neutral `.ir-after-turn-note` explaining that the AI may
+  still be clarifying or the turn may not need a separate note, and the same secondary action.
+  The minutes promise never appears in that state. Without a session, while loading, before any
+  request, or when a goal exists (AI draft, old session, or editing), neither state's copy is
+  shown. The waiting icon may breathe in opacity only; `prefers-reduced-motion` disables
+  animations and active transforms.
+- **Review first.** Pending differences precede receipts and the requirement list.
   The comparison keeps original, proposed text, source and reason together. Keep the original,
   adopt the suggestion or edit it in place. Saving a changed item clears its pending suggestion.
   The original request can be expanded before the full list without pushing the comparison down.
 - **Check summary.** The bar counts current criteria by result, not work completed. It uses
   labels and symbols as well as color. A missing or expired result is unchecked. Open the
   details to focus the first missed criterion, or the first criterion if none missed. No criteria
-  means no bar. Open the evidence on each checked row to verify the claim yourself.
-- **Empty state and guidance.** An empty goal still offers "Write the goal" / "写下目标" together
-  with the localized starting-point guidance: "Once the task is clear, AI can draft a starting
-  point. You can also write your own." / "说清任务后，AI 可以先写一份草稿，你也可以自己写。"
-  A short example appears before the first request; it is never submitted or saved. A
-  low-emphasis value block sits below the goal and editing controls, never blocking them, with the
-  finalized title "Don’t just click Continue. See what the AI understood." / "别只点「继续」。先看清
-  AI 理解了什么。" and the localized explanation about correcting one recorded item, adding
-  clarified items, keeping one intent current, and checking delivery. It does not add a long
-  story to the pane.
+  means no bar. Open the evidence on each checked row to verify the claim yourself. When no
+  criterion has usable evidence, the overview explains that once; individual criterion rows no
+  longer repeat a per-row unchecked note.
+- **Empty state and guidance.** Before the first request there is no waiting copy: the pane
+  offers the primary "Write the goal" / "写下目标" action together with the localized
+  starting-point guidance ("Once the task is clear, AI can draft a starting point. You can also
+  write your own." / "说清任务后，AI 可以先写一份草稿，你也可以自己写。"), the subtitle as its
+  purpose, and a short example that is never submitted or saved. While the AI is running with a
+  first request but no goal yet, or after a turn ended without a goal, the waiting or after-turn
+  card replaces that guide, example, purpose, value block, and history, offering only the
+  secondary "Add my understanding" action. Once a goal exists, the value block sits below the
+  editing controls, never blocking them, only while the AI has drafted the goal and the user has
+  not added their own history. Its text is unchanged: the title "Don’t just click Continue. See
+  what the AI understood." / "别只点「继续」。先看清 AI 理解了什么。" and the localized explanation
+  about correcting one recorded item, adding clarified items, keeping one intent current, and
+  checking delivery.
 - **State labels.** The editor shows source labels, original words, goals, sub-outcomes,
   boundaries, criteria, questions, conflict proposals with semantic `<del>`/`<ins>` comparison,
   change history, checks with evidence, receipt status, and resend when applicable. An
@@ -236,11 +291,17 @@ old session is written when no main session is on screen.
   draft and offers "Back to comparison" (which returns focus to the editor) or Retry when
   sending failed; other errors offer Dismiss and Retry when applicable.
 - **Accessibility and theme.** Native buttons, radio inputs, and selects are used; focus is kept
-  visible, Escape cancels an editor, saving an existing-row edit returns focus to the row, and
-  an undo prompt takes focus on its confirm button. Errors keep the draft and scroll into view.
-  Repeated results replace the `aria-live` node so another announcement can occur. Status text
-  is written in words, with source markers and icons providing additional visual cues.
-  Only host theme tokens are used for colors, and reduced-motion preferences are honored.
+  visible with a 2px brand outline, Escape cancels an editor, saving an existing-row edit returns
+  focus to the row, and an undo prompt takes focus on its confirm button. Errors keep the draft
+  and scroll into view. Repeated results replace the `aria-live` node so another announcement can
+  occur. Status text is written in words, with source markers and icons providing additional
+  visual cues. Colors reference only the host's whitelisted `--dsw-alias-*` tokens (backgrounds,
+  borders, labels, brand, and the state colors) through `var` and `color-mix` with `transparent`;
+  no literal hex, rgb, or hsl colors are used. Typography uses four em steps plus the 14px title
+  and 12px subtitle/caption; base buttons and summaries are at least 36px high, inline buttons
+  30px, and coarse pointers raise clickable controls to 44px. The CSS is scoped to `.ir-*`, uses
+  keyframes only for the waiting icon's opacity breathing and the loading spinner, and
+  `prefers-reduced-motion` disables animations, transitions, and active transforms.
 - **Coexistence and cleanup.** The projection ignores unrelated events, team messages, task
   titles, file/terminal tabs, and model/tool events that are not this plugin's own. The client
   does not replace other dock entries or tabs. Component unmount, tab close, session switch,
@@ -274,37 +335,54 @@ old session is written when no main session is on screen.
 
 As of **2026-12-18**, on Windows:
 
-- **Published 1.1.0:** npm `latest` is `dsh-intent-router@1.1.0`, and the public,
-  non-draft, non-prerelease, latest GitHub Release is `dsh-intent-router@1.1.0` on the annotated
+- **2.0.0 (candidate prepared; publication and live verification pending at this writing):** the
+  public identity is `dsh-myintent`, the manifest version is 2.0.0, and the release tag rule is
+  `dsh-myintent@<version>`. Syntax checks, the four Node suites that do not build from a
+  committed tree, the release-helper tests against committed bytes after the candidate commit,
+  the three offline Skill/documentation gates, and `git diff --check` are run on the candidate.
+  The 2.0.0 interface changes—waiting and after-turn copy, the redesigned pane and dock,
+  conditional value guidance, hidden empty history, and receipt/check presentation—have
+  automated source- and structure-level checks only in this candidate. Real desktop captures,
+  the Windows desktop install, npm publication, provenance, and isolated-profile installation
+  results are written back here after they actually run. Until then those steps are **not yet
+  verified**, and the last published plugin release remains the historical
+  `dsh-intent-router@1.1.0` below.
+
+**Historical evidence for `dsh-intent-router` 1.1.0 and earlier** (old package name; retained as
+history, not as a claim about `dsh-myintent` 2.0.0):
+
+- **Historical — published `dsh-intent-router@1.1.0`:** npm `latest` was `dsh-intent-router@1.1.0`
+  at the time of that release, and the public,
+  non-draft, non-prerelease GitHub Release was `dsh-intent-router@1.1.0` on the annotated
   tag at commit `c043d28fce9f7daf0091a6336733565acc627287`. npm and GitHub serve the same
   13-file, 52,269-byte tarball with SHA-256
   `73776929de04a8ca0418f6cb5678921448516e443ed6ad2ff008a86254f425b7`, matching the annotated
   tag's `pack-content-sha256` `cf0e69b89c699cfa8b5aa96b69b4132efe5b0b918ae24286739f9d1c4203f398`.
-  The [release workflow run](https://github.com/angel291592/Intent-Router/actions/runs/50074763964)
+  The [release workflow run](https://github.com/angel291592/dsh-myintent/actions/runs/50074763964)
   completed every step. npm metadata names `GitHub Actions` as the OIDC publisher and its SLSA
   provenance points to `.github/workflows/release.yml` at the tag. A fresh isolated DSH
   `0.3.0-rc.3` profile installed `dsh-intent-router@1.1.0` from npm, composed the plugin layer,
   matched the installed client bytes, and removed it cleanly.
-- **Desktop plugin source:** The Windows Desktop profile was switched from a linked local checkout
+- **Historical — desktop plugin source (`dsh-intent-router@1.1.0`):** The Windows Desktop profile was switched from a linked local checkout
   to the published npm package `dsh-intent-router@1.1.0` through DSH plugin management. The
   installed package has the 13 published files, its `client.js` matches the source, DSH lists the
   source as `dsh-intent-router@1.1.0`, and the plugin reloaded live with its `read` action still
   working. The profile now records the npm version as a registry-installed bundle eligible for
   DSH update checks.
-- **Plugin directory:** [awesome-dsh-plugin PR #24005](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/24005)
+- **Historical — plugin directory (1.1.0 era):** [awesome-dsh-plugin PR #24005](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/24005)
   was merged on 2026-12-17 UTC (merge commit `619f08d5cebbf80f15e1157173e94ccea5a62d4c`), and
-  the plugin now has a [directory page](https://awesome-dsh-plugin.com/p/angel291592/Intent-Router)
+  the plugin had a directory page under the old repository name `angel291592/Intent-Router`
   under `session` (Sessions & Messages). At this check the nightly npm-link probe and the published
   market catalog had not refreshed since the merge, so the page can temporarily show only the
   GitHub install source and "no verified npm package linked" while npm already hosts
   `dsh-intent-router@1.1.0`. The directory name `angel291592/Intent-Router` is the repository
   name; the npm package name is `dsh-intent-router`.
-- **1.1.0:** All six runtime files passed syntax checks and the four Node suites passed
+- **Historical — 1.1.0 offline verification:** All six runtime files passed syntax checks and the four Node suites passed
   **72/72**. These include source-aware comparisons, stale checks, grouped actions, and
   rejecting two drafts then restoring just the second. The staged 13-file archive installed
   and uninstalled in an isolated DSH `0.3.0-rc.3` web profile. The installed client matched
   the source byte for byte, and the plugin layer appeared on install and disappeared on removal.
-- **1.1.0 desktop interaction:** In a new Chinese desktop conversation we opened the dock,
+- **Historical — 1.1.0 desktop interaction:** In a new Chinese desktop conversation we opened the dock,
   checked the first-use example, wrote and edited a fictional goal, verified the change preview
   and save receipt, used More → Undo and confirmed that the original returned. Adding a criterion
   displayed one unchecked item; opening details focused that row. These were live control and
@@ -312,7 +390,8 @@ As of **2026-12-18**, on Windows:
   The proposal choices and rejection cases were tested offline. Browser theme/width combinations,
   screen-reader output and live model responses were not independently retested for 1.1.0.
 
-**Historical evidence for 1.0.0 and earlier** (including the repository screenshots):
+**Historical evidence for `dsh-intent-router` 1.0.0 and earlier** (old package name; pre-2.0.0
+plugin screenshots were removed from the repository when the 2.0.0 interface replaced them):
 
 - **1.0.0 offline verification:** `node --check` passes for `index.js`, `client.js`, and the four
   files under `src/`; the four Node suites pass **66/66** (0 fail, 0 skip), up from the 53-test
@@ -370,26 +449,34 @@ As of **2026-12-18**, on Windows:
 
 ### Install and inspect
 
-Use a recoverable profile for any trial. To install the 1.1.0 release, use the matching archive
-or `dsh plugin --profile <profile> add dsh-intent-router@1.1.0`. To roll
-back, disable the plugin and use the same manager to reinstall `dsh-intent-router@1.0.0`.
-Version `1.0.0` was installed and removed in isolated
-profiles through the installed DSH CLI, both from its tarball with
-`dsh plugin --profile <isolated> add <path-to-dsh-intent-router-1.0.0.tgz>` and from npm with
-`dsh plugin --profile <isolated> add dsh-intent-router@1.0.0`. Removal with
-`dsh plugin --profile <isolated> remove dsh-intent-router` removed the profile dependency and
-composed layer, and the uninstalled profile's session directory and recorded session file
-remained intact. Do not edit profile files by hand or copy plugin files into DSH.
+Use a recoverable profile for any trial. Install the 2.0.0 release with
+`dsh plugin --profile <profile> add dsh-myintent@2.0.0`. To upgrade from `dsh-intent-router`
+1.x, remove the old package first (`dsh plugin --profile <profile> remove dsh-intent-router`),
+then install `dsh-myintent@2.0.0` in the same profile. Intent records already stored in session
+logs remain usable because the projection name and record format did not change. Do not install
+both packages together.
+
+To roll back to the previous package line, remove `dsh-myintent` and reinstall
+`dsh-intent-router@1.1.0` (or `dsh-intent-router@1.0.0` for the older line). The older package
+does not include the 2.0.0 waiting copy or the redesigned interface. Historical 1.0.0 install and
+remove checks ran in isolated profiles through the installed DSH CLI, both from its tarball and
+from npm; removal removed the old profile dependency and composed layer while the uninstalled
+profile's session directory and recorded session file remained intact. Old npm versions, tags,
+and releases are not overwritten. Do not edit profile files by hand or copy plugin files into
+DSH.
 
 1. Use a DSH profile you can restore. Confirm DSH satisfies the manifest range
-   (`^0.3.0-rc.2`; `0.1.0` was checked on `0.3.0-rc.3`) and record the disable/uninstall path.
+   (`^0.3.0-rc.2`; earlier lines were checked on `0.3.0-rc.3`) and record the
+   disable/uninstall path.
 2. Load only the artifact prepared and verified for that trial. Confirm the command exits 0, the
-   profile dependency and bundle layer name `dsh-intent-router` are present, and the installed
-   package version matches the requested release.
+   profile dependency and bundle layer name `dsh-myintent` are present, and the installed
+   package version matches the requested release (`2.0.0`).
 3. Open a **new** conversation. Check:
-   - without a session the dock keeps its original disabled guidance, during loading it keeps the
-     loading copy, and after a first message without a goal it says "No intent recorded yet" /
-     "尚未记录意图";
+   - without a session the dock keeps its disabled guidance and during loading it keeps the
+     loading copy; with a first message and no goal it shows "AI will share its understanding
+     within minutes" / "AI 将在数分钟内写出对你的理解" together with the full waiting note
+     only while the turn is actually running, then switches to "No intent recorded for this
+     turn" / "这一轮还没有写下意图" with the neutral quiet note once the turn ends;
    - the dock shows the fixed intent label and source, a single-line summary at real width with its
      full text still available, a separate pending marker, the wide or short entry label, and the
      existing mode selector; in an approved wide layout check the summary is about 60% and in
@@ -397,16 +484,17 @@ remained intact. Do not edit profile files by hand or copy plugin files into DSH
    - the entry button opens the right-sidebar pane or the same-session inline editor without
      sending, saving, or waking the AI, and a visible pane is not duplicated by the dock;
    - `/ir-intent` is listed and `intent_alignment` is registered; the title, description, and icon
-     match `Intent-Router · 意图` / the English equivalent; existing conversations and ordinary
-     chat still work.
+     match the `dsh-myintent` metadata and icon; existing conversations and ordinary chat still
+     work.
 4. Run foreground cases with fictional inputs: the first live request
    opens the pane at most once; existing tabs are not replaced; refresh/reopen does not replay the
    auto-open; team board, task title, terminal, and subagent tabs continue to work. Check that a
-   clear deliverable gets a verified `AI draft` before side-effecting work or final delivery,
-   greetings create no goal, existing goals are not overwritten, and a correction reaches the
-   next main-agent step and is acknowledged; undo affects only the selected item and content
-   changes invalidate old checks. Use only fictional inputs and keep model calls within the
-   approved route, account, count, and cost scope.
+    clear deliverable gets a verified `AI draft` before side-effecting work or final delivery,
+    greetings create no goal, existing goals are not overwritten, and a correction reaches the
+    next main-agent step and is acknowledged; undo affects only the selected item and content
+    changes invalidate old checks. A greeting whose turn ends with no goal must replace the
+    minutes promise with the neutral after-turn copy. Use only fictional inputs and keep model
+    calls within the approved route, account, count, and cost scope.
 5. Stop or uninstall the plugin; confirm the dock, pane, command, and tool are gone, no new
    prompt hint remains, and existing sessions stay usable with their records intact.
 
@@ -424,6 +512,7 @@ node --check src/contract.js
 node --check src/projection.js
 node --check src/commands.js
 node --check src/tool.js
+node --check scripts/release.mjs
 node --test test/contract.test.js test/projection.test.js test/bridge.test.js test/bundle.test.js
 node --test test/release.test.js
 npm pack --dry-run --json --ignore-scripts
@@ -432,7 +521,11 @@ npm pack --dry-run --json --ignore-scripts
 The tests cover contract protection, source labels, version conflicts, idempotency, concurrent
 writes, authorization and cancellation, projection replay and caching, fork behavior, tool
 correlation, locale parity, package contents, client registration, send-error mapping, manual
-fallback, and auto-open suppression. They do not replace a real-profile or browser check.
+fallback, and auto-open suppression. `test/release.test.js` builds the package from committed
+raw Git blobs, so it passes only after the candidate with the new manifest is committed; use an
+independent `scripts/release.mjs build --rev <commit> --out <fresh-empty-dir>` for the release
+artifact rather than packing the working tree. These tests do not replace a real-profile or
+browser check.
 
 Repository Skill checks (they cover the original Skill documentation, not the plugin runtime):
 
@@ -446,8 +539,12 @@ Do not run paid model evaluations as part of a plugin check.
 
 ### Recovery
 
-- Prefer DSH's plugin manager: disable or uninstall `dsh-intent-router` and confirm the dock,
+- Prefer DSH's plugin manager: disable or uninstall `dsh-myintent` and confirm the dock,
   pane, command, and tool registrations are gone.
+- To move between package lines, remove the installed package first (`dsh-myintent` when rolling
+  back, or `dsh-intent-router` when upgrading), then install the other one in the same profile.
+  Old versions remain on npm and in GitHub Releases; rolling back to `dsh-intent-router@1.1.0`
+  does not bring back the 2.0.0 interface or waiting copy.
 - The plugin writes nothing to the repository, user configuration files outside DSH's normal
   plugin management, or `.intent/`. Do not delete DSH sessions, old Skill files, or user data to
   recover.
@@ -459,10 +556,11 @@ Do not run paid model evaluations as part of a plugin check.
 
 ## Compatibility and coexistence
 
-- **DSH version.** Manifest engine is `^0.3.0-rc.2`; the actual profile install/disable/remove/
-  reinstall check ran on `0.3.0-rc.3`. If the installed host rejects the version or a required
-  service (`sessionProjections`, `commands`, `tools`) is missing, the plugin should not be
-  forced; check the host version and dependency declarations instead.
+- **DSH version.** Manifest engine is `^0.3.0-rc.2`; earlier 1.x profile install/disable/remove/
+  reinstall checks ran on `0.3.0-rc.3`. The 2.0.0 range is unchanged, and its live results are
+  recorded under [Release status](#release-status) after they run. If the installed host rejects
+  the version or a required service (`sessionProjections`, `commands`, `tools`) is missing, the
+  plugin should not be forced; check the host version and dependency declarations instead.
 - **With the original Skill.** Both can be installed together. The Skill still reads/writes
   `.intent/` under its own instructions; the plugin ignores those files and uses project/session
   services only. The plugin does not install the Skill or register its prompt-only behavior.
@@ -486,6 +584,6 @@ examples, not user testimonials, measured results, or evidence from the original
 - **Public first-screen sentence (English):** Many turns in, do you still know what the AI thinks you want?
 - **Public boundary (Chinese):** AI 核对不等于你的验收：插件不替你跑测试，重要事实仍要查原始资料。
 - **Public boundary (English):** An AI check isn’t your acceptance: the plugin doesn’t run your tests, and important facts still need verification at the source.
-- **Long-form post (Chinese):** 长对话真正让人不安的，不是消息多，而是不知道 AI 现在按哪一版要求在做。Intent-Router 把 AI 已记录的理解放到你面前：准备交付什么、哪些条件不能变、什么还要你决定。你可以对着这些条目想清楚问题，而不是盲点「继续」；决定变了，只改那一条，最后用同一份意图检查交付。写客户周报时，「争取周五」不会因为一句「再压短一点」就该被当成「承诺周五」；做开发方案时，改导出范围也不等于同意把手机号一起导出。
-- **Long-form post (English):** Long AI conversations get uncomfortable when you can’t tell which version of your request the AI is working from. Intent-Router shows the understanding the AI has recorded: what it aims to deliver, what shouldn’t change, and what still needs your decision. Use it to think through the work together instead of blindly clicking Continue. When a decision changes, edit just that item, then check the result against the same intent. “Aim for Friday” should not become “promise Friday” when you shorten a client update. Changing which orders to export should not add phone numbers to the file.
-- **Visuals:** use only a clean demonstration session. If no real screenshot has been captured, keep the example in text; never present a synthetic screen as a real capture. The plugin does not run that demonstration’s tests, and important facts still need source verification.
+- **Long-form post (Chinese):** 长对话真正让人不安的，不是消息多，而是不知道 AI 现在按哪一版要求在做。dsh-myintent 把 AI 已记录的理解放到你面前：准备交付什么、哪些条件不能变、什么还要你决定。你可以对着这些条目想清楚问题，而不是盲点「继续」；决定变了，只改那一条，最后用同一份意图检查交付。写客户周报时，「争取周五」不会因为一句「再压短一点」就该被当成「承诺周五」；做开发方案时，改导出范围也不等于同意把手机号一起导出。
+- **Long-form post (English):** Long AI conversations get uncomfortable when you can’t tell which version of your request the AI is working from. dsh-myintent shows the understanding the AI has recorded: what it aims to deliver, what shouldn’t change, and what still needs your decision. Use it to think through the work together instead of blindly clicking Continue. When a decision changes, edit just that item, then check the result against the same intent. “Aim for Friday” should not become “promise Friday” when you shorten a client update. Changing which orders to export should not add phone numbers to the file.
+- **Visuals:** use only a clean demonstration session. Pre-2.0.0 plugin screenshots were removed from the repository when the interface changed; do not present them or a synthetic screen as a 2.0.0 capture. New real captures of the 2.0.0 pane and dock are added only after they are actually taken and are recorded under [Release status](#release-status); if no real capture is available yet, keep the example in text. The plugin does not run that demonstration’s tests, and important facts still need source verification.

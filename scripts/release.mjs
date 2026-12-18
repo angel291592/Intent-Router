@@ -13,7 +13,7 @@ import process from 'node:process'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 
-export const PACKAGE_NAME = 'dsh-intent-router'
+export const PACKAGE_NAME = 'dsh-myintent'
 export const REGISTRY = 'https://registry.npmjs.org'
 
 const ALLOWED_DESTINATIONS = [

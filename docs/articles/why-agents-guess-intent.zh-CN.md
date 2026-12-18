@@ -225,5 +225,5 @@
 | 8/10 完整套件、probe ratio 0.56 | [`2026-09-23-opencode.md`](../../evals/reports/2026-09-23-opencode.md) |
 | `fully-specified-auto-quiet` 的设计决策注释 | [`evals/cases.yaml`](../../evals/cases.yaml) |
 | 18 用例、门槛 15/18、五档成本、失败模式分类 | [`evals/README.md`](../../evals/README.md) |
-| Claude Code 报告撤回的原因 | [issue #1](https://github.com/angel291592/Intent-Router/issues/1) |
-| 决策态不稳定（~1/3 运行漏触发 ASK，数据来自 2026-09-22 那个已被撤回的 claude-code 通道，因此本身也是 issue #2 待干净通道复核的对象） | [issue #2](https://github.com/angel291592/Intent-Router/issues/2) |
+| Claude Code 报告撤回的原因 | [issue #1](https://github.com/angel291592/dsh-myintent/issues/1) |
+| 决策态不稳定（~1/3 运行漏触发 ASK，数据来自 2026-09-22 那个已被撤回的 claude-code 通道，因此本身也是 issue #2 待干净通道复核的对象） | [issue #2](https://github.com/angel291592/dsh-myintent/issues/2) |

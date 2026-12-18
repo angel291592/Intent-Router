@@ -434,7 +434,7 @@ test('tool registration exposes only read/propose/ack/check with schema and guid
   assert.match(tool.guidance.text, /Do not rewrite, tighten, reframe, or reformat any other item—including AI-draft boundaries or criteria—when acknowledging or applying the user's edit/u)
   assert.match(tool.guidance.text, /leave it untouched, do not call propose on it, and mention the suggestion in your reply for the user to decide/u)
   assert.match(tool.guidance.text, /Questioning modes: deep/u)
-  assert.match(tool.guidance.text, /Confirming or editing items in the Intent-Router pane is not host tool approval/u)
+  assert.match(tool.guidance.text, /Confirming or editing items in the dsh-myintent pane is not host tool approval/u)
   assert.match(tool.guidance.text, /in the same normal reply \(not a separate background turn\)/u)
   assert.match(tool.guidance.text, /call intent_alignment with action read and then call propose once\./u)
   assert.match(tool.guidance.text, /Build the first draft with exactly these separate roles: \(1\) goal = a concise name for the deliverable only/u)
@@ -891,7 +891,7 @@ function toolDefCheck(host) {
 }
 
 test('index.apply awaits projection registration before exposing command and tool', async () => {
-  assert.equal(pluginName, 'dsh-intent-router')
+  assert.equal(pluginName, 'dsh-myintent')
   assert.deepEqual(hostInject, ['sessionProjections', 'commands', 'tools'])
   const logs = []
   const makeCtx = (missing) => {

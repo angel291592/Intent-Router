@@ -7,14 +7,14 @@ English | [简体中文](SECURITY.zh-CN.md)
 Please report security issues **privately**, through GitHub's private vulnerability reporting:
 
 **Security** tab on this repository → **Report a vulnerability**
-(direct link: <https://github.com/angel291592/Intent-Router/security/advisories/new>).
+(direct link: <https://github.com/angel291592/dsh-myintent/security/advisories/new>).
 
 Do not open a public issue for a security problem. You will get an acknowledgement, and the report
 stays private until a fix is available.
 
 ## What is in scope
 
-Intent-Router has two distinct products: a prompt-only **Skill** (`skills/intent-router/`) and a
+dsh-myintent has two distinct products: a prompt-only **Skill** (`skills/intent-router/`) and a
 **DeepSeek Harness plugin** (`package.json`, `index.js`, `client.js`, `src/`, `locale/`, `icon.svg`,
 and the runtime guide in `docs/dsh-plugin.md`). Both are in scope, with different boundaries.
 
@@ -38,7 +38,7 @@ Realistic issue classes include:
 
 - **Authority bypass.** Letting the AI perform user-only actions (`confirm`, `reject`, `accept`,
   `edit`, `remove`, `undo`, `restart`, `mode`, `resend`), write to another session, execute from a
-  subagent, forge a command payload, or treat an Intent-Router confirmation as DSH tool approval
+  subagent, forge a command payload, or treat a dsh-myintent confirmation as DSH tool approval
   or as permission to act. The plugin must not grant or override DSH permissions.
 - **State and replay integrity.** Accepting forged, failed, late, or stale responses; allowing a
   second same-baseline writer to overwrite the first; letting old check results pass after content
@@ -72,7 +72,8 @@ Realistic issue classes include:
 ## Supported versions
 
 Only the latest released version is supported. Fixes land on `main`; there are no maintained
-release branches yet. For the DSH plugin, match the `dsh-intent-router` npm version to the
-`dsh-intent-router@<version>` GitHub release, not a `v` tag of the separate Skill. See the
+release branches yet. For the DSH plugin, match the `dsh-myintent` npm version to the
+`dsh-myintent@<version>` GitHub release, not a `v` tag of the separate Skill. The older
+`dsh-intent-router` 1.x package and its `@` tags remain historical. See the
 [plugin guide](docs/dsh-plugin.md) for compatibility and verification by version.
 Treat unversioned local copies as development builds.

@@ -1,4 +1,4 @@
-# Intent-Router
+# dsh-myintent
 
 **Many turns in, do you still know what the AI thinks you want?**
 **聊了几十轮，你还知道 AI 以为你要什么吗？**
@@ -7,7 +7,7 @@ See the outcomes, boundaries, and definition of done the AI has recorded. Correc
 
 看见 AI 已记录的子目标、边界和完成标准。哪里理解偏了，直接改那一条；哪里想清楚了，就补进去。持续维护同一份意图，帮 AI 跟上你的决定、少猜少返工，再用它核对交付。
 
-Intent-Router is a DeepSeek Harness plugin for managing intent after the request: see what the
+dsh-myintent is a DeepSeek Harness plugin for managing intent after the request: see what the
 AI has recorded in the pane, correct one requirement, and check the delivered result against the
 same intent. What you see is the understanding and proposed edits the AI has recorded, not its
 private thinking or step-by-step execution progress. The original prompt-only Skill remains
@@ -59,12 +59,32 @@ These are illustrative examples, not real user testimonials or measured experime
 
 ## Install
 
-In **1.1.0**, review proposed changes before the full list. Keep the original, accept a suggestion
-or edit it in place. Open the check summary to find the first missed criterion and its evidence.
+**2.0.0** gives the first draft a clear waiting message: while the AI is answering your first
+request and has not written its intent yet, the pane says “No need to fill it in first. AI will
+write its understanding.” and explains that the AI will share its understanding within a few
+minutes of the action starting and keep updating it. When a turn ends without a goal—a greeting,
+an explanation, or a question back to you—the promise disappears and the pane switches to “No
+intent recorded for this turn.” The input strip shows the short waiting sentence only while the
+turn is running, then the neutral after-turn sentence. The pane has been redesigned around one
+large focus—the current understanding—with a compact header summary, quieter mode controls,
+receipts whose status is carried by words, a dot, and a colored edge, and a reduced-motion
+layout that uses only host theme colors. The value note appears only while the AI has drafted a
+goal and you have not yet added your own history; empty history is not shown.
 
-**1.1.0** 把原意和建议放在清单前面。保留、采纳，或当场改写。查看核对明细时，优先定位到第一条不符的要求。
+**2.0.0** 在 AI 动笔前给出清楚的等待说明：AI 正在回答首条请求、尚未写下意图时，面板显示「不用先填，AI 会写出对你的理解」，并说明 AI 将在行动开始的数分钟内输出对意图的理解并持续更新。一轮结束仍无目标时（问候、纯解释，或反过来等你澄清），承诺立即消失，改为「这一轮还没有写下意图」。输入区文字条只在运行中显示简短等待句，随后显示中性的回合后说明。面板重做为以「当前理解」为唯一大焦点的版式：标题栏保留紧凑摘要，提问模式更安静，回执用文字、圆点和状态色边共同表示状态，并尊重减少动态效果的系统设置；颜色只来自宿主主题。引导价值说明只在已有 AI 目标且你还没有补充自己的历史时出现；空历史不再显示。
 
-[npm](https://www.npmjs.com/package/dsh-intent-router) · [GitHub Releases](https://github.com/angel291592/Intent-Router/releases) · [Verification by version / 各版本实测](dsh-plugin.md)
+Install `dsh-myintent@2.0.0` in a recoverable profile. Coming from `dsh-intent-router` 1.x?
+Remove the old package first, then install the new one:
+`dsh plugin --profile <profile> remove dsh-intent-router` and
+`dsh plugin --profile <profile> add dsh-myintent@2.0.0`. Records already stored in session logs
+remain usable, and the old package stays available for rollback.
+
+请在可恢复的配置中安装 `dsh-myintent@2.0.0`。从 `dsh-intent-router` 1.x 迁移时，先移除旧包
+`dsh plugin --profile <配置名> remove dsh-intent-router`，再安装
+`dsh plugin --profile <配置名> add dsh-myintent@2.0.0`。会话日志中已有的意图记录继续可用，
+旧包保留用于回退。
+
+[npm](https://www.npmjs.com/package/dsh-myintent) · [GitHub Releases](https://github.com/angel291592/dsh-myintent/releases) · [Verification by version / 各版本实测](dsh-plugin.md)
 
 A DSH plugin affects the whole profile, so note how to disable or uninstall it first.
 安装插件影响整个 profile，请先记下停用或卸载方法。
@@ -93,17 +113,17 @@ question by looking it up or asking, then **Typecheck and emit** — route, ask,
 ### Get the Skill
 
 ```bash
-npx skills add angel291592/Intent-Router
+npx skills add angel291592/dsh-myintent
 ```
 
 | | |
 |---|---|
-| **[README](https://github.com/angel291592/Intent-Router/blob/main/README.md)** | What it is, what "installed" changes in the diff, backends, quick start |
-| **[README (中文)](https://github.com/angel291592/Intent-Router/blob/main/README.zh-CN.md)** | 中文说明 |
+| **[README](https://github.com/angel291592/dsh-myintent/blob/main/README.md)** | What it is, what "installed" changes in the diff, backends, quick start |
+| **[README (中文)](https://github.com/angel291592/dsh-myintent/blob/main/README.zh-CN.md)** | 中文说明 |
 | **[SKILL.md 中文导读](zh-CN/skill-guide.md)** | 逐节解释 SKILL.md 为什么这么写、删掉会发生什么 |
 | **[SKILL.md](../skills/intent-router/SKILL.md)** | The English single source — the only executable version |
-| **[Evals](https://github.com/angel291592/Intent-Router/tree/main/evals)** | Cases, runner, and the published reports |
-| **[CHANGELOG](https://github.com/angel291592/Intent-Router/blob/main/CHANGELOG.md)** | Release history and verification results |
+| **[Evals](https://github.com/angel291592/dsh-myintent/tree/main/evals)** | Cases, runner, and the published reports |
+| **[CHANGELOG](https://github.com/angel291592/dsh-myintent/blob/main/CHANGELOG.md)** | Release history and verification results |
 
 ## Writing
 
@@ -114,7 +134,7 @@ npx skills add angel291592/Intent-Router
 ## Discuss
 
 Questions and design discussions belong in
-[Discussions](https://github.com/angel291592/Intent-Router/discussions); bugs in
-[Issues](https://github.com/angel291592/Intent-Router/issues). Security reports go through
-[private advisories](https://github.com/angel291592/Intent-Router/security/advisories/new), never a
+[Discussions](https://github.com/angel291592/dsh-myintent/discussions); bugs in
+[Issues](https://github.com/angel291592/dsh-myintent/issues). Security reports go through
+[private advisories](https://github.com/angel291592/dsh-myintent/security/advisories/new), never a
 public issue.

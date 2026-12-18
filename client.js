@@ -1,5 +1,5 @@
 window.__ModuleLoader__.load({
-  id: 'dsh-intent-router',
+  id: 'dsh-myintent',
   factory(require) {
     const React = require('react')
     const h = React.createElement
@@ -8,7 +8,7 @@ window.__ModuleLoader__.load({
     } = React
 
     const NS = 'intentRouter'
-    const TAB_ID = 'dsh-intent-router'
+    const TAB_ID = 'dsh-myintent'
     const TAB_KIND = 'intent-router'
     const MODES = ['deep', 'balance', 'low']
 
@@ -38,7 +38,7 @@ window.__ModuleLoader__.load({
     ])
 
     const zh = {
-      title: 'Intent-Router · 意图',
+      title: 'dsh-myintent',
       subtitle: '看清 AI 理解的目标和边界，随时纠正并核对结果',
       modeGroup: '提问模式',
       'mode.deep': '深问',
@@ -68,8 +68,11 @@ window.__ModuleLoader__.load({
       'empty.noGoal': '说说你想得到什么',
       'empty.writeGoal': '写下目标',
       'empty.draftGuide': '说清任务后，AI 可以先写一份草稿，你也可以自己写。',
-      'empty.noUnderstanding': '还没收到 AI 的理解',
-      'empty.gapHint': '可以手填，或等 AI 下一步再理解。',
+      'empty.waitingTitle': '不用先填，AI 会写出对你的理解',
+      'empty.waitingBody': 'AI将在行动开始的数分钟内输出对你意图的理解，并持续更新，你随时可以加入你的理解用于更好地引领AI',
+      'empty.unrecordedTitle': '这一轮还没有写下意图',
+      'empty.unrecordedBody': 'AI 可能还在澄清问题，或这一轮不需要单独记录。你可以直接补充自己的理解，或让它先写一份草稿。',
+      'empty.addUnderstanding': '补充我的理解',
       'empty.noItems': '还没有要求。',
       'add.outcome': '添加子结果',
       'add.boundary': '添加不能变',
@@ -170,9 +173,10 @@ window.__ModuleLoader__.load({
       'dock.open': '查看意图',
       'dock.refineWide': '优化意图，少走弯路',
       'dock.refineShort': '优化意图',
-      'dock.notRecorded': '尚未记录意图',
+      'dock.waitingShort': 'AI 将在数分钟内写出对你的理解',
+      'dock.unrecordedShort': '这一轮还没有写下意图',
       'dock.modeAria': '切换提问模式',
-      fixedSummary: '常看区',
+      fixedSummary: '当前理解',
       fixedNoBoundaries: '尚未写边界',
       'value.title': '别只点「继续」。先看清 AI 理解了什么。',
       'value.body': '看见 AI 已记录的子目标、边界和完成标准。哪里理解偏了，直接改那一条；哪里想清楚了，就补进去。持续维护同一份意图，帮 AI 跟上你的决定、少猜少返工，再用它核对交付。',
@@ -222,7 +226,7 @@ window.__ModuleLoader__.load({
     }
 
     const en = {
-      title: 'Intent-Router · Intent',
+      title: 'dsh-myintent',
       subtitle: 'See the goal and boundaries the AI understands, correct them, and check the result.',
       modeGroup: 'Questioning mode',
       'mode.deep': 'Deep ask',
@@ -252,8 +256,11 @@ window.__ModuleLoader__.load({
       'empty.noGoal': 'Say what you want to get',
       'empty.writeGoal': 'Write the goal',
       'empty.draftGuide': 'Once the task is clear, AI can draft a starting point. You can also write your own.',
-      'empty.noUnderstanding': 'No AI understanding received yet',
-      'empty.gapHint': 'Write it yourself, or wait for the AI’s next step.',
+      'empty.waitingTitle': 'No need to fill it in first. AI will write its understanding.',
+      'empty.waitingBody': 'Within a few minutes of the action starting, the AI will output its understanding of your intent and keep updating it. You can add your understanding at any time to guide the AI better.',
+      'empty.unrecordedTitle': 'No intent recorded for this turn',
+      'empty.unrecordedBody': 'The AI may still be clarifying, or this turn may not need one. Add your understanding, or ask the AI to draft it.',
+      'empty.addUnderstanding': 'Add my understanding',
       'empty.noItems': 'No requirements yet.',
       'add.outcome': 'Add sub-result',
       'add.boundary': 'Add constraint',
@@ -354,9 +361,10 @@ window.__ModuleLoader__.load({
       'dock.open': 'View intent',
       'dock.refineWide': 'Refine intent, cut rework',
       'dock.refineShort': 'Refine intent',
-      'dock.notRecorded': 'No intent recorded yet',
+      'dock.waitingShort': 'AI will share its understanding within minutes',
+      'dock.unrecordedShort': 'No intent recorded for this turn',
       'dock.modeAria': 'Switch questioning mode',
-      fixedSummary: 'At a glance',
+      fixedSummary: 'Current understanding',
       fixedNoBoundaries: 'No boundaries yet',
       'value.title': 'Don’t just click Continue. See what the AI understood.',
       'value.body': 'See the outcomes, boundaries, and definition of done the AI has recorded. Correct what it got wrong and add what you’ve figured out. Keep one intent up to date to help AI follow your decisions, reduce guesswork and rework, and check the result against it.',
@@ -431,16 +439,22 @@ window.__ModuleLoader__.load({
   --ir-note: var(--dsw-alias-label-secondary);
   --ir-pen: var(--dsw-alias-brand-primary);
   --ir-paper: var(--dsw-alias-bg-base);
+  --ir-raised: color-mix(in srgb, var(--ir-ink) 4%, var(--ir-paper));
   --ir-fold: color-mix(in srgb, var(--ir-ink) 5%, var(--ir-paper));
-  --ir-wash: color-mix(in srgb, var(--ir-pen) 9%, var(--ir-paper));
+  --ir-wash: color-mix(in srgb, var(--ir-ink) 6%, var(--ir-paper));
+  --ir-line: var(--dsw-alias-border-l2);
   --ir-rule: var(--dsw-alias-border-l1);
   --ir-accepted: var(--dsw-alias-state-success-primary);
   --ir-review: var(--dsw-alias-state-warn-primary);
   --ir-missed: var(--dsw-alias-state-error-primary);
   --ir-muted: var(--dsw-alias-state-idle-primary);
+  --ir-text-sm: .875em;
+  --ir-text-md: 1em;
+  --ir-text-lg: 1.15em;
+  --ir-text-xl: 1.3em;
   container-type: inline-size;
   box-sizing: border-box;
-  color: var(--dsw-alias-label-primary);
+  color: var(--ir-ink);
   font-family: inherit;
   font-size: var(--dsh-content-font-size, 14px);
   line-height: 1.5;
@@ -449,177 +463,218 @@ window.__ModuleLoader__.load({
 }
 .ir-root *, .ir-root *::before, .ir-root *::after { box-sizing: border-box; }
 .ir-root.ir-pane, .ir-root.ir-inline { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
-.ir-pane { flex: 1 1 auto; height: 100%; padding: 0; gap: 0; }
-.ir-inline { border: 1px solid var(--dsw-alias-border-l1); border-radius: 8px; background: var(--dsw-alias-bg-layer-1); padding: 0; gap: 0; max-height: min(72vh, 760px); }
-.ir-sticky-head { flex: none; display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; background: var(--ir-paper); border-bottom: 1px solid var(--ir-rule); max-height: 48%; overflow: auto; }
-.ir-inline .ir-sticky-head { background: var(--dsw-alias-bg-layer-1); max-height: 32vh; }
-.ir-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 16px; display: flex; flex-direction: column; gap: 20px; scroll-padding: 12px; }
+.ir-pane { flex: 1 1 auto; height: 100%; padding: 0; gap: 0; background: var(--ir-paper); }
+.ir-inline { border: 1px solid var(--ir-line); border-radius: 16px; background: var(--ir-raised); padding: 0; gap: 0; max-height: min(74vh, 780px); }
+.ir-sticky-head { flex: none; display: flex; flex-direction: column; gap: 10px; padding: 14px 20px 12px; background: var(--ir-paper); border-bottom: 1px solid var(--ir-rule); }
+.ir-inline .ir-sticky-head { background: var(--ir-paper); }
+.ir-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 20px; display: flex; flex-direction: column; gap: 20px; scroll-padding: 12px; }
 .ir-scroll > * { flex-shrink: 0; min-width: 0; }
-.ir-fixed-summary { display: grid; gap: 4px; padding-top: 4px; font-size: .93em; }
-.ir-fixed-line { display: flex; gap: 8px; min-width: 0; align-items: baseline; }
-.ir-goal-line { align-items: center; }
-.ir-goal-line .ir-fixed-text { font-size: 1.32em; font-weight: 650; line-height: 1.35; flex: 0 1 auto; text-wrap: pretty; }
-.ir-goal-line .ir-source { font-size: .92em; flex-shrink: 0; }
-.ir-fixed-label { flex: 0 0 auto; color: var(--dsw-alias-label-secondary); }
-.ir-fixed-text { min-width: 0; flex: 1 1 auto; color: var(--dsw-alias-label-primary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.ir-section-block, .ir-request { min-width: 0; }
+.ir-titlebar { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px 8px; }
+.ir-title-block { display: flex; flex-direction: column; gap: 2px; flex: 1 1 12em; min-width: 0; }
+.ir-title { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 650; line-height: 1.4; color: var(--ir-ink); }
+.ir-title .ir-icon { width: 20px; height: 20px; padding: 6px; border-radius: 10px; background: var(--ir-wash); color: var(--ir-pen); }
+.ir-subtitle { padding-inline-start: 40px; font-size: 12px; font-weight: 400; line-height: 1.45; color: var(--ir-note); }
 .ir-icon { display: inline-block; vertical-align: middle; flex: none; }
-.ir-titlebar, .ir-mode-row, .ir-mode-caption { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 4px 8px; }
-.ir-title { display: flex; align-items: center; gap: 8px; font-weight: 600; }
-.ir-title .ir-icon, .ir-start .ir-empty > .ir-icon { color: var(--ir-pen); width: 22px; height: 22px; }
-.ir-top { display: grid; gap: 4px; }
-.ir-mode-label { font-size: .93em; font-weight: 500; }
-.ir-modes-wide { display: inline-flex; flex-wrap: wrap; border-radius: 10px; padding: 2px; gap: 2px; background: var(--ir-fold); }
+.ir-mode-row, .ir-mode-caption { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 4px 8px; }
+.ir-top { display: grid; gap: 6px; }
+.ir-mode-label { font-size: var(--ir-text-sm); font-weight: 500; color: var(--ir-note); }
+.ir-modes-wide { display: inline-flex; flex-wrap: wrap; border-radius: 12px; padding: 3px; gap: 2px; background: var(--ir-fold); }
 .ir-modes-narrow { display: none; align-items: center; }
-.ir-mode { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 4px 12px; border-radius: 8px; font-size: .93em; color: var(--ir-note); cursor: pointer; user-select: none; }
+.ir-mode { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 4px 12px; border-radius: 8px; font-size: var(--ir-text-sm); font-weight: 500; color: var(--ir-note); cursor: pointer; user-select: none; }
 .ir-mode input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .ir-mode:hover { color: var(--ir-ink); }
-.ir-mode.is-active { background: var(--ir-paper); color: var(--ir-ink); font-weight: 600; box-shadow: inset 0 0 0 1px var(--ir-rule); }
-.ir-mode:has(input:focus-visible), .ir-mode:focus-within { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 2px; }
-.ir-mode:has(input:disabled) { cursor: not-allowed; opacity: 0.55; }
+.ir-mode.is-active { background: var(--dsw-alias-bg-layer-1); color: var(--ir-ink); font-weight: 600; box-shadow: 0 1px 2px color-mix(in srgb, var(--ir-ink) 10%, transparent), inset 0 0 0 1px var(--ir-rule); }
+.ir-mode:has(input:focus-visible), .ir-mode:focus-within { outline: 2px solid var(--ir-pen); outline-offset: 2px; }
+.ir-mode:has(input:disabled) { cursor: not-allowed; opacity: 0.45; }
 .ir-modes-narrow select, .ir-dock-mode { padding: 4px 8px; }
-.ir-modes-narrow select:focus-visible, .ir-dock-mode:focus-visible, .ir-root button:focus-visible, .ir-root summary:focus-visible, .ir-root textarea:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 2px; }
-.ir-mode-caption { font-size: .86em; color: var(--ir-note); }
-.ir-root select { min-height: 40px; max-width: 100%; font: inherit; border-radius: 8px; background: var(--ir-fold); border: 1px solid var(--ir-rule); color: var(--ir-ink); cursor: pointer; }
-.ir-root select:disabled { opacity: .55; cursor: not-allowed; }
+.ir-modes-narrow select:focus-visible, .ir-dock-mode:focus-visible, .ir-root button:focus-visible, .ir-root summary:focus-visible, .ir-root textarea:focus-visible { outline: 2px solid var(--ir-pen); outline-offset: 2px; }
+.ir-mode-caption { font-size: 12px; color: var(--ir-note); }
+.ir-root select { min-height: 36px; max-width: 100%; font: inherit; border-radius: 8px; background: var(--ir-fold); border: 1px solid var(--ir-line); color: var(--ir-ink); cursor: pointer; }
+.ir-root select:disabled { opacity: .45; cursor: not-allowed; }
 .ir-root select:focus-visible, .ir-section:focus-visible { outline: 2px solid var(--ir-pen); outline-offset: 2px; }
-.ir-root select:not(:disabled):hover { border-color: var(--dsw-alias-border-l2); }
-.ir-notice { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-layer-1); font-size: 0.9em; }
-.ir-notice-error { border-color: var(--dsw-alias-state-error-primary); color: var(--dsw-alias-label-primary); }
-.ir-notice-warn { border-color: var(--dsw-alias-state-warn-primary); color: var(--dsw-alias-label-primary); }
+.ir-root select:not(:disabled):hover { border-color: var(--ir-line); }
+.ir-notice { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 8px 12px; border: 1px solid var(--ir-rule); border-inline-start: 3px solid var(--ir-line); border-radius: 10px; background: var(--ir-raised); font-size: var(--ir-text-sm); color: var(--ir-ink); }
+.ir-notice-error { border-inline-start-color: var(--ir-missed); }
+.ir-notice-warn { border-inline-start-color: var(--ir-review); }
 .ir-notice-text { flex: 1 1 auto; min-width: 0; }
 .ir-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .ir-root button, .ir-root summary {
   display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-  min-height: 40px; max-width: 100%; border-radius: 8px; padding: 6px 12px;
-  font: inherit; font-size: .93em; font-weight: 500; cursor: pointer; color: var(--ir-ink);
+  min-height: 36px; max-width: 100%; border-radius: 12px; padding: 0 12px;
+  font: inherit; font-size: 1em; font-weight: 500; line-height: 1.4; cursor: pointer; color: var(--ir-ink);
   background: var(--ir-button, transparent); border: 1px solid var(--ir-edge, transparent);
-  transition: transform 120ms cubic-bezier(.23,1,.32,1); touch-action: manipulation;
+  transition: transform 120ms cubic-bezier(.23,1,.32,1), background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+  touch-action: manipulation;
 }
-.ir-root summary { list-style: none; justify-content: flex-start; padding-inline: 4px; color: var(--ir-note); }
+.ir-root summary { list-style: none; justify-content: flex-start; color: var(--ir-note); }
 .ir-root summary::-webkit-details-marker { display: none; }
 .ir-root details:not(.ir-more) > summary::before { content: ''; display: inline-block; width: 7px; height: 7px; margin: 0 8px 0 2px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); flex: none; }
 .ir-root details[open]:not(.ir-more) > summary::before { transform: rotate(45deg); }
-.ir-root button:disabled { cursor: not-allowed; opacity: .55; }
-.ir-root .ir-btn-primary { --ir-button: var(--ir-pen); color: var(--ir-paper); font-weight: 600; }
-.ir-root .ir-btn-accent { --ir-button: var(--ir-wash); --ir-edge: color-mix(in srgb, var(--ir-pen) 16%, transparent); color: color-mix(in srgb, var(--ir-pen) 55%, var(--ir-ink)); font-weight: 600; }
-.ir-root .ir-btn-secondary { --ir-button: var(--ir-paper); --ir-edge: var(--ir-rule); }
-.ir-root .ir-btn-ghost, .ir-root .ir-btn-link { color: var(--ir-note); padding-inline: 8px; }
-.ir-root .ir-btn-link { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--dsw-alias-border-l2); }
-.ir-root .ir-btn-danger { color: color-mix(in srgb, var(--ir-missed) 64%, var(--ir-ink)); --ir-button: color-mix(in srgb, var(--ir-missed) 9%, var(--ir-paper)); }
-.ir-root button:enabled:hover, .ir-root summary:hover { background: color-mix(in srgb, var(--ir-ink) 7%, var(--ir-button, transparent)); border-color: var(--dsw-alias-border-l2); }
+.ir-root button:disabled { cursor: not-allowed; opacity: .45; }
+.ir-root .ir-btn-primary { --ir-button: var(--ir-pen); --ir-edge: var(--ir-pen); background: var(--ir-pen); border-color: var(--ir-pen); color: var(--ir-paper); font-weight: 650; }
+.ir-root .ir-btn-accent { --ir-button: var(--ir-wash); --ir-edge: var(--ir-line); background: var(--ir-wash); border-color: var(--ir-line); color: var(--ir-ink); font-weight: 600; }
+.ir-root .ir-btn-secondary { --ir-button: var(--ir-raised); --ir-edge: var(--ir-line); background: var(--ir-raised); border-color: var(--ir-line); color: var(--ir-ink); }
+.ir-root .ir-btn-ghost, .ir-root .ir-btn-link { --ir-button: transparent; --ir-edge: transparent; background: transparent; border-color: transparent; color: var(--ir-note); }
+.ir-root .ir-btn-link { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--ir-line); }
+.ir-root .ir-btn-danger { --ir-button: transparent; --ir-edge: transparent; background: transparent; border-color: transparent; color: color-mix(in srgb, var(--ir-missed) 68%, var(--ir-ink)); }
+.ir-root button:enabled:hover, .ir-root summary:hover { background: color-mix(in srgb, var(--ir-ink) 7%, var(--ir-button, transparent)); border-color: var(--ir-line); }
+.ir-root button.ir-btn-danger:enabled:hover, .ir-root summary.ir-btn-danger:hover { background: color-mix(in srgb, var(--ir-missed) 10%, transparent); border-color: color-mix(in srgb, var(--ir-missed) 30%, transparent); }
 .ir-root button:enabled:active, .ir-root summary:active { transform: scale(.97); }
+.ir-root .ir-row-actions button, .ir-root .ir-row-actions summary, .ir-root .ir-btn-ghost, .ir-root .ir-btn-link, .ir-root .ir-jump, .ir-root .ir-ref summary, .ir-root .ir-details summary { min-height: 30px; border-radius: 8px; padding: 0 10px; font-size: var(--ir-text-sm); }
 .ir-more { margin-inline-start: auto; min-width: 0; max-width: 100%; }
 .ir-more[open] { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .ir-more[open] > summary .ir-icon { transform: rotate(90deg); }
 .ir-reject[open] { flex-basis: 100%; }
 .ir-reject[open] .ir-preview-list { margin: 8px 0; }
-.ir-said-text { padding: 8px 12px; border-inline-start: 2px solid var(--dsw-alias-border-l2); color: var(--ir-note); }
+.ir-said-text { padding: 8px 12px; border-inline-start: 2px solid var(--ir-line); color: var(--ir-note); }
+.ir-said { min-width: 0; }
 .ir-said-text, .ir-item-text { white-space: pre-wrap; }
 .ir-clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.ir-section { display: flex; flex-direction: column; gap: 8px; }
+.ir-fixed-summary { display: grid; gap: 4px; padding: 8px 10px; border-radius: 10px; border-inline-start: 2px solid var(--ir-pen); background: var(--ir-raised); }
+.ir-fixed-line { display: flex; gap: 8px; min-width: 0; align-items: baseline; }
+.ir-goal-line { align-items: center; }
+.ir-goal-line .ir-fixed-text { font-size: var(--ir-text-md); font-weight: 500; color: var(--ir-ink); flex: 1 1 auto; }
+.ir-goal-line .ir-source { flex-shrink: 0; }
+.ir-fixed-label { flex: 0 0 auto; color: var(--ir-note); font-size: var(--ir-text-sm); }
+.ir-fixed-text { min-width: 0; flex: 1 1 auto; color: var(--ir-note); font-size: var(--ir-text-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ir-section { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .ir-section-head { display: flex; align-items: center; justify-content: space-between; gap: 4px 8px; flex-wrap: wrap; }
-.ir-section-head h3 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1.07em; font-weight: 650; color: var(--ir-ink); }
-.ir-muted { font-size: .86em; color: var(--ir-note); font-weight: 400; }
-.ir-item { display: flex; flex-direction: column; gap: 4px; padding: 4px 0 8px 12px; border-inline-start: 2px solid var(--ir-rule); min-width: 0; }
-.ir-item:has(.ir-source-confirmed) { border-inline-start-color: color-mix(in srgb, var(--ir-accepted) 50%, transparent); }
-.ir-item:has(.ir-source-ai) { border-inline-start-color: color-mix(in srgb, var(--ir-review) 60%, transparent); }
-.ir-item:focus { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 2px; }
-.ir-item-goal { border-left-color: var(--dsw-alias-brand-primary); }
+.ir-section-head h3 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: var(--ir-text-lg); font-weight: 650; color: var(--ir-ink); }
+.ir-muted { font-size: var(--ir-text-sm); color: var(--ir-note); font-weight: 400; }
+.ir-goal-section { background: var(--ir-raised); border: 1px solid var(--ir-rule); border-radius: 18px; padding: 18px; box-shadow: 0 1px 2px color-mix(in srgb, var(--ir-ink) 6%, transparent); }
+.ir-goal-section .ir-section-head h3 { font-size: var(--ir-text-sm); font-weight: 600; color: var(--ir-note); }
+.ir-item { display: flex; flex-direction: column; gap: 6px; padding: 10px 0; min-width: 0; border-inline-start: 0; }
+.ir-item + .ir-item { border-top: 1px solid color-mix(in srgb, var(--ir-rule) 70%, transparent); }
+.ir-item:focus { outline: 2px solid var(--ir-pen); outline-offset: 2px; }
+.ir-item-goal { border-left: 0; }
 .ir-item-head { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .ir-item-main { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; min-width: 0; }
 .ir-item-text { flex: 1 1 12em; min-width: 0; }
-.ir-item-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: .86em; color: var(--ir-note); }
+.ir-item-goal .ir-item-text { font-size: var(--ir-text-xl); font-weight: 650; line-height: 1.45; letter-spacing: -0.01em; }
+.ir-item-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: var(--ir-text-sm); color: var(--ir-note); }
 .ir-source, .ir-lock, .ir-dock-pending, .ir-dock-prefix { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
-.ir-source, .ir-dock-pending { border-radius: 6px; padding: 2px 8px; font-weight: 500; background: color-mix(in srgb, var(--ir-signal, var(--ir-muted)) 12%, var(--ir-paper)); color: var(--ir-ink); }
-.ir-source::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--ir-signal, var(--ir-muted)); }
+.ir-source, .ir-dock-pending { border-radius: 999px; padding: 2px 8px; font-size: var(--ir-text-sm); font-weight: 500; line-height: 1.4; background: color-mix(in srgb, var(--ir-signal, var(--ir-muted)) 10%, transparent); color: var(--ir-ink); }
+.ir-source::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--ir-signal, var(--ir-muted)); flex: none; }
 .ir-source-confirmed, .ir-source-verified { --ir-signal: var(--ir-accepted); }
 .ir-source-ai, .ir-dock-pending { --ir-signal: var(--ir-review); }
 .ir-source-user { --ir-signal: var(--ir-pen); }
+.ir-lock { font-size: var(--ir-text-sm); color: var(--ir-note); }
 .ir-lock .ir-icon { width: 13px; height: 13px; }
 .ir-ref { display: inline; }
-.ir-ref summary { cursor: pointer; color: var(--dsw-alias-label-secondary); }
-.ir-ref-body, .ir-evidence-body { margin: 4px 0 0; padding: 6px 8px; border-radius: 6px; background: var(--dsw-alias-bg-layer-2); white-space: pre-wrap; font: inherit; font-size: 0.82em; max-height: 12em; overflow: auto; }
-.ir-overview { display: flex; flex-direction: column; gap: 8px; padding-block: 4px 8px; border-bottom: 1px solid var(--ir-rule); }
+.ir-ref summary { cursor: pointer; color: var(--ir-note); }
+.ir-ref-body, .ir-evidence-body { margin: 4px 0 0; padding: 6px 8px; border-radius: 8px; background: var(--ir-fold); white-space: pre-wrap; font-family: inherit; font-size: var(--ir-text-sm); max-height: 12em; overflow: auto; }
+.ir-overview { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border: 1px solid var(--ir-rule); border-radius: 14px; background: var(--ir-raised); }
 .ir-scale { display: flex; gap: 4px; height: 6px; margin-top: 4px; }
-.ir-scale > span { min-width: 4px; border-radius: 4px; background: var(--ir-signal); }
-.ir-legend, .ir-check-row { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; font-variant-numeric: tabular-nums; font-size: .93em; }
+.ir-scale > span { min-width: 4px; border-radius: 999px; background: var(--ir-signal); }
+.ir-legend, .ir-check-row { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; font-variant-numeric: tabular-nums; font-size: var(--ir-text-sm); }
 .ir-legend { justify-content: space-between; }
 .ir-tone-met { --ir-signal: var(--ir-accepted); }
 .ir-tone-missed { --ir-signal: var(--ir-missed); }
 .ir-tone-unverified { --ir-signal: var(--ir-muted); }
 .ir-legend > span, .ir-check { display: inline-flex; align-items: center; gap: 4px; font-weight: 500; }
 .ir-legend .ir-icon, .ir-check .ir-icon { color: var(--ir-signal); stroke-width: 2.4; }
-.ir-first-miss { border-inline-start: 2px solid var(--ir-missed); padding-inline-start: 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.ir-root .ir-jump { align-self: flex-start; color: var(--ir-ink); text-decoration: none; background: var(--ir-fold); }
-.ir-check-note { flex: 1 0 100%; font-size: .93em; }
+.ir-first-miss { border-inline-start: 2px solid var(--ir-missed); padding-inline-start: 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: var(--ir-text-sm); }
+.ir-root .ir-jump { align-self: flex-start; color: var(--ir-note); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--ir-line); background: transparent; }
+.ir-check-note { flex: 1 0 100%; font-size: var(--ir-text-sm); }
 .ir-evidence, .ir-ref, .ir-ref-body { min-width: 0; max-width: 100%; }
 .ir-evidence[open] { flex-basis: 100%; }
 .ir-review { gap: 12px; }
 .ir-review h3 .ir-icon { color: var(--ir-review); width: 20px; height: 20px; }
-.ir-proposal, .ir-start { display: grid; grid-template-columns: minmax(0,1fr); gap: 12px; padding: 16px; border-radius: 12px; background: color-mix(in srgb, var(--ir-review) 8%, var(--ir-paper)); }
+.ir-proposal { display: grid; grid-template-columns: minmax(0,1fr); gap: 10px; padding: 16px; border: 1px solid var(--ir-rule); border-inline-start: 3px solid var(--ir-review); border-radius: 14px; background: var(--ir-raised); }
 .ir-proposal-line { display: grid; grid-template-columns: minmax(0, 5.5em) minmax(0, 1fr); align-items: baseline; gap: 4px 8px; white-space: pre-wrap; }
-.ir-proposal-label { font-size: .86em; font-weight: 500; color: var(--ir-note); }
-.ir-after { font-weight: 550; }
-.ir-pill { display: inline-flex; align-items: center; padding: 4px 8px; border-radius: 6px; font-size: .86em; font-weight: 500; }
-.ir-pill-warn { color: var(--ir-ink); background: color-mix(in srgb, var(--ir-review) 14%, var(--ir-paper)); }
-.ir-editor { display: flex; flex-direction: column; gap: 8px; padding: 8px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 8px; background: var(--dsw-alias-bg-layer-1); }
-.ir-editor-title { font-size: 0.86em; font-weight: 600; color: var(--dsw-alias-label-primary); }
-.ir-editor-old, .ir-editor-new { display: flex; flex-direction: column; gap: 3px; }
-.ir-editor-label { font-size: 0.78em; color: var(--dsw-alias-label-secondary); }
-.ir-editor-value { white-space: pre-wrap; padding: 4px 8px; border-radius: 6px; background: var(--dsw-alias-bg-layer-2); }
+.ir-proposal-label { font-size: var(--ir-text-sm); font-weight: 500; color: var(--ir-note); }
+.ir-before { font-weight: 400; }
+.ir-after { font-weight: 600; }
+.ir-pill { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; font-size: var(--ir-text-sm); font-weight: 500; color: var(--ir-ink); }
+.ir-pill-warn { background: color-mix(in srgb, var(--ir-review) 14%, transparent); }
+.ir-editor { display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px solid var(--ir-line); border-radius: 14px; background: var(--ir-raised); }
+.ir-editor-title { font-size: var(--ir-text-md); font-weight: 650; color: var(--ir-ink); }
+.ir-editor-old, .ir-editor-new { display: flex; flex-direction: column; gap: 4px; }
+.ir-editor-label { font-size: var(--ir-text-sm); font-weight: 600; color: var(--ir-note); }
+.ir-editor-value { white-space: pre-wrap; padding: 6px 8px; border-radius: 8px; background: var(--ir-fold); font-size: var(--ir-text-sm); max-height: 12em; overflow: auto; }
 .ir-diff-del { text-decoration: line-through; background: color-mix(in srgb, var(--ir-missed) 12%, transparent); border-radius: 3px; }
 .ir-diff-ins { text-decoration: underline; text-underline-offset: 3px; background: color-mix(in srgb, var(--ir-accepted) 15%, transparent); border-radius: 3px; font-weight: 600; }
-.ir-editor textarea { width: 100%; min-height: 4.5em; resize: vertical; font: inherit; color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-base); border: 1px solid var(--dsw-alias-border-l2); border-radius: 6px; padding: 6px 8px; }
-.ir-editor select { font: inherit; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--dsw-alias-border-l2); background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-primary); }
-.ir-checkbox { display: inline-flex; align-items: center; gap: 6px; font-size: 0.84em; color: var(--dsw-alias-label-secondary); }
-.ir-checkbox input { width: 16px; height: 16px; margin: 0; accent-color: var(--dsw-alias-brand-primary); }
-.ir-field { display: flex; flex-direction: column; gap: 4px; font-size: 0.84em; color: var(--dsw-alias-label-secondary); }
+.ir-editor textarea { width: 100%; min-height: 5em; resize: vertical; font: inherit; font-size: var(--ir-text-md); color: var(--ir-ink); background: var(--ir-paper); border: 1px solid var(--ir-line); border-radius: 10px; padding: 10px 12px; }
+.ir-editor textarea:focus-visible { outline: 2px solid var(--ir-pen); outline-offset: 2px; }
+.ir-editor select { font: inherit; font-size: var(--ir-text-sm); padding: 4px 8px; border-radius: 8px; border: 1px solid var(--ir-line); background: var(--ir-paper); color: var(--ir-ink); }
+.ir-checkbox { display: inline-flex; align-items: center; gap: 6px; font-size: var(--ir-text-sm); color: var(--ir-note); }
+.ir-checkbox input { width: 16px; height: 16px; margin: 0; accent-color: var(--ir-pen); }
+.ir-field { display: flex; flex-direction: column; gap: 4px; font-size: var(--ir-text-sm); color: var(--ir-note); }
 .ir-lost-list, .ir-preview-list { margin: 0; padding-left: 1.3em; white-space: pre-wrap; display: flex; flex-direction: column; gap: 2px; }
-.ir-receipt { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 8px; background: var(--dsw-alias-bg-layer-1); }
-.ir-receipt-status { font-size: 0.88em; font-weight: 600; padding-left: 6px; border-left: 2px solid var(--dsw-alias-border-l1); }
-.ir-receipt-ack { color: var(--dsw-alias-label-primary); border-left-color: var(--dsw-alias-state-success-primary); }
-.ir-receipt-pending { color: var(--dsw-alias-label-primary); }
-.ir-receipt-warn { color: var(--dsw-alias-label-primary); border-left-color: var(--dsw-alias-state-warn-primary); }
-.ir-details { font-size: .93em; }
-.ir-details summary { cursor: pointer; color: var(--dsw-alias-label-secondary); }
+.ir-receipt { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border: 1px solid var(--ir-rule); border-inline-start: 3px solid var(--ir-muted); border-radius: 12px; background: var(--ir-raised); }
+.ir-receipt:has(.ir-receipt-ack) { border-inline-start-color: var(--ir-accepted); }
+.ir-receipt:has(.ir-receipt-warn) { border-inline-start-color: var(--ir-review); }
+.ir-receipt:has(.ir-receipt-pending) { border-inline-start-color: var(--ir-muted); }
+.ir-receipt-status { display: flex; align-items: center; gap: 6px; font-size: var(--ir-text-sm); font-weight: 600; color: var(--ir-ink); }
+.ir-receipt-status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--ir-signal, var(--ir-muted)); flex: none; }
+.ir-receipt-ack { --ir-signal: var(--ir-accepted); }
+.ir-receipt-pending { --ir-signal: var(--ir-muted); }
+.ir-receipt-warn { --ir-signal: var(--ir-review); }
+.ir-rejected { gap: 4px 8px; }
+.ir-details { font-size: var(--ir-text-sm); }
+.ir-details summary { cursor: pointer; color: var(--ir-note); }
 .ir-history-list { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 0; }
-.ir-history-row { display: flex; flex-direction: column; gap: 2px; padding-left: 8px; border-left: 2px solid var(--dsw-alias-border-l1); }
-.ir-history-meta { font-size: 0.78em; color: var(--dsw-alias-label-secondary); }
-.ir-history-change { white-space: pre-wrap; font-size: 0.88em; }
-.ir-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 6px 0; color: var(--dsw-alias-label-secondary); }
-.ir-start { background: var(--ir-wash); }
+.ir-history-row { display: flex; flex-direction: column; gap: 2px; padding-left: 10px; border-left: 2px solid var(--ir-rule); }
+.ir-history-meta { font-size: var(--ir-text-sm); color: var(--ir-note); }
+.ir-history-change { white-space: pre-wrap; font-size: var(--ir-text-md); line-height: 1.4; }
+.ir-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 0; color: var(--ir-note); }
+.ir-loading { flex-direction: row; align-items: center; gap: 8px; }
+.ir-spinner { width: 16px; height: 16px; flex: none; border-radius: 50%; border: 2px solid var(--ir-fold); border-top-color: var(--ir-pen); animation: ir-spin .9s linear infinite; }
+.ir-empty-title { color: var(--ir-ink); font-size: var(--ir-text-lg); font-weight: 650; line-height: 1.4; }
+.ir-start { display: grid; grid-template-columns: minmax(0,1fr); gap: 12px; padding: 20px; border: 1px solid var(--ir-rule); border-radius: 16px; background: var(--ir-raised); }
 .ir-start .ir-empty { gap: 8px; padding: 0; }
-.ir-start .ir-empty > .ir-icon { width: 32px; height: 32px; }
-.ir-empty-title { color: var(--ir-ink); font-size: 1.2em; font-weight: 600; }
-.ir-example { display: grid; gap: 4px; padding-inline-start: 12px; border-inline-start: 2px solid var(--ir-pen); font-size: .93em; color: var(--ir-ink); }
-.ir-example strong { font-weight: 500; color: var(--ir-note); font-size: .93em; }
-.ir-empty-guide { line-height: 1.6; }
-.ir-value { display: flex; flex-direction: column; gap: 4px; padding: 8px; border-left: 2px solid var(--dsw-alias-border-l1); font-size: 0.84em; color: var(--dsw-alias-label-secondary); }
-.ir-value-title { font-weight: 600; color: var(--dsw-alias-label-primary); }
-.ir-value-body { margin: 0; line-height: 1.6; }
+.ir-start .ir-empty > .ir-icon { width: 24px; height: 24px; padding: 10px; border-radius: 12px; background: var(--ir-fold); color: var(--ir-pen); box-sizing: content-box; }
+.ir-waiting { border-inline-start: 3px solid var(--ir-review); }
+.ir-waiting .ir-empty > .ir-icon { color: var(--ir-review); background: color-mix(in srgb, var(--ir-review) 10%, transparent); animation: ir-breathe 2.8s ease-in-out infinite; }
+.ir-after-turn { border-inline-start: 3px solid var(--ir-line); }
+.ir-after-turn .ir-empty > .ir-icon { color: var(--ir-note); background: var(--ir-fold); }
+.ir-waiting-note { font-size: var(--ir-text-md); font-weight: 500; line-height: 1.65; color: var(--ir-ink); max-width: 44em; text-wrap: pretty; }
+.ir-after-turn-note { font-size: var(--ir-text-md); font-weight: 400; line-height: 1.65; color: var(--ir-note); max-width: 44em; text-wrap: pretty; }
+.ir-empty-purpose, .ir-empty-guide { font-size: var(--ir-text-md); line-height: 1.65; }
+.ir-empty-purpose { color: var(--ir-note); }
+.ir-empty-guide { color: var(--ir-ink); }
+.ir-example { display: grid; gap: 4px; padding: 8px 10px 8px 12px; border-inline-start: 1px solid var(--ir-line); border-radius: 0 8px 8px 0; background: var(--ir-fold); font-size: var(--ir-text-sm); color: var(--ir-ink); }
+.ir-example strong { font-weight: 600; color: var(--ir-note); font-size: var(--ir-text-sm); }
+.ir-value { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-left: 2px solid var(--ir-line); border-radius: 0 10px 10px 0; background: transparent; font-size: var(--ir-text-sm); line-height: 1.65; color: var(--ir-note); }
+.ir-value-title { font-weight: 600; color: var(--ir-ink); }
+.ir-value-body { margin: 0; line-height: 1.65; }
 .ir-footer-actions { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px; }
 .ir-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-.ir-dock-root { display: flex; flex-direction: column; gap: 4px; container-name: ir-dock; }
-.ir-dock { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: center; gap: 6px 8px; padding: 4px 8px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 8px; background: var(--dsw-alias-bg-layer-1); font-size: 0.86em; }
+@keyframes ir-breathe { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+@keyframes ir-spin { to { transform: rotate(360deg); } }
+.ir-dock-root { display: flex; flex-direction: column; gap: 6px; container-name: ir-dock; }
+.ir-dock { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: center; gap: 6px 8px; padding: 6px 8px 6px 12px; border: 1px solid var(--ir-line); border-radius: 14px; background: var(--dsw-alias-bg-layer-1); box-shadow: 0 1px 2px color-mix(in srgb, var(--ir-ink) 6%, transparent); }
 .ir-dock-main { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.ir-dock-prefix { flex: 0 0 auto; white-space: nowrap; color: var(--dsw-alias-label-secondary); }
+.ir-dock-prefix { flex: 0 0 auto; white-space: nowrap; color: var(--ir-note); font-weight: 500; }
 .ir-dock-source { flex: 0 0 auto; }
-.ir-dock-text { flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--dsw-alias-label-primary); }
-.ir-dock-pending { flex: 0 0 auto; white-space: nowrap; font-weight: 600; color: var(--dsw-alias-label-primary); }
+.ir-dock-text { flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--ir-ink); font-weight: 500; }
+.ir-dock-pending { flex: 0 0 auto; white-space: nowrap; font-weight: 600; color: var(--ir-ink); }
 .ir-dock-side { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; }
 .ir-dock-open { flex: 0 0 auto; white-space: nowrap; text-align: center; }
-.ir-dock-prefix .ir-icon { color: var(--ir-pen); width: 18px; height: 18px; }
+.ir-dock-prefix .ir-icon { color: var(--ir-pen); width: 16px; height: 16px; padding: 5px; border-radius: 8px; background: var(--ir-fold); box-sizing: content-box; }
 .ir-dock-pending .ir-icon { color: var(--ir-review); }
-.ir-root .ir-dock-mode { font-size: 1em; }
-.ir-root .ir-dock-open { font-size: 1em; }
+.ir-dock-waiting .ir-dock { border-color: color-mix(in srgb, var(--ir-review) 30%, var(--ir-line)); }
+.ir-root .ir-dock-open { --ir-button: var(--ir-pen); --ir-edge: var(--ir-pen); background: var(--ir-pen); border-color: var(--ir-pen); color: var(--ir-paper); font-weight: 650; font-size: 1em; }
+.ir-root .ir-dock-mode { font-size: 1em; background: transparent; border-color: transparent; border-radius: 8px; padding: 4px 8px; }
+.ir-root .ir-dock-mode:not(:disabled):hover { background: var(--ir-fold); border-color: transparent; }
 .ir-dock-cta-short { display: none; }
 .ir-dock-mode { max-width: 8em; min-width: 0; }
-.ir-dock-error { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 2px 6px; font-size: 0.8em; color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-layer-1); border: 1px solid var(--dsw-alias-state-error-primary); border-radius: 6px; }
+.ir-dock-note { display: flex; align-items: flex-start; gap: 8px; padding: 8px 12px; border-inline-start: 2px solid var(--ir-review); border-radius: 10px; background: color-mix(in srgb, var(--ir-review) 6%, var(--ir-paper)); font-size: var(--ir-text-md); font-weight: 400; line-height: 1.5; color: var(--ir-ink); overflow-wrap: anywhere; }
+.ir-dock-note > span { flex: 1 1 auto; min-width: 0; }
+.ir-dock-note .ir-icon { color: var(--ir-review); width: 18px; height: 18px; margin-top: 3px; }
+.ir-dock-note-quiet { border-inline-start-color: var(--ir-line); background: var(--ir-raised); }
+.ir-dock-note-quiet .ir-icon { color: var(--ir-note); }
+.ir-dock-error { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 10px; font-size: var(--ir-text-sm); color: var(--ir-ink); background: var(--ir-raised); border: 1px solid var(--ir-missed); border-radius: 10px; }
 .ir-dock-inline { padding: 0; border: 0; background: transparent; display: block; }
 @container (max-width: 380px) {
   .ir-modes-wide { display: none; }
   .ir-modes-narrow { display: inline-flex; }
-  .ir-scroll, .ir-sticky-head, .ir-proposal, .ir-start { padding: 12px; }
+  .ir-scroll { padding: 14px; gap: 16px; }
+  .ir-sticky-head { padding: 12px 14px 10px; }
+  .ir-subtitle { display: none; }
+  .ir-proposal, .ir-start { padding: 14px; }
+  .ir-goal-section { padding: 14px; }
   .ir-proposal-line { grid-template-columns: minmax(0,1fr); }
   .ir-notice { flex-wrap: wrap; }
   .ir-notice-text { flex-basis: 100%; }
@@ -638,16 +693,15 @@ window.__ModuleLoader__.load({
 @container ir-dock (max-width: 380px) {
   .ir-dock-prefix .ir-icon, .ir-dock-pending .ir-icon { display: none; }
   .ir-dock-main { gap: 4px; }
-  .ir-dock-source, .ir-dock-pending { padding-inline: 4px; }
+  .ir-dock-source, .ir-dock-pending { padding-inline: 6px; }
 }
 @media (pointer: coarse) {
-  .ir-root button, .ir-root summary, .ir-mode, .ir-root select, .ir-checkbox { min-height: 44px; }
+  .ir-root button, .ir-root summary, .ir-root .ir-mode, .ir-root select, .ir-root .ir-checkbox, .ir-root .ir-row-actions button, .ir-root .ir-row-actions summary, .ir-root .ir-btn-link, .ir-root .ir-btn-ghost, .ir-root .ir-ref summary, .ir-root .ir-details summary { min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ir-root * { transition: none !important; animation: none !important; }
   .ir-root button:enabled:active, .ir-root summary:active { transform: none; }
-}
-`
+}`
 
     function createObservable(initial) {
       let value = initial
@@ -856,6 +910,10 @@ window.__ModuleLoader__.load({
 
       const items = view?.items ?? []
       const goal = items.find(item => item.kind === 'goal')
+      const hasSession = sessionId !== undefined && sessionId !== null
+      const viewReady = view !== undefined && view !== null
+      const waitingForUnderstanding = hasSession && viewReady && goal === undefined && view.hasRequest === true && running === true
+      const unrecordedAfterTurn = hasSession && viewReady && goal === undefined && view.hasRequest === true && running !== true
       const outcomes = items.filter(item => item.kind === 'outcome')
       const boundaries = items.filter(item => item.kind === 'boundary')
       const criteria = items.filter(item => item.kind === 'criterion')
@@ -1302,7 +1360,6 @@ window.__ModuleLoader__.load({
             h('summary', null, t('checks.evidence')),
             h('pre', { className: 'ir-evidence-body' }, check.evidence),
           ) : null,
-          result === 'unverified' ? h('div', { className: 'ir-muted ir-check-note' }, t('checks.unverifiedNote')) : null,
         )
       }
 
@@ -1461,9 +1518,9 @@ window.__ModuleLoader__.load({
       const renderReceipt = () => {
         if (view === null || view === undefined) return null
         if (view.receipt !== undefined && !hasCurrentReceipt) {
-          return h('section', { className: 'ir-section', 'aria-label': t('sections.receipt') },
+          return h('section', { className: 'ir-receipt ir-receipt-pending', 'aria-label': t('sections.receipt') },
             h('div', { className: 'ir-section-head' }, h('h3', null, t('sections.receipt'))),
-            h('div', { className: 'ir-muted' }, t('receipt.superseded')),
+            h('div', { className: 'ir-receipt-status ir-receipt-pending', role: 'status', 'aria-live': 'polite' }, t('receipt.superseded')),
           )
         }
         if (receipt === undefined) return null
@@ -1477,7 +1534,7 @@ window.__ModuleLoader__.load({
         const statusClass = phase === 'acknowledged' ? 'ir-receipt-ack' : (phase === 'undelivered' ? 'ir-receipt-warn' : 'ir-receipt-pending')
         return h('section', { className: 'ir-receipt', 'aria-label': t('sections.receipt') },
           h('div', { className: 'ir-section-head' },
-            h('h3', { className: 'ir-section-head-h3', style: { margin: 0, fontSize: '0.86em', color: 'var(--dsw-alias-label-secondary)' } }, t('sections.receipt')),
+            h('h3', null, t('sections.receipt')),
             pending && view.proposals.length > 0 ? h('span', { className: 'ir-pill ir-pill-warn' }, t('proposal.needDecision')) : null,
           ),
           h('div', { className: `ir-receipt-status ${statusClass}`, role: 'status', 'aria-live': 'polite' }, statusText),
@@ -1511,7 +1568,7 @@ window.__ModuleLoader__.load({
       }
 
       const renderHistory = () => {
-        if (view === null || view === undefined) return null
+        if (view === null || view === undefined || view.history.length === 0) return null
         const groups = []
         const index = new Map()
         for (const entry of view.history) {
@@ -1526,24 +1583,22 @@ window.__ModuleLoader__.load({
         }
         groups.reverse()
         return h('section', { className: 'ir-section', 'aria-label': t('sections.history') },
-          groups.length === 0
-            ? h('div', { className: 'ir-muted' }, t('history.empty'))
-            : h('details', { className: 'ir-details' },
-              h('summary', null, mark('clock'), `${t('sections.history')} (${groups.length})`),
-              h('div', { className: 'ir-history-list' }, groups.map(group => h('div', { className: 'ir-history-row', key: group.key },
-                h('div', { className: 'ir-history-meta' },
-                  `${t('history.version', { version: group.revision })} · ${t(`history.${group.actor}`)} · ${t(`action.${group.action}`)}`,
-                ),
-                group.entries.map((entry, entryIndex) => {
-                  let text
-                  if (entry.before === null && entry.after !== null) text = `${t('history.added')}${t('history.sep')}${entry.after.text}`
-                  else if (entry.before !== null && entry.after === null) text = `${t('history.deleted')}${t('history.sep')}${entry.before.text}`
-                  else if (entry.before !== null && entry.after !== null && entry.before.text === entry.after.text) text = `${t('history.unchanged')}${t('history.sep')}${entry.after.text}`
-                  else text = `${entry.before?.text ?? ''} → ${entry.after?.text ?? ''}`
-                  return h('div', { className: 'ir-history-change', key: `${group.key}-${entryIndex}` }, text)
-                }),
-              ))),
-            ),
+          h('details', { className: 'ir-details' },
+            h('summary', null, mark('clock'), `${t('sections.history')} (${groups.length})`),
+            h('div', { className: 'ir-history-list' }, groups.map(group => h('div', { className: 'ir-history-row', key: group.key },
+              h('div', { className: 'ir-history-meta' },
+                `${t('history.version', { version: group.revision })} · ${t(`history.${group.actor}`)} · ${t(`action.${group.action}`)}`,
+              ),
+              group.entries.map((entry, entryIndex) => {
+                let text
+                if (entry.before === null && entry.after !== null) text = `${t('history.added')}${t('history.sep')}${entry.after.text}`
+                else if (entry.before !== null && entry.after === null) text = `${t('history.deleted')}${t('history.sep')}${entry.before.text}`
+                else if (entry.before !== null && entry.after !== null && entry.before.text === entry.after.text) text = `${t('history.unchanged')}${t('history.sep')}${entry.after.text}`
+                else text = `${entry.before?.text ?? ''} → ${entry.after?.text ?? ''}`
+                return h('div', { className: 'ir-history-change', key: `${group.key}-${entryIndex}` }, text)
+              }),
+            ))),
+          ),
         )
       }
 
@@ -1571,7 +1626,10 @@ window.__ModuleLoader__.load({
       const rootChildren = [
         h('style', { key: 'style' }, CSS),
         h('div', { key: 'titlebar', className: 'ir-titlebar' },
-          h('div', { className: 'ir-title', 'aria-description': t('subtitle') }, mark('intent'), t('title')),
+          h('div', { className: 'ir-title-block' },
+            h('div', { className: 'ir-title', 'aria-description': t('subtitle') }, mark('intent'), h('span', null, t('title'))),
+            h('div', { className: 'ir-subtitle' }, t('subtitle')),
+          ),
           busy ? h('span', { className: 'ir-muted', role: 'status' }, t('review.saving')) : null,
           onClose !== undefined ? h('button', {
             type: 'button',
@@ -1655,7 +1713,9 @@ window.__ModuleLoader__.load({
         ))
       }
       if (sessionId !== undefined && sessionId !== null && (view === undefined || view === null)) {
-        rootChildren.push(h('div', { key: 'loading', className: 'ir-empty' }, h('span', { className: 'ir-empty-title' }, t('loading'))))
+        rootChildren.push(h('div', { key: 'loading', className: 'ir-empty ir-loading' },
+          h('span', { className: 'ir-spinner', 'aria-hidden': true }),
+          h('span', { className: 'ir-empty-title' }, t('loading'))))
       } else if (view !== undefined && view !== null) {
         if (editing?.type === 'restart') {
           rootChildren.push(h('div', { key: 'restart', className: 'ir-section' }, renderEditing()))
@@ -1674,30 +1734,47 @@ window.__ModuleLoader__.load({
           }
           if (view.requestRef !== undefined) rootChildren.push(h('div', { key: 'request', className: 'ir-request' }, renderRequest()))
           if (goal !== undefined && criteria.length > 0) rootChildren.push(renderOverview())
-          const valueBlock = h('div', { key: 'value', className: 'ir-value' },
+          const showValue = goal !== undefined && !view.history?.some(entry => entry.actor === 'user')
+          const valueBlock = showValue ? h('div', { key: 'value', className: 'ir-value' },
             h('div', { className: 'ir-value-title' }, t('value.title')),
             h('p', { className: 'ir-value-body' }, t('value.body')),
-          )
+          ) : null
           if (goal === undefined) {
-            rootChildren.push(h('div', { key: 'goal-empty', className: 'ir-section ir-start' },
-              h('div', { className: 'ir-empty' },
-                mark('intent'),
-                h('span', { className: 'ir-empty-title' }, view.hasRequest ? t('empty.noUnderstanding') : t('empty.noGoal')),
-                !view.hasRequest ? h('span', { className: 'ir-empty-purpose' }, t('subtitle')) : null,
-                view.hasRequest ? h('span', null, t('empty.gapHint')) : null,
-                h('span', { className: 'ir-empty-guide' }, t('empty.draftGuide')),
-                !view.hasRequest ? h('div', { className: 'ir-example' },
-                  h('strong', null, t('review.exampleLabel')), h('span', null, t('review.example')),
-                ) : null,
-              ),
-              editing?.type === 'add' && editing.kind === 'goal'
-                ? renderEditing()
-                : h('div', { className: 'ir-actions' },
-                  h('button', { type: 'button', className: 'ir-btn-primary', disabled: busy, onClick: () => openAdd('goal') }, mark('edit'), t('empty.writeGoal')),
+            if (waitingForUnderstanding || unrecordedAfterTurn) {
+              const waiting = waitingForUnderstanding
+              rootChildren.push(h('div', { key: 'goal-empty', className: `ir-section ir-start ${waiting ? 'ir-waiting' : 'ir-after-turn'}` },
+                h('div', { className: 'ir-empty' },
+                  mark(waiting ? 'clock' : 'intent'),
+                  h('span', { className: 'ir-empty-title' }, waiting ? t('empty.waitingTitle') : t('empty.unrecordedTitle')),
+                  h('span', { className: waiting ? 'ir-waiting-note' : 'ir-after-turn-note' },
+                    waiting ? t('empty.waitingBody') : t('empty.unrecordedBody')),
                 ),
-            ))
+                editing?.type === 'add' && editing.kind === 'goal'
+                  ? renderEditing()
+                  : h('div', { className: 'ir-actions' },
+                    h('button', { type: 'button', className: 'ir-btn-secondary', disabled: busy, onClick: () => openAdd('goal') }, mark('edit'), t('empty.addUnderstanding')),
+                  ),
+              ))
+            } else {
+              rootChildren.push(h('div', { key: 'goal-empty', className: 'ir-section ir-start' },
+                h('div', { className: 'ir-empty' },
+                  mark('intent'),
+                  h('span', { className: 'ir-empty-title' }, t('empty.noGoal')),
+                  h('span', { className: 'ir-empty-purpose' }, t('subtitle')),
+                  h('span', { className: 'ir-empty-guide' }, t('empty.draftGuide')),
+                  h('div', { className: 'ir-example' },
+                    h('strong', null, t('review.exampleLabel')), h('span', null, t('review.example')),
+                  ),
+                ),
+                editing?.type === 'add' && editing.kind === 'goal'
+                  ? renderEditing()
+                  : h('div', { className: 'ir-actions' },
+                    h('button', { type: 'button', className: 'ir-btn-primary', disabled: busy, onClick: () => openAdd('goal') }, mark('edit'), t('empty.writeGoal')),
+                  ),
+              ))
+            }
           } else {
-            rootChildren.push(h('div', { key: 'goal-section', className: 'ir-section' },
+            rootChildren.push(h('div', { key: 'goal-section', className: 'ir-section ir-goal-section' },
               h('div', { className: 'ir-section-head' },
                 h('h3', null, t('sections.goal')),
                 h('button', { type: 'button', className: 'ir-btn-link', disabled: busy, onClick: openRestart }, t('startNew')),
@@ -1751,14 +1828,16 @@ window.__ModuleLoader__.load({
               ))
             }
           }
-          rootChildren.push(valueBlock)
-          rootChildren.push(h('div', { key: 'history', className: 'ir-section-block' }, renderHistory()))
+          if (valueBlock !== null) rootChildren.push(valueBlock)
+          const historyBlock = goal === undefined && view.hasRequest === true ? null : renderHistory()
+          if (historyBlock !== null) rootChildren.push(h('div', { key: 'history', className: 'ir-section-block' }, historyBlock))
         }
       }
       const fixedSummary = goal === undefined ? null : h('div', { className: 'ir-fixed-summary', 'aria-label': t('fixedSummary') },
         h('div', { className: 'ir-fixed-line ir-goal-line' },
-          h('span', { className: 'ir-fixed-text', title: goal.text }, goal.text),
+          h('span', { className: 'ir-fixed-label' }, t('fixedSummary')),
           h('span', { className: `ir-source ir-source-${goal.source}` }, t(`source.${goal.source}`)),
+          h('span', { className: 'ir-fixed-text', title: goal.text }, goal.text),
         ),
         h('div', { className: 'ir-fixed-line' },
           h('span', { className: 'ir-fixed-label' }, t('sections.boundaries')),
@@ -1859,15 +1938,26 @@ window.__ModuleLoader__.load({
       const modeValue = view?.mode ?? 'balance'
       const goal = view?.items?.find(item => item.kind === 'goal')
       const boundary = view?.items?.find(item => item.kind === 'boundary')
+      const waiting = !noSession && viewReady && goal === undefined && view.hasRequest === true && running === true
+      const afterTurn = !noSession && viewReady && goal === undefined && view.hasRequest === true && running !== true
       const summary = noSession
         ? t('dock.start')
         : !viewReady
           ? t('dock.loading')
-          : goal === undefined
-            ? (view.hasRequest === true ? t('dock.notRecorded') : t('dock.noGoal'))
-            : (boundary === undefined ? goal.text : `${goal.text} · ${boundary.text}`)
+          : waiting
+            ? t('dock.waitingShort')
+            : afterTurn
+              ? t('dock.unrecordedShort')
+              : goal === undefined
+                ? t('dock.noGoal')
+                : (boundary === undefined ? goal.text : `${goal.text} · ${boundary.text}`)
       const pending = !noSession && viewReady && Array.isArray(view.proposals) && view.proposals.length > 0
-      return h('div', { className: 'ir-root ir-dock-root' },
+      const note = waiting
+        ? h('div', { key: 'dock-note', className: 'ir-dock-note' }, mark('clock'), h('span', null, t('empty.waitingBody')))
+        : afterTurn
+          ? h('div', { key: 'dock-note', className: 'ir-dock-note ir-dock-note-quiet' }, mark('intent'), h('span', null, t('empty.unrecordedBody')))
+          : null
+      return h('div', { className: `ir-root ir-dock-root${waiting ? ' ir-dock-waiting' : ''}` },
         h('style', null, CSS),
         h('div', { className: 'ir-dock' },
           h('div', { className: 'ir-dock-main' },
@@ -1896,6 +1986,7 @@ window.__ModuleLoader__.load({
             }, MODES.map(mode => h('option', { key: mode, value: mode }, t(`mode.${mode}`)))),
           ),
         ),
+        note,
         error !== null ? h('div', { className: 'ir-dock-error', role: 'alert' },
           h('span', null, t(`errors.${error}`)),
           h('button', { type: 'button', className: 'ir-btn-link', onClick: () => setError(null) }, t('errors.dismiss')),

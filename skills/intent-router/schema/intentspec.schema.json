@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/angel291592/Intent-Router/main/skills/intent-router/schema/intentspec.schema.json",
+  "$id": "https://raw.githubusercontent.com/angel291592/dsh-myintent/main/skills/intent-router/schema/intentspec.schema.json",
   "title": "IntentSpec",
   "description": "A typed, machine-readable statement of what a request actually asks for, emitted before planning or coding starts. One artifact, three consumers: a human who reviews and vetoes inferred constraints, an agent that executes, and an audit that replays the trace. Property order in this schema is the order an IntentSpec should be written in.",
   "type": "object",

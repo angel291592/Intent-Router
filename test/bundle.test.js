@@ -200,12 +200,12 @@ function createClientRuntime(options = {}) {
 
 test('manifest, patch, exports, files and icon form a local DSH bundle', () => {
   const pkg = JSON.parse(read('package.json'))
-  assert.equal(pkg.name, 'dsh-intent-router')
-  assert.equal(pkg.version, '1.1.0')
+  assert.equal(pkg.name, 'dsh-myintent')
+  assert.equal(pkg.version, '2.0.0')
   assert.equal(Object.hasOwn(pkg, 'private'), false)
   assert.equal(pkg.type, 'module')
   assert.equal(pkg.license, 'MIT')
-  assert.deepEqual(pkg.repository, { type: 'git', url: 'git+https://github.com/angel291592/Intent-Router.git' })
+  assert.deepEqual(pkg.repository, { type: 'git', url: 'git+https://github.com/angel291592/dsh-myintent.git' })
   assert.equal(pkg.engines.dsh, '^0.3.0-rc.2')
   assert.equal(pkg.description, 'See and correct the AI’s understanding during long conversations, then check results against the same intent.')
   assert.equal(pkg.dependencies, undefined)
@@ -227,8 +227,8 @@ test('manifest, patch, exports, files and icon form a local DSH bundle', () => {
   assert.equal(pkg.files.some(entry => entry.startsWith('docs') || entry.startsWith('evals') || entry.startsWith('test')), false)
   const patch = read('cordis.patch.yml')
   assert.match(patch, /^\s*-\s*insert:/mu)
-  assert.match(patch, /id:\s*dsh-intent-router/u)
-  assert.match(patch, /name:\s*dsh-intent-router/u)
+  assert.match(patch, /id:\s*dsh-myintent/u)
+  assert.match(patch, /name:\s*dsh-myintent/u)
   const svg = read('icon.svg')
   assert.match(svg, /<svg[^>]*width="36"[^>]*height="36"[^>]*viewBox="0 0 36 36"/u)
   assert.match(svg, /xmlns="http:\/\/www\.w3\.org\/2000\/svg"/u)
@@ -240,14 +240,14 @@ test('manifest, patch, exports, files and icon form a local DSH bundle', () => {
 test('locale resources are bilingual, user-facing only, and icon/detail conventions hold', () => {
   const zh = JSON.parse(read('locale/zh.json'))
   const en = JSON.parse(read('locale/en.json'))
-  assert.equal(zh.meta.title, 'Intent-Router · 意图')
+  assert.equal(zh.meta.title, 'dsh-myintent')
   assert.equal(zh.meta.description, '在长对话中看清并修正 AI 对任务的理解，再用同一份意图核对交付。')
-  assert.equal(en.meta.title, 'Intent-Router · Intent')
+  assert.equal(en.meta.title, 'dsh-myintent')
   assert.equal(en.meta.description, 'See and correct the AI’s understanding during long conversations, then check results against the same intent.')
   assert.deepEqual(Object.keys(zh.meta).sort(), ['description', 'title'])
   assert.deepEqual(Object.keys(en.meta).sort(), ['description', 'title'])
-  assert.equal(zh.meta.title.includes('Intent-Router'), true)
-  assert.equal(en.meta.title.includes('Intent-Router'), true)
+  assert.equal(zh.meta.title.includes('Intent-Router'), false)
+  assert.equal(en.meta.title.includes('Intent-Router'), false)
   // The plugin-only package README is bilingual, avoids the old Skill install, and keeps the public boundary.
   assert.equal(exists('docs/npm/README.md'), true)
   const npmReadme = read('docs/npm/README.md')
@@ -260,13 +260,23 @@ test('locale resources are bilingual, user-facing only, and icon/detail conventi
   assert.equal(npmReadme.includes('**AI 核对不等于你的验收：插件不替你跑测试，重要事实仍要查原始资料。**'), true)
   assert.equal(npmReadme.includes('**An AI check isn’t your acceptance: the plugin doesn’t run your tests, and important facts still need verification at the source.**'), true)
   assert.equal(npmReadme.includes('npx skills add'), false)
+  assert.equal(npmReadme.includes('# dsh-myintent'), true)
+  assert.equal(npmReadme.includes('dsh plugin --profile <profile> add dsh-myintent@2.0.0'), true)
+  assert.equal(npmReadme.includes('dsh plugin --profile <profile> remove dsh-intent-router'), true)
+  assert.equal(npmReadme.includes('dsh plugin --profile <配置名> remove dsh-intent-router'), true)
+  assert.equal(npmReadme.includes('dsh plugin --profile <配置名> add dsh-myintent@2.0.0'), true)
+  assert.equal(npmReadme.includes('empty.waitingBody'), false)
+  assert.equal(npmReadme.includes('AI将在行动开始的数分钟内输出对你意图的理解'), true)
+  assert.equal(npmReadme.includes('Within a few minutes of the action starting, the AI will output its understanding of your intent'), true)
+  assert.doesNotMatch(npmReadme, /尚未记录意图|不假装正在总结|No intent recorded yet/u)
   const client = read('client.js')
-  assert.match(client, /title: 'Intent-Router · 意图'/u)
+  assert.doesNotMatch(client, /Intent-Router|dsh-intent-router/u)
+  assert.equal((client.match(/title: 'dsh-myintent'/gu) ?? []).length, 2)
   assert.match(client, /subtitle: '看清 AI 理解的目标和边界，随时纠正并核对结果'/u)
   assert.doesNotMatch(client, /dangerouslySetInnerHTML|innerHTML\s*=|eval\(|new Function/iu)
   const requires = [...client.matchAll(/require\(([^)]+)\)/gu)].map(match => match[1].trim())
   assert.deepEqual(requires, ["'react'"], 'only React is required; no Harness package is imported')
-  assert.match(client, /window\.__ModuleLoader__\.load\(\{\s*id: 'dsh-intent-router'/u)
+  assert.match(client, /window\.__ModuleLoader__\.load\(\{\s*id: 'dsh-myintent'/u)
   assert.match(client, /focus-visible/u)
   assert.match(client, /prefers-reduced-motion/u)
   assert.match(client, /aria-live/u)
@@ -276,13 +286,13 @@ test('locale resources are bilingual, user-facing only, and icon/detail conventi
 
 test('client dictionaries have parity, correct labels, and no internal implementation terms', () => {
   const runtime = createClientRuntime()
-  assert.equal(runtime.id, 'dsh-intent-router')
+  assert.equal(runtime.id, 'dsh-myintent')
   assert.deepEqual(plain(runtime.module.inject), ['slots', 'locale'])
   const dicts = runtime.localeDictionaries.intentRouter
   assert.deepEqual(Object.keys(dicts).sort(), ['en', 'zh'])
   assert.deepEqual(Object.keys(dicts.zh).sort(), Object.keys(dicts.en).sort())
-  assert.equal(dicts.zh.title, 'Intent-Router · 意图')
-  assert.equal(dicts.en.title, 'Intent-Router · Intent')
+  assert.equal(dicts.zh.title, 'dsh-myintent')
+  assert.equal(dicts.en.title, 'dsh-myintent')
   assert.equal(dicts.zh['mode.deep'], '深问')
   assert.equal(dicts.zh['mode.balance'], '平衡')
   assert.equal(dicts.zh['mode.low'], '少问')
@@ -305,14 +315,14 @@ test('client registers dock entry at order 30, panel body keyed by tab id, and o
   const runtime = createClientRuntime()
   assert.deepEqual(plain(runtime.module.inject), ['slots', 'locale'])
   assert.equal(runtime.dock.definition.name, 'conversation.input.dock')
-  assert.equal(runtime.dock.definition.id, 'dsh-intent-router')
+  assert.equal(runtime.dock.definition.id, 'dsh-myintent')
   assert.equal(runtime.dock.definition.order, 30)
   assert.equal(runtime.dock.definition.locale, 'intentRouter')
   assert.equal(runtime.panel.definition.name, 'sidebar.right.pane.tab')
-  assert.equal(runtime.panel.definition.key, 'dsh-intent-router')
+  assert.equal(runtime.panel.definition.key, 'dsh-myintent')
   assert.equal(runtime.panel.definition.locale, 'intentRouter')
   assert.equal(runtime.tabTypes.length, 1)
-  assert.equal(runtime.tabTypes[0].id, 'dsh-intent-router')
+  assert.equal(runtime.tabTypes[0].id, 'dsh-myintent')
   assert.equal(runtime.tabTypes[0].kind, 'intent-router')
   assert.equal(runtime.tabTypes[0].priority, 'extension')
   assert.equal(typeof runtime.tabTypes[0].title, 'function')
@@ -539,8 +549,9 @@ test('bundle documentation entry points exist', () => {
 // The helpers below render component functions with lightweight hook
 // stand-ins into a plain tree. They assert text, props, handlers and CSS
 // source only; they are not a browser and measure no layout or pixels.
-function createHookReact() {
+function createHookReact(options = {}) {
   let current = null
+  const persistentStates = new Map()
   const React = {
     Fragment: 'Fragment',
     createElement(type, props, ...children) {
@@ -572,7 +583,13 @@ function createHookReact() {
     if (type === React.Fragment) return children.flatMap(item => normalize(item))
     if (typeof type === 'function') {
       const previous = current
-      current = { cursor: 0, state: [] }
+      if (options.persistent === true && persistentStates.has(type)) {
+        current = persistentStates.get(type)
+        current.cursor = 0
+      } else {
+        current = { cursor: 0, state: [] }
+        if (options.persistent === true) persistentStates.set(type, current)
+      }
       let output
       try {
         output = type({ ...props, children: children.length === 0 ? undefined : children.length === 1 ? children[0] : children })
@@ -590,6 +607,13 @@ function nodeText(node) {
   if (node === null || node === undefined) return ''
   if (typeof node === 'string') return node
   return node.children.map(nodeText).join('')
+}
+
+function occurrences(text, needle) {
+  assert.ok(needle.length > 0)
+  let count = 0
+  for (let index = text.indexOf(needle); index !== -1; index = text.indexOf(needle, index + needle.length)) count += 1
+  return count
 }
 
 function findAll(node, predicate, out = []) {
@@ -612,7 +636,7 @@ function byTag(node, tag) {
 }
 
 function createRenderFixture(options = {}) {
-  const { React, render } = createHookReact()
+  const { React, render } = createHookReact({ persistent: options.persistent === true })
   const runtime = createClientRuntime({ ...options, react: React })
   const dictionaries = runtime.localeDictionaries.intentRouter
   const locale = options.locale ?? 'zh'
@@ -713,8 +737,21 @@ test('client dictionaries carry the exact bilingual onboarding copy and source l
   const copy = {
     'dock.refineWide': ['优化意图，少走弯路', 'Refine intent, cut rework'],
     'dock.refineShort': ['优化意图', 'Refine intent'],
-    'dock.notRecorded': ['尚未记录意图', 'No intent recorded yet'],
     'empty.draftGuide': ['说清任务后，AI 可以先写一份草稿，你也可以自己写。', 'Once the task is clear, AI can draft a starting point. You can also write your own.'],
+    'empty.waitingTitle': ['不用先填，AI 会写出对你的理解', 'No need to fill it in first. AI will write its understanding.'],
+    'empty.waitingBody': [
+      'AI将在行动开始的数分钟内输出对你意图的理解，并持续更新，你随时可以加入你的理解用于更好地引领AI',
+      'Within a few minutes of the action starting, the AI will output its understanding of your intent and keep updating it. You can add your understanding at any time to guide the AI better.',
+    ],
+    'empty.unrecordedTitle': ['这一轮还没有写下意图', 'No intent recorded for this turn'],
+    'empty.unrecordedBody': [
+      'AI 可能还在澄清问题，或这一轮不需要单独记录。你可以直接补充自己的理解，或让它先写一份草稿。',
+      'The AI may still be clarifying, or this turn may not need one. Add your understanding, or ask the AI to draft it.',
+    ],
+    'empty.addUnderstanding': ['补充我的理解', 'Add my understanding'],
+    'dock.waitingShort': ['AI 将在数分钟内写出对你的理解', 'AI will share its understanding within minutes'],
+    'dock.unrecordedShort': ['这一轮还没有写下意图', 'No intent recorded for this turn'],
+    fixedSummary: ['当前理解', 'Current understanding'],
     'value.title': ['别只点「继续」。先看清 AI 理解了什么。', 'Don’t just click Continue. See what the AI understood.'],
     'value.body': [
       '看见 AI 已记录的子目标、边界和完成标准。哪里理解偏了，直接改那一条；哪里想清楚了，就补进去。持续维护同一份意图，帮 AI 跟上你的决定、少猜少返工，再用它核对交付。',
@@ -725,6 +762,16 @@ test('client dictionaries carry the exact bilingual onboarding copy and source l
     assert.equal(zh[key], zhText, `zh.${key}`)
     assert.equal(en[key], enText, `en.${key}`)
   }
+  // The old waiting/gap wording is gone; the Chinese waiting sentence is exact, including its spacing and ending.
+  for (const removed of ['empty.noUnderstanding', 'empty.gapHint', 'dock.notRecorded']) {
+    assert.equal(Object.hasOwn(zh, removed), false, `zh.${removed}`)
+    assert.equal(Object.hasOwn(en, removed), false, `en.${removed}`)
+  }
+  assert.equal(zh['empty.waitingBody'], 'AI将在行动开始的数分钟内输出对你意图的理解，并持续更新，你随时可以加入你的理解用于更好地引领AI')
+  assert.equal(zh['empty.waitingBody'].startsWith('AI将'), true)
+  assert.equal(zh['empty.waitingBody'].endsWith('引领AI'), true)
+  assert.equal(zh['empty.waitingBody'].includes(' '), false)
+  assert.equal(zh['empty.waitingBody'].endsWith('。'), false)
   assert.equal(zh['source.ai'], 'AI 暂定')
   assert.equal(en['source.ai'], 'AI draft')
   assert.equal(zh['source.user'], '你说过')
@@ -778,6 +825,8 @@ test('dock renders no-session, loading, unrecorded and AI draft states in both l
     const entry = findByClass(noSession, 'ir-dock-open')
     assert.equal(nodeText(findByClass(entry, 'ir-dock-cta-wide')), dict['dock.refineWide'])
     assert.equal(nodeText(findByClass(entry, 'ir-dock-cta-short')), dict['dock.refineShort'])
+    assert.equal(findByClass(noSession, 'ir-dock-note'), null)
+    assert.equal(hasClass(noSession, 'ir-dock-waiting'), false)
     // A stale projection never turns the no-session guidance into a writable or actionable intent.
     const noSessionWithView = renderDock(fixture, {
       sessionId: undefined,
@@ -792,6 +841,7 @@ test('dock renders no-session, loading, unrecorded and AI draft states in both l
     assert.equal(findByClass(noSessionWithView, 'ir-dock-pending'), null)
     assert.equal(findByClass(noSessionWithView, 'ir-dock-open').props.disabled, true)
     assert.equal(findByClass(noSessionWithView, 'ir-dock-mode').props.disabled, true)
+    assert.equal(findByClass(noSessionWithView, 'ir-dock-note'), null)
 
     // Session without a view yet: the original loading copy stays.
     const loading = renderDock(fixture, { view: undefined })
@@ -799,6 +849,7 @@ test('dock renders no-session, loading, unrecorded and AI draft states in both l
     assert.equal(findByClass(loading, 'ir-dock-source'), null)
     assert.equal(findByClass(loading, 'ir-dock-open').props.disabled, false)
     assert.equal(findByClass(loading, 'ir-dock-mode').props.disabled, true)
+    assert.equal(findByClass(loading, 'ir-dock-note'), null)
 
     // No request yet: the original no-goal copy, editable mode selector once ready.
     const idle = renderDock(fixture, { view: makeView({ hasRequest: false }) })
@@ -808,24 +859,62 @@ test('dock renders no-session, loading, unrecorded and AI draft states in both l
     assert.equal(idleSelect.props.disabled, false)
     assert.equal(idleSelect.props.value, 'balance')
     assert.deepEqual(idleSelect.children.map(nodeText), [dict['mode.deep'], dict['mode.balance'], dict['mode.low']])
+    assert.equal(findByClass(idle, 'ir-dock-note'), null)
+    const idleRunning = renderDock(fixture, { view: makeView({ hasRequest: false }), running: true })
+    assert.equal(nodeText(findByClass(idleRunning, 'ir-dock-text')), dict['dock.noGoal'])
+    assert.equal(findByClass(idleRunning, 'ir-dock-note'), null)
+    assert.equal(hasClass(idleRunning, 'ir-dock-waiting'), false)
 
-    // First message exists but no goal recorded: an honest recorded-state label, no made-up progress.
+    // First message exists and the turn is over without a goal: neutral after-turn copy, no promise.
     const requested = renderDock(fixture, { view: makeView({ hasRequest: true }) })
-    assert.equal(nodeText(findByClass(requested, 'ir-dock-text')), dict['dock.notRecorded'])
+    assert.equal(nodeText(findByClass(requested, 'ir-dock-text')), dict['dock.unrecordedShort'])
+    assert.equal(findByClass(requested, 'ir-dock-text').props.title, dict['dock.unrecordedShort'])
     assert.equal(findByClass(requested, 'ir-dock-source'), null)
+    assert.equal(hasClass(requested, 'ir-dock-waiting'), false)
+    const afterTurnNote = findByClass(requested, 'ir-dock-note')
+    assert.ok(afterTurnNote)
+    assert.ok(hasClass(afterTurnNote, 'ir-dock-note-quiet'))
+    assert.equal(nodeText(afterTurnNote), dict['empty.unrecordedBody'])
+    assert.equal(findAll(requested, node => hasClass(node, 'ir-dock-note')).length, 1)
+    for (const forbidden of [dict['empty.waitingTitle'], dict['empty.waitingBody'], dict['dock.waitingShort'], dict['dock.unrecordedTitle']]) {
+      assert.equal(nodeText(requested).includes(forbidden), false, `${locale}: ${forbidden}`)
+    }
     assert.doesNotMatch(nodeText(requested), /正在(?:总结|生成|整理)|summari[sz]ing/iu)
+    assert.doesNotMatch(nodeText(requested), /数分钟内|within minutes/iu)
+    const requestedChildren = requested.children.map(child => child.props?.className ?? '')
+    assert.ok(requestedChildren.findIndex(name => name.includes('ir-dock-note')) > requestedChildren.findIndex(name => name.includes('ir-dock')))
+
+    // First message is running with no goal yet: the full waiting sentence appears once below the strip.
+    const waitingDock = renderDock(fixture, { view: makeView({ hasRequest: true }), running: true })
+    assert.ok(hasClass(waitingDock, 'ir-dock-waiting'))
+    const waitingText = findByClass(waitingDock, 'ir-dock-text')
+    assert.equal(nodeText(waitingText), dict['dock.waitingShort'])
+    assert.equal(waitingText.props.title, dict['dock.waitingShort'])
+    const waitingNote = findByClass(waitingDock, 'ir-dock-note')
+    assert.ok(waitingNote)
+    assert.equal(hasClass(waitingNote, 'ir-dock-note-quiet'), false)
+    assert.equal(nodeText(waitingNote), dict['empty.waitingBody'])
+    assert.equal(occurrences(nodeText(waitingDock), dict['empty.waitingBody']), 1)
+    assert.equal(occurrences(nodeText(waitingDock), dict['empty.unrecordedBody']), 0)
+    assert.equal(findByClass(waitingDock, 'ir-dock-source'), null)
+    assert.equal(findByClass(waitingDock, 'ir-dock-open').props.disabled, false)
+    assert.equal(findByClass(waitingDock, 'ir-dock-mode').props.disabled, false)
 
     // Goal text is kept whole in the DOM; CSS, not character slicing, truncates it visually.
     for (const source of ['user', 'confirmed', 'verified', 'ai']) {
-      const aiGate = renderDock(fixture, { view: makeView({ hasRequest: true, items: [goalItem(source, longGoal)] }) })
-      const summary = findByClass(aiGate, 'ir-dock-text')
-      assert.equal(nodeText(summary), longGoal, `${locale}/${source}`)
-      assert.equal(summary.props.title, longGoal, `${locale}/${source}`)
-      assert.equal(nodeText(summary).includes('…'), false, `${locale}/${source}`)
-      const badge = findByClass(aiGate, 'ir-dock-source')
-      assert.equal(nodeText(badge), dict[`source.${source}`], `${locale}/${source}`)
-      assert.equal(hasClass(badge, `ir-source-${source}`), true, `${locale}/${source}`)
-      assert.equal(findByClass(aiGate, 'ir-dock-pending'), null)
+      for (const running of [false, true]) {
+        const aiGate = renderDock(fixture, { view: makeView({ hasRequest: true, items: [goalItem(source, longGoal)] }), running })
+        const summary = findByClass(aiGate, 'ir-dock-text')
+        assert.equal(nodeText(summary), longGoal, `${locale}/${source}/${running}`)
+        assert.equal(summary.props.title, longGoal, `${locale}/${source}/${running}`)
+        assert.equal(nodeText(summary).includes('…'), false, `${locale}/${source}/${running}`)
+        const badge = findByClass(aiGate, 'ir-dock-source')
+        assert.equal(nodeText(badge), dict[`source.${source}`], `${locale}/${source}/${running}`)
+        assert.equal(hasClass(badge, `ir-source-${source}`), true, `${locale}/${source}/${running}`)
+        assert.equal(findByClass(aiGate, 'ir-dock-pending'), null)
+        assert.equal(findByClass(aiGate, 'ir-dock-note'), null, `${locale}/${source}/${running}`)
+        assert.equal(hasClass(aiGate, 'ir-dock-waiting'), false, `${locale}/${source}/${running}`)
+      }
     }
     const draft = renderDock(fixture, { view: makeView({ hasRequest: true, items: [goalItem('ai', longGoal)] }) })
     assert.equal(nodeText(findByClass(draft, 'ir-dock-source')), locale === 'zh' ? 'AI 暂定' : 'AI draft')
@@ -1005,49 +1094,156 @@ test('dock CSS queries the actual dock container for the 3fr/2fr split, ellipsis
   fixture.runtime.dispose()
 })
 
-test('panel empty state shows the draft guide and keeps write-goal; the value block sits below the goal', () => {
+test('panel empty state uses honest waiting and after-turn copy, and the value block is conditional', () => {
   for (const locale of ['zh', 'en']) {
     const fixture = createRenderFixture({ locale })
     const dict = fixture.dictionaries[locale]
+    const goalText = locale === 'zh' ? '给订单页做一份导出方案，只导出勾选行' : 'Draft an export plan for the orders page; export only checked rows'
 
-    // Loading keeps its original label and adds neither guide nor value block.
+    // Loading keeps its label plus an aria-hidden CSS spinner; no guide, value, waiting or history copy.
     const loadingPanel = renderPanel(fixture, { view: undefined })
     assert.equal(nodeText(findByClass(loadingPanel, 'ir-empty-title')), dict['loading'])
+    const spinner = findByClass(loadingPanel, 'ir-spinner')
+    assert.ok(spinner)
+    assert.equal(spinner.props['aria-hidden'], true)
     assert.equal(findByClass(loadingPanel, 'ir-empty-guide'), null)
     assert.equal(findByClass(loadingPanel, 'ir-value'), null)
+    assert.equal(findByClass(loadingPanel, 'ir-waiting-note'), null)
+    assert.equal(findByClass(loadingPanel, 'ir-after-turn-note'), null)
+    const loadingRunning = renderPanel(fixture, { view: undefined, running: true })
+    assert.equal(findByClass(loadingRunning, 'ir-waiting-note'), null)
+    assert.equal(nodeText(loadingRunning).includes(dict['empty.waitingBody']), false)
+    // A stale projection without a session never shows either first-turn state.
+    for (const running of [true, false]) {
+      const noSession = renderPanel(fixture, { sessionId: undefined, view: makeView({ hasRequest: true }), running })
+      assert.equal(findByClass(noSession, 'ir-waiting-note'), null)
+      assert.equal(findByClass(noSession, 'ir-after-turn-note'), null)
+      assert.equal(findByClass(noSession, 'ir-start').props.className.includes('ir-waiting'), false)
+    }
 
-    // Empty panel: write-goal stays available, with the new draft guide above it.
-    const empty = renderPanel(fixture, { view: makeView({ hasRequest: false }) })
-    assert.equal(nodeText(findByClass(empty, 'ir-empty-title')), dict['empty.noGoal'])
-    assert.equal(nodeText(findByClass(empty, 'ir-empty-guide')), dict['empty.draftGuide'])
-    const writeGoal = findAll(empty, node => node.tag === 'button' && nodeText(node) === dict['empty.writeGoal'])
-    assert.equal(writeGoal.length, 1)
-    assert.equal(writeGoal[0].props.disabled, false)
-    assert.equal(typeof writeGoal[0].props.onClick, 'function')
-    const emptyScroll = findByClass(empty, 'ir-scroll')
-    const emptyKeys = emptyScroll.children.map(child => child.props?.key)
-    assert.ok(emptyKeys.indexOf('value') > emptyKeys.indexOf('goal-empty'))
+    // Empty panel (no request yet): write-goal stays available with the draft guide; no value or empty history.
+    for (const running of [false, true]) {
+      const empty = renderPanel(fixture, { view: makeView({ hasRequest: false }), running })
+      assert.equal(nodeText(findByClass(empty, 'ir-empty-title')), dict['empty.noGoal'])
+      assert.equal(nodeText(findByClass(empty, 'ir-empty-purpose')), dict['subtitle'])
+      assert.equal(nodeText(findByClass(empty, 'ir-empty-guide')), dict['empty.draftGuide'])
+      assert.ok(nodeText(findByClass(empty, 'ir-example')).includes(dict['review.example']))
+      assert.equal(findByClass(empty, 'ir-value'), null)
+      assert.equal(findByClass(empty, 'ir-history-list'), null)
+      assert.equal(findByClass(empty, 'ir-waiting-note'), null)
+      assert.equal(findByClass(empty, 'ir-after-turn-note'), null)
+      assert.equal(findByClass(empty, 'ir-loading'), null)
+      const writeGoal = findAll(empty, node => node.tag === 'button' && nodeText(node) === dict['empty.writeGoal'])
+      assert.equal(writeGoal.length, 1)
+      assert.equal(writeGoal[0].props.disabled, false)
+      assert.equal(hasClass(writeGoal[0], 'ir-btn-primary'), true)
+      assert.equal(typeof writeGoal[0].props.onClick, 'function')
+      assert.equal(findAll(empty, node => node.tag === 'button' && nodeText(node) === dict['empty.addUnderstanding']).length, 0)
+    }
 
-    // First message without a goal: honest title, gap hint, draft guide, still writable.
-    const waiting = renderPanel(fixture, { view: makeView({ hasRequest: true }) })
-    assert.equal(nodeText(findByClass(waiting, 'ir-empty-title')), dict['empty.noUnderstanding'])
-    assert.equal(nodeText(findByClass(waiting, 'ir-empty-guide')), dict['empty.draftGuide'])
-    assert.equal(findAll(waiting, node => node.tag === 'button' && nodeText(node) === dict['empty.writeGoal']).length, 1)
+    // Running first turn with no goal: waiting card, full sentence once, secondary action, no guide/example/value/history.
+    const waiting = renderPanel(fixture, { view: makeView({ hasRequest: true }), running: true })
+    const waitingCard = findByClass(waiting, 'ir-start')
+    assert.ok(hasClass(waitingCard, 'ir-waiting'))
+    assert.equal(hasClass(waitingCard, 'ir-after-turn'), false)
+    assert.equal(nodeText(findByClass(waiting, 'ir-empty-title')), dict['empty.waitingTitle'])
+    const waitingNote = findByClass(waiting, 'ir-waiting-note')
+    assert.ok(waitingNote)
+    assert.equal(nodeText(waitingNote), dict['empty.waitingBody'])
+    assert.equal(waitingNote.children.length, 1)
+    assert.equal(occurrences(nodeText(waiting), dict['empty.waitingBody']), 1)
+    for (const absent of ['ir-empty-guide', 'ir-example', 'ir-empty-purpose', 'ir-value', 'ir-history-list', 'ir-after-turn-note', 'ir-fixed-summary']) {
+      assert.equal(findByClass(waiting, absent), null, `${locale}/${absent}`)
+    }
+    const waitingButtons = byTag(waiting, 'button').filter(node => nodeText(node) === dict['empty.addUnderstanding'])
+    assert.equal(waitingButtons.length, 1)
+    assert.equal(hasClass(waitingButtons[0], 'ir-btn-secondary'), true)
+    assert.equal(hasClass(waitingButtons[0], 'ir-btn-primary'), false)
+    assert.equal(findAll(waiting, node => node.tag === 'button' && nodeText(node) === dict['empty.writeGoal']).length, 0)
     assert.doesNotMatch(nodeText(waiting), /正在(?:总结|生成|整理)|summari[sz]ing/iu)
 
-    // Goal present: the value block follows the goal section in the scrolling body.
-    const goalText = locale === 'zh' ? '给订单页做一份导出方案，只导出勾选行' : 'Draft an export plan for the orders page; export only checked rows'
+    // Turn ended without a goal: neutral after-turn copy, never a minutes promise, same secondary action.
+    const afterTurn = renderPanel(fixture, { view: makeView({ hasRequest: true }), running: false })
+    const afterCard = findByClass(afterTurn, 'ir-start')
+    assert.ok(hasClass(afterCard, 'ir-after-turn'))
+    assert.equal(hasClass(afterCard, 'ir-waiting'), false)
+    assert.equal(nodeText(findByClass(afterTurn, 'ir-empty-title')), dict['empty.unrecordedTitle'])
+    const afterNote = findByClass(afterTurn, 'ir-after-turn-note')
+    assert.ok(afterNote)
+    assert.equal(nodeText(afterNote), dict['empty.unrecordedBody'])
+    assert.equal(afterNote.children.length, 1)
+    assert.equal(occurrences(nodeText(afterTurn), dict['empty.unrecordedBody']), 1)
+    for (const absent of ['ir-empty-guide', 'ir-example', 'ir-empty-purpose', 'ir-value', 'ir-history-list', 'ir-waiting-note', 'ir-fixed-summary']) {
+      assert.equal(findByClass(afterTurn, absent), null, `${locale}/${absent}`)
+    }
+    for (const forbidden of [dict['empty.waitingTitle'], dict['empty.waitingBody'], dict['dock.waitingShort']]) {
+      assert.equal(nodeText(afterTurn).includes(forbidden), false, `${locale}: ${forbidden}`)
+    }
+    assert.doesNotMatch(nodeText(afterTurn), /数分钟内|within minutes/iu)
+    const afterButtons = byTag(afterTurn, 'button').filter(node => nodeText(node) === dict['empty.addUnderstanding'])
+    assert.equal(afterButtons.length, 1)
+    assert.equal(hasClass(afterButtons[0], 'ir-btn-secondary'), true)
+    assert.equal(hasClass(afterButtons[0], 'ir-btn-primary'), false)
+    assert.equal(findAll(afterTurn, node => node.tag === 'button' && nodeText(node) === dict['empty.writeGoal']).length, 0)
+    const afterRestart = renderPanel(fixture, {
+      view: makeView({
+        hasRequest: true,
+        history: [{ actor: 'user', action: 'restart', changeId: 'restart', revision: 1, itemId: 'goal-1', before: goalItem('user', goalText), after: null }],
+      }),
+    })
+    assert.equal(findByClass(afterRestart, 'ir-after-turn-note') !== null, true)
+    assert.equal(findByClass(afterRestart, 'ir-history-list'), null)
+
+    // Goal present: the goal card is the single large focus; the value block is conditional and follows editing controls.
     const view = makeView({ hasRequest: true, items: [goalItem('ai', goalText)], proposals: [] })
+    for (const running of [false, true]) {
+      const panel = renderPanel(fixture, { view, running })
+      assert.equal(nodeText(findByClass(panel, 'ir-title')), dict.title)
+      const subtitle = findByClass(panel, 'ir-subtitle')
+      assert.ok(subtitle)
+      assert.equal(nodeText(subtitle), dict.subtitle)
+      const sticky = findByClass(panel, 'ir-sticky-head')
+      assert.ok(hasClass(sticky.children[0], 'ir-titlebar'))
+      assert.ok(hasClass(sticky.children[1], 'ir-top'))
+      assert.ok(hasClass(sticky.children[2], 'ir-fixed-summary'))
+      assert.equal(findByClass(panel, 'ir-waiting-note'), null)
+      assert.equal(findByClass(panel, 'ir-after-turn-note'), null)
+      assert.equal(findByClass(panel, 'ir-start'), null)
+      const scroll = findByClass(panel, 'ir-scroll')
+      const keys = scroll.children.map(child => child.props?.key)
+      assert.ok(keys.indexOf('value') > keys.indexOf('goal-section'))
+      assert.ok(keys.indexOf('value') > keys.indexOf('add-actions'), 'the value block stays below editing controls')
+      assert.equal(keys.includes('history'), false, 'empty history is not rendered')
+      assert.equal(findByClass(panel, 'ir-history-list'), null)
+      assert.equal(nodeText(panel).includes(dict['history.empty']), false)
+      const goalSection = findByClass(panel, 'ir-goal-section')
+      assert.ok(goalSection)
+      assert.ok(hasClass(goalSection, 'ir-section'))
+      const goalNode = findByClass(panel, 'ir-item-goal')
+      assert.ok(goalNode)
+      const badge = findByClass(goalNode, 'ir-source')
+      assert.equal(nodeText(badge), dict['source.ai'])
+      assert.ok(hasClass(badge, 'ir-source-ai'))
+    }
+
     const panel = renderPanel(fixture, { view })
-    const scroll = findByClass(panel, 'ir-scroll')
-    const keys = scroll.children.map(child => child.props?.key)
-    assert.ok(keys.indexOf('value') > keys.indexOf('goal-section'))
-    assert.ok(keys.indexOf('value') > keys.indexOf('add-actions'), 'the value block stays below editing controls')
-    const goalNode = findByClass(panel, 'ir-item-goal')
-    assert.ok(goalNode)
-    const badge = findByClass(goalNode, 'ir-source')
-    assert.equal(nodeText(badge), dict['source.ai'])
-    assert.ok(hasClass(badge, 'ir-source-ai'))
+    const fixed = findByClass(panel, 'ir-fixed-summary')
+    assert.ok(fixed)
+    assert.deepEqual(findAll(fixed, node => hasClass(node, 'ir-fixed-label')).map(nodeText), [dict.fixedSummary, dict['sections.boundaries']])
+    assert.equal(nodeText(findByClass(fixed, 'ir-source')), dict['source.ai'])
+    const fixedLines = findAll(fixed, node => hasClass(node, 'ir-fixed-text'))
+    assert.equal(fixedLines.length, 2)
+    assert.equal(nodeText(fixedLines[0]), goalText)
+    assert.equal(fixedLines[0].props.title, goalText)
+    assert.equal(nodeText(fixedLines[1]), dict.fixedNoBoundaries)
+    assert.equal(nodeText(findByClass(findByClass(panel, 'ir-item-goal'), 'ir-item-text')), goalText)
+    const css = cssText(panel)
+    const stickyRule = cssDeclarations(css, '.ir-sticky-head')
+    assert.doesNotMatch(stickyRule, /max-height|overflow/u)
+    assert.match(cssDeclarations(css, '.ir-goal-section'), /border-radius:\s*18px/u)
+    assert.match(cssDeclarations(css, '.ir-item-goal .ir-item-text'), /font-size:\s*var\(--ir-text-xl\)/u)
+    assert.match(cssDeclarations(css, '.ir-fixed-text'), /white-space:\s*nowrap/u)
+    assert.match(cssDeclarations(css, '.ir-fixed-text'), /text-overflow:\s*ellipsis/u)
 
     // The value block is a compact, non-interactive, in-flow sibling: title + one paragraph only.
     const value = findByClass(panel, 'ir-value')
@@ -1056,7 +1252,6 @@ test('panel empty state shows the draft guide and keeps write-goal; the value bl
     assert.equal(nodeText(findByClass(value, 'ir-value-body')), dict['value.body'])
     assert.equal(value.children.length, 2)
     assert.equal(byTag(value, 'a').length + byTag(value, 'button').length + byTag(value, 'textarea').length, 0)
-    const css = cssText(panel)
     const valueRule = cssDeclarations(css, '.ir-value')
     assert.notEqual(valueRule, '')
     assert.doesNotMatch(valueRule, /position:\s*(?:fixed|absolute|sticky)|z-index/u)
@@ -1065,7 +1260,76 @@ test('panel empty state shows the draft guide and keeps write-goal; the value bl
     // Existing three-way mode radios and per-item controls still render alongside it.
     const radios = findAll(findByClass(panel, 'ir-modes-wide'), node => node.tag === 'input')
     assert.deepEqual(radios.map(radio => radio.props.value), ['deep', 'balance', 'low'])
-    assert.equal(findAll(goalNode, node => node.tag === 'button').length >= 2, true)
+    assert.equal(findAll(findByClass(panel, 'ir-item-goal'), node => node.tag === 'button').length >= 2, true)
+
+    // AI-only history keeps the value note; once the user has a history entry it hides, while history stays available.
+    const draftHistory = [{ actor: 'ai', action: 'propose', changeId: 'draft', revision: 1, itemId: 'goal-1', before: null, after: goalItem('ai', goalText) }]
+    const aiHistoryPanel = renderPanel(fixture, { view: makeView({ hasRequest: true, items: [goalItem('ai', goalText)], history: draftHistory }) })
+    assert.ok(findByClass(aiHistoryPanel, 'ir-value'))
+    assert.ok(findByClass(aiHistoryPanel, 'ir-history-list'))
+    const userHistory = [{ actor: 'user', action: 'edit', changeId: 'c1', revision: 2, itemId: 'goal-1', before: goalItem('ai', goalText), after: goalItem('confirmed', goalText) }]
+    const userHistoryPanel = renderPanel(fixture, { view: makeView({ hasRequest: true, items: [goalItem('confirmed', goalText)], history: userHistory }) })
+    assert.equal(findByClass(userHistoryPanel, 'ir-value'), null)
+    assert.ok(findByClass(userHistoryPanel, 'ir-history-list'))
+    fixture.runtime.dispose()
+  }
+})
+
+test('waiting and after-turn actions are secondary and open the goal editor in place', () => {
+  for (const locale of ['zh', 'en']) {
+    for (const running of [true, false]) {
+      const fixture = createRenderFixture({ locale, persistent: true })
+      const dict = fixture.dictionaries[locale]
+      const view = makeView({ hasRequest: true })
+      const tree = renderPanel(fixture, { view, running })
+      const action = byTag(tree, 'button').filter(node => nodeText(node) === dict['empty.addUnderstanding'])
+      assert.equal(action.length, 1)
+      assert.equal(hasClass(action[0], 'ir-btn-secondary'), true)
+      assert.equal(hasClass(action[0], 'ir-btn-primary'), false)
+      action[0].props.onClick()
+      const edited = renderPanel(fixture, { view, running })
+      const editor = findByClass(edited, 'ir-editor')
+      assert.ok(editor, `${locale}/${running}`)
+      const textarea = byTag(editor, 'textarea')[0]
+      assert.ok(textarea)
+      assert.equal(textarea.props['aria-label'], dict['empty.writeGoal'])
+      assert.equal(textarea.props.placeholder, dict['editor.goalPlaceholder'])
+      assert.equal(findByClass(edited, 'ir-waiting-note') !== null, running)
+      assert.equal(findByClass(edited, 'ir-after-turn-note') !== null, !running)
+      assert.equal(findByClass(edited, 'ir-btn-accent'), null)
+      assert.equal(findAll(edited, node => node.tag === 'button' && nodeText(node) === dict['editor.saveAdd']).length, 1)
+      fixture.runtime.dispose()
+    }
+  }
+})
+
+test('the inline fallback reuses the same states and does not show waiting copy over a goal or before a request', () => {
+  for (const locale of ['zh', 'en']) {
+    const fixture = createRenderFixture({ locale, noSidebar: true })
+    const dict = fixture.dictionaries[locale]
+    fixture.runtime.dockInjected('session-1').openManual()
+    const goalText = locale === 'zh' ? '给订单页做一份导出方案，只导出勾选行' : 'Draft an export plan for the orders page; export only checked rows'
+    const withGoal = renderDock(fixture, { view: makeView({ hasRequest: true, items: [goalItem('ai', goalText)] }), running: true })
+    assert.ok(findByClass(withGoal, 'ir-inline'))
+    assert.equal(findByClass(withGoal, 'ir-dock-note'), null)
+    assert.equal(findByClass(withGoal, 'ir-waiting-note'), null)
+    assert.equal(findByClass(withGoal, 'ir-after-turn-note'), null)
+    assert.ok(findByClass(withGoal, 'ir-fixed-summary'))
+    assert.equal(findByClass(withGoal, 'ir-subtitle') !== null, true)
+    const idle = renderDock(fixture, { view: makeView({ hasRequest: false }), running: true })
+    assert.ok(findByClass(idle, 'ir-inline'))
+    assert.equal(findByClass(idle, 'ir-waiting-note'), null)
+    assert.equal(findByClass(idle, 'ir-after-turn-note'), null)
+    assert.ok(findByClass(idle, 'ir-empty-guide'))
+    const waiting = renderDock(fixture, { view: makeView({ hasRequest: true }), running: true })
+    assert.ok(findByClass(waiting, 'ir-inline'))
+    assert.equal(nodeText(findByClass(waiting, 'ir-waiting-note')), dict['empty.waitingBody'])
+    assert.equal(findByClass(waiting, 'ir-dock-note'), null)
+    assert.equal(findAll(waiting, node => node.tag === 'button' && nodeText(node) === dict['empty.addUnderstanding']).length, 1)
+    const afterTurn = renderDock(fixture, { view: makeView({ hasRequest: true }), running: false })
+    assert.ok(findByClass(afterTurn, 'ir-inline'))
+    assert.equal(nodeText(findByClass(afterTurn, 'ir-after-turn-note')), dict['empty.unrecordedBody'])
+    assert.equal(findByClass(afterTurn, 'ir-waiting-note'), null)
     fixture.runtime.dispose()
   }
 })
@@ -1223,6 +1487,267 @@ test('only the latest single rejected draft has an undo offer, never a kept prop
     assert.equal(show([{ ...first, changeId: 'last', revision: 2 }, last]), null)
     fixture.runtime.dispose()
   }
+})
+
+test('receipts share one container and status-dot treatment for every phase, including superseded', () => {
+  for (const locale of ['zh', 'en']) {
+    const fixture = createRenderFixture({ locale })
+    const dict = fixture.dictionaries[locale]
+    const goal = goalItem('confirmed', 'Weekly report')
+    const history = [{ actor: 'user', action: 'edit', changeId: 'c1', revision: 3, itemId: goal.id, before: null, after: goal }]
+    const base = makeView({ hasRequest: true, items: [goal], history, contentRev: 3, rev: 3 })
+    const cases = [
+      ['acknowledged', 'ir-receipt-ack', undefined],
+      ['undelivered', 'ir-receipt-warn', undefined],
+      ['queued', 'ir-receipt-pending', { 'next-step': [{ id: 'm1' }] }],
+      ['entered', 'ir-receipt-pending', undefined],
+      ['unanswered', 'ir-receipt-pending', undefined],
+    ]
+    for (const [phase, statusClass, inbox] of cases) {
+      const panel = renderPanel(fixture, {
+        view: { ...base, receipt: { changeId: 'c1', revision: 3, phase, messageId: 'm1' } },
+        inbox,
+      })
+      const receipt = findByClass(panel, 'ir-receipt')
+      assert.ok(receipt, `${locale}/${phase}`)
+      assert.equal(hasClass(receipt, 'ir-section'), false)
+      const heading = byTag(findByClass(receipt, 'ir-section-head'), 'h3')[0]
+      assert.equal(nodeText(heading), dict['sections.receipt'])
+      assert.equal(heading.props.className, undefined)
+      assert.equal(heading.props.style, undefined)
+      assert.equal(findByClass(receipt, 'ir-section-head-h3'), null)
+      const status = findByClass(receipt, 'ir-receipt-status')
+      assert.ok(status)
+      assert.equal(nodeText(status), dict[`receipt.${phase}`])
+      assert.equal(hasClass(status, statusClass), true, `${locale}/${phase}`)
+      assert.equal(hasClass(status, 'ir-receipt-ack') && phase !== 'acknowledged', false)
+      assert.equal(hasClass(status, 'ir-receipt-warn') && phase !== 'undelivered', false)
+      assert.equal(findAll(panel, node => node.props?.style !== undefined && JSON.stringify(node.props.style).includes('dsw-alias')).length, 0)
+    }
+    // Superseded keeps the same container and heading, with neutral pending status copy and no legacy class.
+    const superseded = renderPanel(fixture, {
+      view: { ...base, contentRev: 4, receipt: { changeId: 'c1', revision: 3, phase: 'acknowledged', messageId: 'm1' } },
+    })
+    const box = findByClass(superseded, 'ir-receipt')
+    assert.ok(box)
+    assert.ok(hasClass(box, 'ir-receipt-pending'))
+    assert.equal(nodeText(byTag(findByClass(box, 'ir-section-head'), 'h3')[0]), dict['sections.receipt'])
+    assert.equal(nodeText(findByClass(box, 'ir-receipt-status')), dict['receipt.superseded'])
+    assert.ok(hasClass(findByClass(box, 'ir-receipt-status'), 'ir-receipt-pending'))
+    assert.equal(findByClass(superseded, 'ir-section-head-h3'), null)
+    const css = cssText(superseded)
+    const receiptRule = cssDeclarations(css, '.ir-receipt')
+    assert.match(receiptRule, /background:\s*var\(--ir-raised\)/u)
+    assert.match(receiptRule, /border-inline-start:\s*3px solid var\(--ir-muted\)/u)
+    assert.match(receiptRule, /border-radius:\s*12px/u)
+    assert.match(cssDeclarations(css, '.ir-receipt-ack'), /--ir-signal:\s*var\(--ir-accepted\)/u)
+    assert.match(cssDeclarations(css, '.ir-receipt-warn'), /--ir-signal:\s*var\(--ir-review\)/u)
+    assert.match(cssDeclarations(css, '.ir-receipt-pending'), /--ir-signal:\s*var\(--ir-muted\)/u)
+    assert.match(cssDeclarations(css, '.ir-receipt-status'), /color:\s*var\(--ir-ink\)/u)
+    assert.match(cssDeclarations(css, '.ir-receipt-status::before'), /background:\s*var\(--ir-signal/u)
+    assert.match(css, /\.ir-receipt:has\(\.ir-receipt-ack\)\s*\{\s*border-inline-start-color:\s*var\(--ir-accepted\)/u)
+    fixture.runtime.dispose()
+  }
+})
+
+test('unverified criteria explain missing evidence once in the overview instead of under every row', () => {
+  for (const locale of ['zh', 'en']) {
+    const fixture = createRenderFixture({ locale })
+    const { t } = fixture
+    const criteria = ['Scope', 'Privacy', 'Format'].map(text => ({
+      id: text, text, source: 'ai', kind: 'criterion', rev: 1, locked: false,
+    }))
+    const view = makeView({ contentRev: 1, hasRequest: true, items: [goalItem(), ...criteria], checks: [] })
+    const panel = renderPanel(fixture, { view })
+    assert.equal(findAll(panel, node => hasClass(node, 'ir-check-note')).length, 0)
+    assert.equal(nodeText(panel).includes(t('checks.unverifiedNote')), false)
+    assert.equal(occurrences(nodeText(panel), t('review.waiting')), 1)
+    const overview = findByClass(panel, 'ir-overview')
+    assert.ok(overview)
+    assert.ok(nodeText(overview).includes(t('review.waiting')))
+    assert.equal(findAll(panel, node => hasClass(node, 'ir-check-row')).length, criteria.length)
+    assert.equal(findAll(panel, node => node.tag === 'pre').length, 0)
+    // The dictionary key itself stays available for future copy without being repeated per row.
+    assert.equal(typeof fixture.dictionaries[locale]['checks.unverifiedNote'], 'string')
+    assert.match(cssDeclarations(cssText(panel), '.ir-overview'), /border-radius:\s*14px/u)
+    fixture.runtime.dispose()
+  }
+})
+
+test('CSS uses only whitelisted host tokens, the four-step type scale, and required state styles', () => {
+  const fixture = createRenderFixture()
+  const css = cssText(renderPanel(fixture, { view: makeView({ hasRequest: true, items: [goalItem('ai', '给订单页做一份导出方案')] }) }))
+  const allowed = new Set([
+    '--dsw-alias-bg-base', '--dsw-alias-bg-layer-1', '--dsw-alias-bg-layer-2', '--dsw-alias-bg-overlay',
+    '--dsw-alias-border-l1', '--dsw-alias-border-l2', '--dsw-alias-brand-primary',
+    '--dsw-alias-label-primary', '--dsw-alias-label-secondary',
+    '--dsw-alias-state-error-primary', '--dsw-alias-state-idle-primary', '--dsw-alias-state-success-primary', '--dsw-alias-state-warn-primary',
+    '--dsw-alias-specific-sidebar-fill',
+  ])
+  const referenced = [...new Set([...css.matchAll(/var\(\s*(--[a-z0-9-]+)/gu)].map(match => match[1]))]
+  const external = referenced.filter(token => !token.startsWith('--ir-') && token !== '--dsh-content-font-size')
+  assert.ok(external.length > 0)
+  for (const token of external) assert.equal(allowed.has(token), true, `not in host whitelist: ${token}`)
+  // No literal colors anywhere: only var(...), color-mix(in srgb, ...), transparent and currentColor are used.
+  assert.doesNotMatch(css, /#[0-9a-fA-F]{3,8}\b/u)
+  assert.doesNotMatch(css, /\b(?:rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\s*\(/iu)
+  assert.doesNotMatch(css, /(?:^|[;{\s])(?:color|background(?:-color)?|border(?:-[a-z]+)?-color|outline):\s*[^;]*\b(?:white|black|red|green|blue|yellow|orange|purple|gray|grey)\b/imu)
+  // Root tokens and the four-step scale.
+  assert.match(css, /--ir-raised:\s*color-mix\(in srgb, var\(--ir-ink\) 4%, var\(--ir-paper\)\)/u)
+  assert.match(css, /--ir-line:\s*var\(--dsw-alias-border-l2\)/u)
+  assert.match(css, /--ir-rule:\s*var\(--dsw-alias-border-l1\)/u)
+  assert.match(css, /--ir-text-sm:\s*\.875em/u)
+  assert.match(css, /--ir-text-md:\s*1em/u)
+  assert.match(css, /--ir-text-lg:\s*1\.15em/u)
+  assert.match(css, /--ir-text-xl:\s*1\.3em/u)
+  assert.doesNotMatch(css, /font-size:\s*\.(?:78|82|84|86|88|9|92|93|96)em/u)
+  const sizes = [...css.matchAll(/font-size:\s*([^;}]+)/gu)].map(match => match[1].trim())
+  const allowedSizes = new Set(['var(--dsh-content-font-size, 14px)', '14px', '12px', '1em', 'var(--ir-text-sm)', 'var(--ir-text-md)', 'var(--ir-text-lg)', 'var(--ir-text-xl)'])
+  for (const size of sizes) assert.equal(allowedSizes.has(size), true, `unexpected font-size: ${size}`)
+  // Structural and visual rules called out by the plan.
+  const inlineRule = cssDeclarations(css, '.ir-inline')
+  assert.match(inlineRule, /background:\s*var\(--ir-raised\)/u)
+  assert.match(inlineRule, /border:\s*1px solid var\(--ir-line\)/u)
+  assert.match(inlineRule, /border-radius:\s*16px/u)
+  assert.match(inlineRule, /max-height:\s*min\(74vh, 780px\)/u)
+  const scrollRule = cssDeclarations(css, '.ir-scroll')
+  assert.match(scrollRule, /padding:\s*20px/u)
+  assert.match(scrollRule, /gap:\s*20px/u)
+  const narrow = cssBlock(css, '@container (max-width: 380px)')
+  assert.notEqual(narrow, '')
+  assert.match(cssDeclarations(narrow, '.ir-scroll'), /padding:\s*14px/u)
+  assert.match(cssDeclarations(narrow, '.ir-scroll'), /gap:\s*16px/u)
+  assert.match(cssDeclarations(narrow, '.ir-subtitle'), /display:\s*none/u)
+  const headRule = cssDeclarations(css, '.ir-sticky-head')
+  assert.match(headRule, /padding:\s*14px 20px 12px/u)
+  assert.match(headRule, /gap:\s*10px/u)
+  assert.doesNotMatch(headRule, /max-height|overflow/u)
+  const fixedRule = cssDeclarations(css, '.ir-fixed-summary')
+  assert.match(fixedRule, /background:\s*var\(--ir-raised\)/u)
+  assert.match(fixedRule, /border-radius:\s*10px/u)
+  assert.match(fixedRule, /padding:\s*8px 10px/u)
+  assert.match(fixedRule, /border-inline-start:\s*2px solid var\(--ir-pen\)/u)
+  assert.match(cssDeclarations(css, '.ir-mode.is-active'), /background:\s*var\(--dsw-alias-bg-layer-1\)/u)
+  assert.match(cssDeclarations(css, '.ir-item'), /padding:\s*10px 0/u)
+  assert.match(cssDeclarations(css, '.ir-item'), /border-inline-start:\s*0/u)
+  assert.match(cssDeclarations(css, '.ir-goal-section'), /border-radius:\s*18px/u)
+  assert.match(cssDeclarations(css, '.ir-goal-section'), /padding:\s*18px/u)
+  assert.match(cssDeclarations(css, '.ir-goal-section'), /box-shadow:\s*0 1px 2px color-mix\(in srgb, var\(--ir-ink\) 6%, transparent\)/u)
+  assert.match(cssDeclarations(css, '.ir-item-goal .ir-item-text'), /font-size:\s*var\(--ir-text-xl\)/u)
+  assert.match(cssDeclarations(css, '.ir-item-goal .ir-item-text'), /font-weight:\s*650/u)
+  // Actions: base size, inline size, primary/accent/secondary/danger colors, focus and motion preferences.
+  const baseButton = cssDeclarations(css, '.ir-root button')
+  assert.match(baseButton, /min-height:\s*36px/u)
+  assert.match(baseButton, /border-radius:\s*12px/u)
+  assert.match(baseButton, /padding:\s*0 12px/u)
+  assert.match(baseButton, /font-size:\s*1em/u)
+  assert.match(baseButton, /transition:\s*transform 120ms[^;]*background-color 120ms[^;]*border-color 120ms[^;]*color 120ms/u)
+  const inlineButtons = '.ir-root .ir-row-actions button'
+  const inlineDecl = cssDeclarations(css, inlineButtons)
+  assert.match(inlineDecl, /min-height:\s*30px/u)
+  assert.match(inlineDecl, /border-radius:\s*8px/u)
+  assert.match(inlineDecl, /padding:\s*0 10px/u)
+  assert.match(inlineDecl, /font-size:\s*var\(--ir-text-sm\)/u)
+  const primary = cssDeclarations(css, '.ir-root .ir-btn-primary')
+  assert.match(primary, /background:\s*var\(--ir-pen\)/u)
+  assert.match(primary, /color:\s*var\(--ir-paper\)/u)
+  assert.match(primary, /font-weight:\s*650/u)
+  const accent = cssDeclarations(css, '.ir-root .ir-btn-accent')
+  assert.match(accent, /--ir-wash/u)
+  assert.match(accent, /--ir-line/u)
+  assert.match(accent, /color:\s*var\(--ir-ink\)/u)
+  assert.match(cssDeclarations(css, '.ir-root .ir-btn-secondary'), /background:\s*var\(--ir-raised\)/u)
+  assert.match(cssDeclarations(css, '.ir-root .ir-btn-secondary'), /border-color:\s*var\(--ir-line\)/u)
+  const ghost = cssDeclarations(css, '.ir-root .ir-btn-ghost')
+  assert.match(ghost, /background:\s*transparent/u)
+  assert.match(cssDeclarations(css, '.ir-root .ir-btn-link'), /background:\s*transparent/u)
+  const danger = cssDeclarations(css, '.ir-root .ir-btn-danger')
+  assert.match(danger, /background:\s*transparent/u)
+  assert.match(danger, /color:\s*color-mix\(in srgb, var\(--ir-missed\)/u)
+  assert.match(css, /\.ir-root button\.ir-btn-danger:enabled:hover[^{]*\{[^}]*color-mix\(in srgb, var\(--ir-missed\) 10%, transparent\)/u)
+  assert.match(cssDeclarations(css, '.ir-root button:disabled'), /opacity:\s*\.45/u)
+  assert.match(css, /transform:\s*scale\(\.97\)/u)
+  assert.match(cssDeclarations(css, '.ir-root button:focus-visible'), /outline:\s*2px solid var\(--ir-pen\)/u)
+  assert.match(cssDeclarations(css, '.ir-root button:focus-visible'), /outline-offset:\s*2px/u)
+  const coarse = cssBlock(css, '@media (pointer: coarse)')
+  assert.match(coarse, /min-height:\s*44px/u)
+  assert.match(coarse, /\.ir-root \.ir-row-actions button/u)
+  assert.match(coarse, /\.ir-root \.ir-btn-link/u)
+  const reduced = cssBlock(css, '@media (prefers-reduced-motion: reduce)')
+  assert.match(reduced, /animation:\s*none !important/u)
+  assert.match(reduced, /transition:\s*none !important/u)
+  assert.match(reduced, /transform:\s*none/u)
+  // Waiting / after-turn styles and the restrained warm indicator.
+  assert.match(cssDeclarations(css, '.ir-start'), /background:\s*var\(--ir-raised\)/u)
+  assert.match(cssDeclarations(css, '.ir-start'), /border-radius:\s*16px/u)
+  assert.match(cssDeclarations(css, '.ir-start'), /padding:\s*20px/u)
+  assert.match(cssDeclarations(css, '.ir-waiting'), /border-inline-start:\s*3px solid var\(--ir-review\)/u)
+  assert.match(cssDeclarations(css, '.ir-after-turn'), /border-inline-start:\s*3px solid var\(--ir-line\)/u)
+  const waitingNote = cssDeclarations(css, '.ir-waiting-note')
+  assert.match(waitingNote, /font-weight:\s*500/u)
+  assert.match(waitingNote, /line-height:\s*1\.65/u)
+  assert.match(waitingNote, /max-width:\s*44em/u)
+  assert.match(waitingNote, /text-wrap:\s*pretty/u)
+  const afterNote = cssDeclarations(css, '.ir-after-turn-note')
+  assert.match(afterNote, /line-height:\s*1\.65/u)
+  const breathe = cssBlock(css, '@keyframes ir-breathe')
+  assert.match(breathe, /opacity:\s*\.55/u)
+  assert.doesNotMatch(breathe, /transform/u)
+  assert.match(cssDeclarations(css, '.ir-empty-title'), /font-size:\s*var\(--ir-text-lg\)/u)
+  // Dock note: wraps the whole sentence at every width and has warm and quiet variants.
+  const dockNote = cssDeclarations(css, '.ir-dock-note')
+  assert.match(dockNote, /display:\s*flex/u)
+  assert.match(dockNote, /gap:\s*8px/u)
+  assert.match(dockNote, /font-size:\s*var\(--ir-text-md\)/u)
+  assert.match(dockNote, /line-height:\s*1\.5/u)
+  assert.match(dockNote, /overflow-wrap:\s*anywhere/u)
+  assert.match(dockNote, /border-inline-start:\s*2px solid var\(--ir-review\)/u)
+  assert.match(dockNote, /background:\s*color-mix\(in srgb, var\(--ir-review\) 6%, var\(--ir-paper\)\)/u)
+  assert.match(dockNote, /border-radius:\s*10px/u)
+  assert.match(dockNote, /padding:\s*8px 12px/u)
+  const quietNote = cssDeclarations(css, '.ir-dock-note-quiet')
+  assert.match(quietNote, /border-inline-start-color:\s*var\(--ir-line\)/u)
+  assert.match(quietNote, /background:\s*var\(--ir-raised\)/u)
+  assert.match(cssDeclarations(css, '.ir-dock-root'), /gap:\s*6px/u)
+  assert.match(cssDeclarations(css, '.ir-dock'), /border-radius:\s*14px/u)
+  assert.match(cssDeclarations(css, '.ir-dock'), /padding:\s*6px 8px 6px 12px/u)
+  assert.match(cssDeclarations(css, '.ir-root .ir-dock-open'), /background:\s*var\(--ir-pen\)/u)
+  assert.match(cssDeclarations(css, '.ir-root .ir-dock-open'), /color:\s*var\(--ir-paper\)/u)
+  assert.match(cssDeclarations(css, '.ir-root .ir-dock-mode'), /background:\s*transparent/u)
+  assert.equal((css.match(/@container ir-dock \(max-width: 380px\)/gu) ?? []).length, 1)
+  assert.match(cssDeclarations(css, '.ir-spinner'), /animation:\s*ir-spin/u)
+  fixture.runtime.dispose()
+})
+
+test('host entry, src brand copy and release workflow share the public identity while internal kinds stay', () => {
+  const index = read('index.js')
+  assert.match(index, /export const name = 'dsh-myintent'/u)
+  assert.match(index, /throw new Error\('dsh-myintent requires sessionProjections, commands, and tools services'\)/u)
+  const commands = read('src/commands.js')
+  assert.equal(commands.includes('Intent-Router'), false)
+  assert.equal((commands.match(/\[dsh-myintent\]/gu) ?? []).length, 3)
+  assert.equal(commands.includes("kind: 'intent-router'"), true)
+  assert.equal(commands.includes("type: 'intent-router/change'"), true)
+  assert.equal(commands.includes("name: 'ir-intent'"), true)
+  assert.match(commands, /Read or update the dsh-myintent state for this session\./u)
+  const tool = read('src/tool.js')
+  assert.equal(tool.includes('Intent-Router'), false)
+  assert.match(tool, /in the dsh-myintent pane is not host tool approval/u)
+  assert.match(tool, /throw new Error\('dsh-myintent requires a session\.'\)/u)
+  assert.equal(tool.includes('intent_alignment'), true)
+  assert.equal(read('src/contract.js').includes('dsh-myintent'), true)
+  assert.equal(read('src/projection.js').includes('dsh-myintent'), true)
+  const helper = read('scripts/release.mjs')
+  assert.match(helper, /export const PACKAGE_NAME = 'dsh-myintent'/u)
+  const workflow = read('.github/workflows/release.yml')
+  assert.equal(workflow.includes('dsh-intent-router'), false)
+  assert.equal(workflow.includes("- 'dsh-myintent@*'"), true)
+  assert.equal(workflow.includes('Existing annotated tag (for example dsh-myintent@2.0.0)'), true)
+  assert.equal(workflow.includes('^dsh-myintent@([0-9]+\\.[0-9]+\\.[0-9]+)$'), true)
+  assert.equal((workflow.match(/--name dsh-myintent/gu) ?? []).length, 2)
+  assert.match(workflow, /id-token: write/u)
+  assert.ok(workflow.indexOf('Stage the GitHub Release draft') < workflow.indexOf('Publish the built tarball through npm Trusted Publishing'))
+  assert.ok(workflow.indexOf('Publish the built tarball through npm Trusted Publishing') < workflow.indexOf('Publish the staged GitHub Release'))
 })
 
 test('shortText stays only on the non-dock summaries; dock sources its copy from the dictionaries', () => {

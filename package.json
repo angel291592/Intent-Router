@@ -1,12 +1,12 @@
 {
-  "name": "dsh-intent-router",
-  "version": "1.1.0",
+  "name": "dsh-myintent",
+  "version": "2.0.0",
   "description": "See and correct the AI’s understanding during long conversations, then check results against the same intent.",
   "type": "module",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/angel291592/Intent-Router.git"
+    "url": "git+https://github.com/angel291592/dsh-myintent.git"
   },
   "engines": {
     "dsh": "^0.3.0-rc.2"

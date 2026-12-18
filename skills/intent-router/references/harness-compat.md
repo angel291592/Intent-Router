@@ -90,8 +90,8 @@ the user's `/name` gesture, `user-invocable: false` keeps it model-only.
 
 **Cloning this repository straight into a skills directory does not work.** The skill is
 `skills/intent-router/` inside the repository, not the repository root, so a clone produces a
-directory named `Intent-Router` — wrong case, wrong contents, and it would drag `evals/` into the
-agent's context. Use `npx skills add angel291592/Intent-Router`, or copy the
+directory named `dsh-myintent` — wrong case, wrong contents, and it would drag `evals/` into the
+agent's context. Use `npx skills add angel291592/dsh-myintent`, or copy the
 `skills/intent-router/` directory itself.
 
 **`.agents/skills/` is the convergence point.** Codex, Cursor, Gemini CLI, Amp, Zed, Kilo, Roo,

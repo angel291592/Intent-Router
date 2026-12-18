@@ -1,4 +1,4 @@
-# Intent-Router
+# dsh-myintent
 
 English | [简体中文](README.zh-CN.md)
 
@@ -10,7 +10,7 @@ English | [简体中文](README.zh-CN.md)
 >
 > An AI can mistake its own guess for a decision you made. In a status update, that becomes a promise. In code, it becomes a feature nobody asked for.
 >
-> Intent-Router is a DeepSeek Harness plugin that keeps your instructions, the AI’s interpretation, and open questions side by side. Correct one detail, then check the finished work against what you asked for.
+> dsh-myintent is a DeepSeek Harness plugin that keeps your instructions, the AI’s interpretation, and open questions side by side. Correct one detail, then check the finished work against what you asked for.
 >
 > **[See the coding example](#example-coding) · [Try a status update](#example-weekly) · [Install from npm](#dsh-install)**
 
@@ -45,7 +45,7 @@ Then ask: “Make it one sentence.” If the AI writes “confirmed for Friday,�
 
 These examples are illustrative scenarios, not real user testimonials or controlled experiments.
 
-See what you said, what the AI inferred, and what still needs checking. Intent-Router can’t catch every mistake. Verify important facts at the source.
+See what you said, what the AI inferred, and what still needs checking. dsh-myintent can’t catch every mistake. Verify important facts at the source.
 
 <a id="deepseek-harness-plugin"></a>
 ## DeepSeek Harness plugin: manage intent after the request
@@ -53,7 +53,9 @@ See what you said, what the AI inferred, and what still needs checking. Intent-R
 The original Skill converges a vague request before work starts. The plugin keeps that intent present while the work runs: the right-side pane separates what you said, what the AI understood, what is still a guess, and what was checked; you correct one item at a time and the main agent gets the change with its still-active constraints. What you see is the understanding and proposed edits the AI has recorded, not its private thinking, step-by-step execution progress, or every internal decision.
 
 - **First draft, marked tentative.** When a task is clear and produces a deliverable, the plugin guides the AI to record a correctable draft in its normal reply: a summary goal, with explicit scope, constraints, and acceptance recorded separately as outcomes, boundaries, and criteria. It does not invent unsupported items or turn a tentative guess into your decision. If an ambiguity could change the direction, the AI asks the key question first; greetings, explanations, and rounds with no change do not create a goal, and existing goals are not overwritten. An AI-created draft is marked “AI draft” and never substitutes for your confirmation. Live spot checks with two configured model routes in Chinese and English passed; model behavior is not guaranteed on every request.
-- **Review changes first.** You said “aim for Friday.” The AI suggests “confirmed for Friday.” In 1.1.0 the comparison comes before the full list. Keep your meaning, accept the change, or edit it in place. If you accidentally reject a single draft, the pane shows exactly what you rejected and offers undo. Open **More** for removal and other secondary actions.
+- **A clear waiting message before the first draft.** When the AI is answering your first request and has not written its understanding yet, the pane says “No need to fill it in first. AI will write its understanding.” and explains: “Within a few minutes of the action starting, the AI will output its understanding of your intent and keep updating it. You can add your understanding at any time to guide the AI better.” The waiting promise appears only while the turn is actually running. Once the turn ends without a goal—a greeting, an explanation, or a question back to you—it disappears and the pane switches to “No intent recorded for this turn,” inviting you to add your understanding or ask for a draft. The input strip shows the short waiting sentence while running and the neutral after-turn sentence otherwise.
+- **Review changes first.** You said “aim for Friday.” The AI suggests “confirmed for Friday.” The comparison comes before the full list. Keep your meaning, accept the change, or edit it in place. If you accidentally reject a single draft, the pane shows exactly what you rejected and offers undo. Open **More** for removal and other secondary actions.
+- **A calm pane with one focus.** The current understanding is the single large focus. A compact at-a-glance summary of the goal, its source, and the boundaries sits in the header, and the mode setting is quieter. Pending changes, receipts, the original request, checks, requirements, and history keep their order. Receipts show status with words, a dot, and a colored edge. The introductory value note appears only while the AI has drafted a goal and you have not yet edited anything yourself; empty history is not shown. Colors come from the host theme, and reduced-motion preferences are honored.
 - **Open without sending.** When the pane is hidden, click “Refine intent, cut rework” (or “Refine intent” on narrow screens) next to the input. This never saves, sends a message, or wakes the AI. “Needs review” stays visible beside a shortened goal. On wide screens, outside fullscreen, the first request tries once to open the pane if the sidebar is collapsed with no other tab open. It won't take the sidebar back later.
 - **Three asking modes, session-local.** Deep, balanced, and low-question change how the AI asks (more questions one at a time; only the key user-owned question with a recommendation; conventions for reversible details with assumptions marked tentative). Low-question still asks before a change to scope or data disclosure, or any irreversible act, and never defaults to full data or permission. Balance is the default for each new session. A mode change never changes confirmed requirements, sends a wake-up, or restarts work.
 - **A correction is not a command to run.** Keeping an original meaning, accepting or rejecting a suggested change, editing, removing, undoing, starting a new goal, and resending are user actions. The AI can read, propose, acknowledge, and check; it cannot confirm its own guess. An acknowledged receipt only records understanding and impact—it does not claim that other work or teammates have stopped.
@@ -65,14 +67,14 @@ The original Skill converges a vague request before work starts. The plugin keep
 <a id="dsh-install"></a>
 ### Install from npm
 
-Installation affects every session in the chosen profile. Use a recoverable profile and check the plugin version on [npm](https://www.npmjs.com/package/dsh-intent-router) or [GitHub Releases](https://github.com/angel291592/Intent-Router/releases).
+Installation affects every session in the chosen profile. Use a recoverable profile and check the plugin version on [npm](https://www.npmjs.com/package/dsh-myintent) or [GitHub Releases](https://github.com/angel291592/dsh-myintent/releases).
 
 1. Confirm DSH satisfies the manifest range `^0.3.0-rc.2` (checked on `0.3.0-rc.3`) and record how to disable or uninstall the bundle.
-2. Run `dsh plugin --profile <profile> add dsh-intent-router@1.1.0` to install the published npm release. In DSH's Add plugin field, enter the npm package spec `dsh-intent-router@1.1.0`; the repository and directory-listing name `Intent-Router` is not an npm package name. Do not edit the profile by hand, link this checkout as a local bundle, or copy files into DSH. Once installed from npm, DSH's plugin manager can check for newer published versions and offer an update.
-3. Start a new conversation. Open the strip next to the input, try “Write the goal”, then edit an item and check the receipt.
-4. To remove it, disable or uninstall `dsh-intent-router` in the plugin manager and confirm the dock, pane, command, and tool are gone. Existing sessions remain in DSH.
+2. Run `dsh plugin --profile <profile> add dsh-myintent@2.0.0` to install the published npm release. In DSH's Add plugin field, enter the npm package spec `dsh-myintent@2.0.0`; the repository, directory-listing, and npm package names are the same lowercase `dsh-myintent`. The old `dsh-intent-router` name belongs to the 1.x line. Do not edit the profile by hand, link this checkout as a local bundle, or copy files into DSH. Once installed from npm, DSH's plugin manager can check for newer published versions and offer an update.
+3. Start a new conversation. Send a fictional request, or open the strip next to the input: while the AI runs before its first draft, the waiting note should appear; after a greeting with no draft, it should switch to “No intent recorded for this turn.” Try “Write the goal”, then edit an item and check the receipt.
+4. To remove it, disable or uninstall `dsh-myintent` in the plugin manager and confirm the dock, pane, command, and tool are gone. Existing sessions remain in DSH.
 
-To go back, reinstall `dsh-intent-router@1.0.0`. See the [plugin guide](docs/dsh-plugin.md) for verification by version and recovery details.
+**Upgrading from `dsh-intent-router` 1.x.** Remove the old package before installing the new one in the same profile: first `dsh plugin --profile <profile> remove dsh-intent-router`, then `dsh plugin --profile <profile> add dsh-myintent@2.0.0`. Intent records already in session logs remain usable because the stored record format and projection name did not change. To roll back, remove `dsh-myintent` and install `dsh-intent-router@1.1.0`; the older package does not include the 2.0.0 waiting copy or interface. The old `dsh-intent-router` npm versions, tags, and releases remain as history. See the [plugin guide](docs/dsh-plugin.md) for verification by version and recovery details.
 
 ## Contents
 
@@ -121,9 +123,9 @@ What that buys you:
   session or teammate starts from what you actually decided instead of zero.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Release](https://img.shields.io/github/v/release/angel291592/Intent-Router)](https://github.com/angel291592/Intent-Router/releases)
-[![CI](https://github.com/angel291592/Intent-Router/actions/workflows/ci.yml/badge.svg)](https://github.com/angel291592/Intent-Router/actions/workflows/ci.yml)
-[![Stars](https://img.shields.io/github/stars/angel291592/Intent-Router)](https://github.com/angel291592/Intent-Router/stargazers)
+[![Release](https://img.shields.io/github/v/release/angel291592/dsh-myintent)](https://github.com/angel291592/dsh-myintent/releases)
+[![CI](https://github.com/angel291592/dsh-myintent/actions/workflows/ci.yml/badge.svg)](https://github.com/angel291592/dsh-myintent/actions/workflows/ci.yml)
+[![Stars](https://img.shields.io/github/stars/angel291592/dsh-myintent)](https://github.com/angel291592/dsh-myintent/stargazers)
 [![Works without installing anything](https://img.shields.io/badge/backend-L0%20prompt--only-green.svg)](#backends)
 
 ### What "installed" changes, in the diff itself
@@ -190,7 +192,7 @@ file can answer. From the measured run of 2026-09-23 behind the numbers below: 8
 the suite held that day, 0 hallucinated evidence.
 
 <p align="center">
-  <img src="docs/assets/demo-1-probe.png" width="760" alt="Intent-Router loads automatically and probes the repo: package.json, src/routes/users.ts, src/cache/redis.ts and more"><br><br>
+  <img src="docs/assets/demo-1-probe.png" width="760" alt="dsh-myintent loads automatically and probes the repo: package.json, src/routes/users.ts, src/cache/redis.ts and more"><br><br>
   <img src="docs/assets/demo-2-question.png" width="760" alt="The one question it asks — fail open or fail closed — with A/B options and a recommendation"><br><br>
   <img src="docs/assets/demo-3-spec.png" width="760" alt="The emitted IntentSpec: 6 unknowns found, 4 resolved by probe, every field carrying an evidence pointer">
 </p>
@@ -199,7 +201,7 @@ the suite held that day, 0 hallucinated evidence.
 No install, no API key, no dependencies — it's a skill:
 
 ```bash
-npx skills add angel291592/Intent-Router
+npx skills add angel291592/dsh-myintent
 ```
 
 Manual install, or an agent the installer doesn't know: [Quick start](#quick-start).
@@ -208,7 +210,7 @@ Manual install, or an agent the installer doesn't know: [Quick start](#quick-sta
 
 ## How it compares
 
-**Intent-Router is the layer between a vague request and the work: look it up, ask, or act —
+**dsh-myintent is the layer between a vague request and the work: look it up, ask, or act —
 then check what got built.** Your harness's own plan mode already prefers looking things up over
 asking, and grill-me converges beautifully and states the right principle — but neither one
 checks a stated premise against the evidence, and neither one checks the finished work against
@@ -217,7 +219,7 @@ Kiro's specs come closest on paper — requirement-level conflict analysis, a co
 after delivery — at the cost of a full three-file spec workflow and an IDE. Jev and Laya make the
 same bet this skill makes — typed output instead of prose — one layer further down: both turn an
 *already-clear* input into a typed, calibrated decision in a single pass, and neither one
-converges a vague request into that clear input to begin with. Intent-Router is that upstream
+converges a vague request into that clear input to begin with. dsh-myintent is that upstream
 layer as a single skill: no workflow to adopt, no files to keep in sync by hand, no IDE, no
 separate decision service to run.
 
@@ -226,7 +228,7 @@ quoted cells are verbatim, and an unquoted ✅/⚠️/❌ still traces to a spec
 
 | | Converges vague input | Doesn't ask what it can look up | Uses evidence against contradictions & bad premises | Never guesses past irreversible | Cross-session artifact | Checks delivery against intent | Fires automatically |
 |---|---|---|---|---|---|---|---|
-| **Intent-Router** | ✅ | ✅ `PROBE` | ✅ `ambiguous` / `conflict` / `premise` | ✅ `HALT` | ✅ `.intent/*.yaml` | ✅ `Intent check` | ✅ |
+| **dsh-myintent** | ✅ | ✅ `PROBE` | ✅ `ambiguous` / `conflict` / `premise` | ✅ `HALT` | ✅ `.intent/*.yaml` | ✅ `Intent check` | ✅ |
 | Your harness's native plan mode + question tool | ✅ asks | ⚠️ varies — Codex's plan template states the rule outright; Claude Code and Cursor explore but document none | ❌ not documented on any of the three | ⚠️ an approval gate, not a risk-based one | ✅ Claude Code, Cursor save a plan file; Codex's plan lives in the reply | ❌ not documented | ⚠️ Claude Code's tool is model-invoked; Cursor only suggests; Codex needs an explicit switch |
 | [grill-me](https://github.com/mattpocock/skills) | ✅ rounds/frontier | ✅ *"don't ask the user for anything you could look up yourself"* | ❌ not documented | ✅ *"the decisions are the user's"* | ❌ stateless by design | ❌ not documented | ❌ manual (`/grill-me`) |
 | [spec-kit `/clarify`](https://github.com/github/spec-kit) | ✅ category scan, ≤5 questions | ⚠️ excludes questions *"already answered"*, not questions the repo could answer | ⚠️ a separate command, `/analyze`, flags conflicting requirements | ⚠️ flags unresolved items as "Deferred", no reversibility test | ✅ writes into `spec.md` | ✅ a separate command, `/converge` | ❌ manual, one `/speckit-*` command at a time |
@@ -326,7 +328,7 @@ The rule that makes this work, and the one you should hold it to:
 > ASK is reserved for answers that live in a person's head, or decisions that can't be walked back.
 
 **3. Typecheck & emit — a decidable stopping condition.** Interviews that stop "when it feels
-done" run to forty-six questions and drift into a full context window. Intent-Router stops on a
+done" run to forty-six questions and drift into a full context window. dsh-myintent stops on a
 predicate instead:
 
 ```
@@ -359,7 +361,7 @@ backend was down, and nothing in your logs says so.
 | `HALT` | `underspecified` \| `degraded` | a named open field, or an ops alert |
 
 Others state it as a principle — grill-me's `grilling` skill says *"finding facts is your job,
-never the user's."* Intent-Router makes it a **state**: every probe leaves an `evidence` pointer,
+never the user's."* dsh-myintent makes it a **state**: every probe leaves an `evidence` pointer,
 every run reports `resolved_by_probe / unknowns_found`, and stopping is a predicate, not a
 feeling.
 
@@ -511,7 +513,7 @@ description never fixes an overlap — naming the neighbour does.
 No install, no API key, no dependencies. It's a skill.
 
 ```bash
-npx skills add angel291592/Intent-Router
+npx skills add angel291592/dsh-myintent
 ```
 
 That detects the agents you have and installs into each. The skill lands as `intent-router`.
@@ -541,7 +543,7 @@ its body into your system prompt. The `references/` files are loaded on demand a
 too, or left out.
 </details>
 
-Then just work. Intent-Router is meant to fire **when a request arrives underspecified** — not
+Then just work. dsh-myintent is meant to fire **when a request arrives underspecified** — not
 when you remember to invoke it. (`grill-me`, by contrast, documents that *"the agent won't reach
 for it on its own."*) Force it when you want to:
 
@@ -651,7 +653,7 @@ Stated up front, because you'll hit them.
   to look and the run degrades toward asking. Still better than guessing, but the headline win is
   smaller.
 - **Ungrillable questions stay ungrillable.** *"How should this feel?"* can't be resolved by
-  probing or asking — it needs something to react to. Intent-Router flags these and tells you to
+  probing or asking — it needs something to react to. dsh-myintent flags these and tells you to
   prototype instead of burning rounds on them. This limitation is inherited honestly from
   grill-me, which names it too.
 - **Full-suite numbers are coding-only.** The full-suite figures in [Evals](#evals) belong to the
@@ -673,7 +675,7 @@ Stated up front, because you'll hit them.
   calibration (ECE, Brier)? That's L2.
 - **Automatic firing is probabilistic.** Every harness matches your request against the skill's
   `description`; none of them guarantee a match. Invoke it explicitly when it matters.
-- **Don't let it validate itself.** If you ever train a classifier on Intent-Router's own labels,
+- **Don't let it validate itself.** If you ever train a classifier on dsh-myintent's own labels,
   you get a system growing confident in its own mistakes. Label from independent evidence.
 
 ---
@@ -695,7 +697,7 @@ the Skill's tiers.
 | **L2** *(planned, optional)* | [Jev](https://www.jevai.org/), [Laya](https://github.com/NandhaKishorM/laya) (open-source, local), or a local classifier | ~$0.0004/decision | You need calibrated confidence and audit trails |
 
 L2 is the division of labor the Jev community landed on — *LLMs create and repair semantic
-structure; a System One model repeatedly decides among known structures* — with Intent-Router
+structure; a System One model repeatedly decides among known structures* — with dsh-myintent
 supplying the structure. It's optional on purpose: Jev is closed-weights, waitlisted, and its
 benchmarks are vendor-reported; [Laya](https://github.com/NandhaKishorM/laya) is the
 open-weights alternative (Jev-wire-compatible, runs locally, ships a fine-tuned
@@ -718,18 +720,18 @@ model — proof the decision tier can be local) and
 problem). They deserve the credit for the parts they named.
 
 <details>
-<summary>What each one contributed, and what Intent-Router adds</summary>
+<summary>What each one contributed, and what dsh-myintent adds</summary>
 
 - **[mattpocock/skills](https://github.com/mattpocock/skills)** — `grill-me` and the grilling
   primitive. The round/frontier model, the passivity failure mode, and the grillable/ungrillable
   distinction all come from here. Its `grilling` skill also states the principle this project is
   built on — *"finding facts is your job, never the user's… don't ask the user for anything you
-  could look up yourself"* — and deserves the credit for naming it. Intent-Router's contribution
+  could look up yourself"* — and deserves the credit for naming it. dsh-myintent's contribution
   is to make that principle a state with an artifact behind it: *stateful, self-serving, and
   terminating*.
 - **[github/spec-kit](https://github.com/github/spec-kit)** — `/clarify`: a taxonomy scan, a
   bounded question budget, one question at a time with a recommended option, answers written back
-  into the artifact. Excellent design, coupled to its own workflow. Intent-Router unbundles it.
+  into the artifact. Excellent design, coupled to its own workflow. dsh-myintent unbundles it.
 - **[TypeSafe Jev](https://www.jevai.org/)** and the
   [unofficial toolkit](https://github.com/HiQS-Labs/Jev-unofficial-toolkit) — typed, calibrated
   decisions instead of prose, and the LLM→IR→decider split that shapes `IntentSpec`.
@@ -741,7 +743,7 @@ problem). They deserve the credit for the parts they named.
 - **[semantic-router](https://github.com/aurelio-labs/semantic-router)**,
   **[RouteLLM](https://github.com/lm-sys/RouteLLM)**,
   **[vLLM Semantic Router](https://github.com/vllm-project/semantic-router)** — the routing tier
-  Intent-Router feeds rather than replaces.
+  dsh-myintent feeds rather than replaces.
 - **[reaatech/confidence-router](https://github.com/reaatech/confidence-router)**,
   **[JevLang](https://github.com/TimMikeladze/JevLang)** — route/clarify/fallback thresholds and
   replayable policy audit, as libraries.

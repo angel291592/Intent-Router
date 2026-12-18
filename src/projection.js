@@ -1,5 +1,5 @@
 /**
- * Log-derived projection for Intent-Router.
+ * Log-derived projection for dsh-myintent.
  *
  * The fold accepts only the plugin's own structured message records and tool
  * results. Human text that merely looks like a command, messages from other

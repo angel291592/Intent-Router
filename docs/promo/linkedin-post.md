@@ -1,4 +1,4 @@
-# LinkedIn 发布素材 — Intent-Router
+# LinkedIn 发布素材 — dsh-myintent
 
 > 用途：你在 LinkedIn 渠道已确认有真实导流（实测 57 次访问、53 个独立访客），
 > 这是当前唯一被证实的真实来源。下面两版可直接发布，数字全部来自仓库内已提交的报告，
@@ -31,7 +31,7 @@ The interesting part was building the benchmark. My first full run was thrown aw
 
 Methodology, the discarded run, and the scoring bug I fixed (the first scorer missed both wrapper shapes the runs actually produced) are all in the repo.
 
-→ https://github.com/angel291592/Intent-Router
+→ https://github.com/angel291592/dsh-myintent
 
 ---
 
@@ -60,7 +60,7 @@ Methodology, the discarded run, and the scoring bug I fixed (the first scorer mi
 
 方法论、那次作废的运行、以及我修掉的评分器 bug（第一版评分器漏掉了两组运行实际产生的两种包装形态），都在仓库里。
 
-→ https://github.com/angel291592/Intent-Router
+→ https://github.com/angel291592/dsh-myintent
 
 ---
 

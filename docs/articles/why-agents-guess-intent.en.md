@@ -278,5 +278,5 @@ measures how much was asked, and asking more is not asking better.
 | 8/10 full suite, probe ratio 0.56 | [`2026-09-23-opencode.md`](../../evals/reports/2026-09-23-opencode.md) |
 | the `fully-specified-auto-quiet` design decision | [`evals/cases.yaml`](../../evals/cases.yaml) |
 | 18 cases, 15/18 threshold, five cost tiers, failure-mode split | [`evals/README.md`](../../evals/README.md) |
-| why the Claude Code report was withdrawn | [issue #1](https://github.com/angel291592/Intent-Router/issues/1) |
-| decision-state instability (~1/3 of runs miss the expected ASK; measured on the withdrawn 2026-09-22 claude-code channel, so it is itself pending clean-channel re-verification) | [issue #2](https://github.com/angel291592/Intent-Router/issues/2) |
+| why the Claude Code report was withdrawn | [issue #1](https://github.com/angel291592/dsh-myintent/issues/1) |
+| decision-state instability (~1/3 of runs miss the expected ASK; measured on the withdrawn 2026-09-22 claude-code channel, so it is itself pending clean-channel re-verification) | [issue #2](https://github.com/angel291592/dsh-myintent/issues/2) |

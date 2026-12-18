@@ -1,4 +1,4 @@
-# Intent-Router
+# dsh-myintent
 
 [English](README.md) | 简体中文
 
@@ -10,7 +10,7 @@
 >
 > AI 有时会把自己的猜测写成你做过的决定。写周报时，这可能变成一句没说过的承诺；写代码时，可能变成一个没人要的功能。
 >
-> Intent-Router 是 DeepSeek Harness 的意图管理插件。右栏把你说过的话、AI 的理解和还没确认的猜测分开。发现偏差，改那一条；拿到结果，再对照你的要求逐条看。
+> dsh-myintent 是 DeepSeek Harness 的意图管理插件。右栏把你说过的话、AI 的理解和还没确认的猜测分开。发现偏差，改那一条；拿到结果，再对照你的要求逐条看。
 >
 > **[看开发示例](#example-coding) · [试写一份周报](#example-weekly) · [从 npm 安装](#dsh-install)**
 
@@ -53,7 +53,9 @@
 原来的 Skill 在开工前把模糊请求收敛清楚；插件则让这份意图在工作中一直可见：右栏把你说过的话、AI 的理解、还没确认的猜测和已经核对的结果分开，你一次只改一条，主脑收到变更时也带着仍然生效的约束。你看到的是 AI 写下的理解与拟改要求，不是它的私有思考、每一步执行进度或全部内部决定。
 
 - **首份草稿，先标明是暂定。** 任务目标明确、会产出交付物时，插件引导 AI 在正常回复里先记下一份可纠正的草稿：用概括的目标说明要交付什么，把明确的范围、约束和验收分别记成子目标、边界和完成标准；没有依据的条目不编造，也不把临时猜测当成你的决定。目标还有会改变方向的不明确处，先问关键问题；闲聊、纯解释或没有变化时不建目标，已有目标也不会被覆盖。AI 自动写下的草稿标为「AI 暂定」，不代替你的确认。已用两条配置模型路线在中英文下做过真实抽测；模型仍不保证每次请求都遵守指引。
-- **先看变化，再做决定。** 例如你说「争取周五」，AI 却建议改成「确定周五」。在 1.1.0 里，你会在清单前看到两种说法的差异，可以保留原意、采纳建议或直接改写。误点否决单条草稿后，面板会显示那一条的原文，供你撤回。删除等操作在「更多」里。
+- **AI 动笔前，先说清楚在等什么。** AI 正在回答首条请求、还没写下理解时，面板会显示「不用先填，AI 会写出对你的理解」，并说明：「AI将在行动开始的数分钟内输出对你意图的理解，并持续更新，你随时可以加入你的理解用于更好地引领AI」。这条等待承诺只在 AI 这一轮实际运行时出现；一轮结束后仍无目标（例如问候、纯解释，或反过来等你澄清）就立即消失，改为「这一轮还没有写下意图」，并邀请你补充自己的理解或让 AI 先写草稿。输入区文字条在运行中显示简短等待句，其余时候显示中性的回合后说明。
+- **先看变化，再做决定。** 例如你说「争取周五」，AI 却建议改成「确定周五」。两种说法的差异会排在清单前，可以保留原意、采纳建议或直接改写。误点否决单条草稿后，面板会显示那一条的原文，供你撤回。删除等操作在「更多」里。
+- **一份克制、只有一个焦点的面板。** 当前理解是面板里唯一的大字号焦点；目标、来源和边界的紧凑摘要常驻标题栏，提问模式收为更安静的小设置。待决变化、回执、原始请求、核对、要求和历史的顺序保持不变。回执用文字、圆点和状态色边共同表示状态。引导价值说明只在 AI 已写出目标、且你还没有亲手修改历史时出现；没有历史记录时不显示空历史。颜色只来自宿主主题，并尊重减少动态效果的系统设置。
 - **常显入口，不抢位。** 面板不可见时，在输入框旁点「优化意图，少走弯路」（窄屏为「优化意图」）即可打开，不保存、不发消息、不唤醒 AI。长目标会缩略，「有分歧」始终单独显示。宽屏下，侧栏收起、没有其他标签且未全屏时，首条请求会尝试自动打开一次；之后不会抢回侧栏。
 - **三档问法，只在本会话生效。** 深问、平衡、少问只改变 AI 发问的方式：深问逐次问关键一项；平衡在已有格式内只问需要你拍板的一项并给建议；少问只对可逆细节沿用惯例，并把假设标成 AI 暂定；范围改变数据披露或遇到不可逆事项时仍要先确认，也不默认全量或授权。新会话默认平衡。切档不改变已确认要求、不启动空闲会话，也不重启工作。
 - **纠偏不是替你去执行。** 保持原意、采纳或否决建议、修改、删除、撤回、开始新目标和重发都由用户操作。AI 只能读取、提案、回应和核对，不能替自己确认。回执确认只表示 AI 理解并说明影响，不声称其他工作或队友已经停下。
@@ -65,14 +67,14 @@
 <a id="dsh-install"></a>
 ### 从 npm 安装
 
-安装会影响所选配置下的所有会话。请使用可恢复的配置，并在 [npm](https://www.npmjs.com/package/dsh-intent-router) 或 [GitHub Releases](https://github.com/angel291592/Intent-Router/releases) 核对插件版本。
+安装会影响所选配置下的所有会话。请使用可恢复的配置，并在 [npm](https://www.npmjs.com/package/dsh-myintent) 或 [GitHub Releases](https://github.com/angel291592/dsh-myintent/releases) 核对插件版本。
 
 1. 确认 DSH 符合清单范围 `^0.3.0-rc.2`（已在 `0.3.0-rc.3` 上实测），并记下停用或卸载这个包的方法。
-2. 用 `dsh plugin --profile <配置名> add dsh-intent-router@1.1.0` 安装 npm 已发布版本。在 DSH 的「添加插件」里要填 npm 包规格 `dsh-intent-router@1.1.0`；仓库和收录列表里的 `Intent-Router` 不是 npm 包名。不要手改配置、改用本地目录链接或复制文件进 DSH。从 npm 安装后，DSH 插件管理可以检查已发布的新版本并提供更新。
-3. 开一个新会话，点输入框旁的入口。先试「写下目标」，再改其中一条，核对保存回执。
-4. 要移除时，在插件管理里停用或卸载 `dsh-intent-router`，并确认文字条、右栏、命令与工具都不再出现；原有会话仍留在 DSH。
+2. 用 `dsh plugin --profile <配置名> add dsh-myintent@2.0.0` 安装 npm 已发布版本。在 DSH 的「添加插件」里要填 npm 包规格 `dsh-myintent@2.0.0`；仓库、收录列表与 npm 包名都是同一个小写名字 `dsh-myintent`，旧的 `dsh-intent-router` 属于 1.x 系列。不要手改配置、改用本地目录链接或复制文件进 DSH。从 npm 安装后，DSH 插件管理可以检查已发布的新版本并提供更新。
+3. 开一个新会话，发一条虚构请求，或点输入框旁的入口：AI 还在运行且尚未写出首稿时，应看到等待说明；发一句问候且没有草稿后，应改为「这一轮还没有写下意图」。再试「写下目标」，改其中一条，核对保存回执。
+4. 要移除时，在插件管理里停用或卸载 `dsh-myintent`，并确认文字条、右栏、命令与工具都不再出现；原有会话仍留在 DSH。
 
-要回到上一版，请改装 `dsh-intent-router@1.0.0`。分版本实测记录和恢复办法见[插件说明](docs/dsh-plugin.md)。
+**从 `dsh-intent-router` 1.x 升级。** 请在同一配置里先移除旧包，再安装新包：先运行 `dsh plugin --profile <配置名> remove dsh-intent-router`，再运行 `dsh plugin --profile <配置名> add dsh-myintent@2.0.0`。会话日志里已有的意图记录继续可用，因为已保存记录的格式和投影名称没有变。如需回退，请移除 `dsh-myintent` 后安装 `dsh-intent-router@1.1.0`；旧包不含 2.0.0 的等待文案和新界面。旧的 `dsh-intent-router` npm 版本、标签和发布记录作为历史保留。分版本实测记录和恢复办法见[插件说明](docs/dsh-plugin.md)。
 
 ## 目录
 
@@ -114,9 +116,9 @@
   于是下一个 agent、下一个 session、下一个同事，是从你真正拍过的板接着干，而不是从零开始。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Release](https://img.shields.io/github/v/release/angel291592/Intent-Router)](https://github.com/angel291592/Intent-Router/releases)
-[![CI](https://github.com/angel291592/Intent-Router/actions/workflows/ci.yml/badge.svg)](https://github.com/angel291592/Intent-Router/actions/workflows/ci.yml)
-[![Stars](https://img.shields.io/github/stars/angel291592/Intent-Router)](https://github.com/angel291592/Intent-Router/stargazers)
+[![Release](https://img.shields.io/github/v/release/angel291592/dsh-myintent)](https://github.com/angel291592/dsh-myintent/releases)
+[![CI](https://github.com/angel291592/dsh-myintent/actions/workflows/ci.yml/badge.svg)](https://github.com/angel291592/dsh-myintent/actions/workflows/ci.yml)
+[![Stars](https://img.shields.io/github/stars/angel291592/dsh-myintent)](https://github.com/angel291592/dsh-myintent/stargazers)
 [![Works without installing anything](https://img.shields.io/badge/backend-L0%20prompt--only-green.svg)](#后端分层backends)
 
 ### "装了"到底改变了什么，看 diff 本身
@@ -179,7 +181,7 @@ README 手打的——都是直接从产出下方 [评测](#评测evals) 那些�
 2026-09-23 那次实测运行——也就是下方数字背后的同一轮：当日 10 例套件中 8 例通过，0 条幻觉引用。
 
 <p align="center">
-  <img src="docs/assets/demo-1-probe.png" width="760" alt="Intent-Router 自动加载并探测仓库：package.json、src/routes/users.ts、src/cache/redis.ts 等"><br><br>
+  <img src="docs/assets/demo-1-probe.png" width="760" alt="dsh-myintent 自动加载并探测仓库：package.json、src/routes/users.ts、src/cache/redis.ts 等"><br><br>
   <img src="docs/assets/demo-2-question.png" width="760" alt="它问的唯一一个问题——fail open 还是 fail closed——带 A/B 选项与推荐值"><br><br>
   <img src="docs/assets/demo-3-spec.png" width="760" alt="产出的 IntentSpec：6 个未知项，4 个靠探测解决，每个字段都带 evidence 指针">
 </p>
@@ -188,7 +190,7 @@ README 手打的——都是直接从产出下方 [评测](#评测evals) 那些�
 无需安装，无需 API key，零依赖，它就是一个 skill：
 
 ```bash
-npx skills add angel291592/Intent-Router
+npx skills add angel291592/dsh-myintent
 ```
 
 手动安装，或安装器不认识的 agent：[快速开始](#快速开始)。
@@ -197,13 +199,13 @@ npx skills add angel291592/Intent-Router
 
 ## 横向对比
 
-**Intent-Router 是含糊请求与真正动手之间的那一层：先决定该查、该问、还是该做——做完再核对。**
+**dsh-myintent 是含糊请求与真正动手之间的那一层：先决定该查、该问、还是该做——做完再核对。**
 你的 harness 自带的 plan 模式本来就更倾向先查后问，grill-me 收敛得很漂亮、原则也说对了——但
 两者都不会拿证据核对一条声明的前提，也都不会拿已定的决策去核对交付完的东西。spec-kit 什么都
 留下，但你得把它整套工作流一起买。Kiro 的 specs 在纸面上最接近——需求级冲突分析、交付后的正确
 性核验——代价是一整套三文件 spec 工作流加一个 IDE。Jev 和 Laya 与这个 skill 异曲同工——都用
 带类型的输出取代散文——只是落在更下游的一层：两者都是拿到*已经成型*的输入后单次前向给出一个
-带类型、已校准的决策，也都不会把一句含糊的请求收敛成那份成型输入。Intent-Router 就是这层上游
+带类型、已校准的决策，也都不会把一句含糊的请求收敛成那份成型输入。dsh-myintent 就是这层上游
 能力的单 skill 版本：不用买整套工作流、不用手动同步一堆文件、不需要 IDE，也不需要跑一个独立的
 决策服务。
 
@@ -212,7 +214,7 @@ npx skills add angel291592/Intent-Router
 
 | | 能收敛模糊输入 | 不问自己查得到的 | 用证据指出矛盾与错误前提 | 不在不可逆处猜 | 跨会话留存的契约文件 | 交付后按意图核对 | 自动触发 |
 |---|---|---|---|---|---|---|---|
-| **Intent-Router** | ✅ | ✅ `PROBE` | ✅ `ambiguous` / `conflict` / `premise` | ✅ `HALT` | ✅ `.intent/*.yaml` | ✅ `Intent check` | ✅ |
+| **dsh-myintent** | ✅ | ✅ `PROBE` | ✅ `ambiguous` / `conflict` / `premise` | ✅ `HALT` | ✅ `.intent/*.yaml` | ✅ `Intent check` | ✅ |
 | 你的 harness 自带的 plan 模式 + 提问工具 | ✅ 会问 | ⚠️ 因家而异——Codex 的 plan 模板明写了这条规则；Claude Code 与 Cursor 会探索，但都没写规则 | ❌ 三家都未见文档 | ⚠️ 是审批闸门，不按可逆性区分 | ✅ Claude Code、Cursor 会存计划文件；Codex 的计划只活在回复里 | ❌ 未见文档 | ⚠️ Claude Code 的工具由模型自行调用；Cursor 只是建议；Codex 需要显式切换模式 |
 | [grill-me](https://github.com/mattpocock/skills) | ✅ 轮次/frontier | ✅ *"凡是你自己能查到的，就别问用户"* | ❌ 未见文档 | ✅ *"决定是用户的"* | ❌ 设计上无状态 | ❌ 未见文档 | ❌ 手动（`/grill-me`） |
 | [spec-kit `/clarify`](https://github.com/github/spec-kit) | ✅ 分类扫描，≤5 问 | ⚠️ 只排除"已经答过"的问题，不排除"仓库能答"的问题 | ⚠️ 另一个命令 `/analyze` 会标出冲突的需求 | ⚠️ 未解决项标"Deferred"，不测可逆性 | ✅ 回写进 `spec.md` | ✅ 另一个命令 `/converge` | ❌ 手动，一次一个 `/speckit-*` 命令 |
@@ -298,7 +300,7 @@ grill-me 自己的文档把 **"四轮四十六个问题"** 称作*一次普通 s
 > ASK 只留给那些真的活在人脑里的答案，或者走不回头的决定。
 
 **3. Typecheck & emit——一个可判定的停止条件。** "感觉差不多了就停"的盘问会一路问到四十六个问题，
-把上下文窗口撑满。Intent-Router 改成在一个谓词上停：
+把上下文窗口撑满。dsh-myintent 改成在一个谓词上停：
 
 ```
 充分  ⟺  每个必填字段都已填上
@@ -328,7 +330,7 @@ grill-me 自己的文档把 **"四轮四十六个问题"** 称作*一次普通 s
 | `HALT` | `underspecified` \| `degraded` | 一个点名的开放字段，或一条运维告警 |
 
 别人把它写成一条**原则**——grill-me 的 `grilling` skill 说 *"找事实是你的活儿，永远不是用户的活儿。"*
-Intent-Router 把它做成一个**状态**：每次探测都留下 `evidence` 指针，每次运行都报
+dsh-myintent 把它做成一个**状态**：每次探测都留下 `evidence` 指针，每次运行都报
 `resolved_by_probe / unknowns_found`，而停止是一个谓词，不是一种感觉。
 
 ---
@@ -469,7 +471,7 @@ trace: [...]                  # 可重放
 无需安装，无需 API key，零依赖。它就是一个 skill。
 
 ```bash
-npx skills add angel291592/Intent-Router
+npx skills add angel291592/dsh-myintent
 ```
 
 它会探测你装了哪些 agent 并逐个装进去。skill 名字是 `intent-router`。
@@ -495,7 +497,7 @@ skill 没自动触发的 session 里也被读到：*"若 `.intent/` 里有未结
 system prompt 即可。`references/` 是按需加载的，可以一起粘，也可以不要。
 </details>
 
-然后就照常干活。Intent-Router 的设计意图是**在请求本身不充分时自己触发**——而不是等你想起来去调它。
+然后就照常干活。dsh-myintent 的设计意图是**在请求本身不充分时自己触发**——而不是等你想起来去调它。
 （相比之下 `grill-me` 自己的文档写着 *"agent 不会主动去用它。"*）想强制触发就：
 
 ```
@@ -589,7 +591,7 @@ probe ratio 是**诊断指标**，从不参与判定。套件现为 18 例，全
   工单系统、一份政策文件、一个笔记库，都是很富的探测面。真正**无来源**的场景是：纯对话、什么都没接，
   此时 `PROBE` 无处可查，整条流程退化为提问。那仍然比猜好，但头条收益会小很多。
 - **问不出来的问题依然问不出来。** *"这个体验该是什么感觉？"*——探测和提问都解决不了，它需要一个
-  能让人产生反应的东西。Intent-Router 会把这类标出来，告诉你去做原型，而不是在上面烧轮次。
+  能让人产生反应的东西。dsh-myintent 会把这类标出来，告诉你去做原型，而不是在上面烧轮次。
   这条局限诚实地继承自 grill-me，它自己也点明了。
 - **全量数字只在编码领域。** [评测](#评测evals)里的全量数字属于编码套件。客服工单已有自己的实测
   用例（`support-delegate-irreversible`，子集运行），其余标"已写规格"的领域都是设计与文档，
@@ -604,7 +606,7 @@ probe ratio 是**诊断指标**，从不参与判定。套件现为 18 例，全
 - **L0 的 confidence 是模型自报的。** 当序数看，别当校准值。想要真校准（ECE、Brier）？那是 L2。
 - **自动触发是概率性的。** 每个 harness 都拿你的请求去匹配 skill 的 `description`，没有一个能保证
   命中。要紧的时候就显式调用。
-- **别让它自己验证自己。** 一旦你拿 Intent-Router 自己的标注去训分类器，你得到的是一个对自己的错误
+- **别让它自己验证自己。** 一旦你拿 dsh-myintent 自己的标注去训分类器，你得到的是一个对自己的错误
   越来越自信的系统。用独立证据来打标。
 
 ---
@@ -623,7 +625,7 @@ probe ratio 是**诊断指标**，从不参与判定。套件现为 18 例，全
 | **L2** *(计划中，可选)* | [Jev](https://www.jevai.org/)、[Laya](https://github.com/NandhaKishorM/laya)（开源、本地）或本地分类器 | ~$0.0004/次决策 | 你需要校准过的 confidence 与审计轨迹 |
 
 L2 是 Jev 社区最终达成的那种分工——*LLM 创建并修复语义结构；一个 System One 模型在已知结构之间
-反复做决策*——由 Intent-Router 来提供那个结构。它被刻意设计成可选：Jev 是闭权重、需要排队申请，
+反复做决策*——由 dsh-myintent 来提供那个结构。它被刻意设计成可选：Jev 是闭权重、需要排队申请，
 基准数据也是厂商自报的；[Laya](https://github.com/NandhaKishorM/laya) 是权重开放的替代品（与
 Jev 线级兼容、可本地运行、带一个在 typed-decisions 上微调过的 checkpoint——按它自己的基准，
 zero-shot 底子接近随机）。L0 必须永远足以让人先试起来。
@@ -644,16 +646,16 @@ zero-shot 底子接近随机）。L0 必须永远足以让人先试起来。
 它们命名的那些东西，功劳归它们。
 
 <details>
-<summary>每一个具体贡献了什么，以及 Intent-Router 补了什么</summary>
+<summary>每一个具体贡献了什么，以及 dsh-myintent 补了什么</summary>
 
 - **[mattpocock/skills](https://github.com/mattpocock/skills)**——`grill-me` 与 grilling 原语。
   轮次/frontier 模型、"被动性"这个失败模式、以及"问得出来 / 问不出来"的区分，全部来自这里。
   它的 `grilling` skill 也正是本项目立足的那条原则的出处——*"找事实是你的活儿，永远不是用户的活儿……
-  凡是你自己能查到的，就别问用户"*——命名之功归它。Intent-Router 的贡献是把那条原则变成一个**状态**，
+  凡是你自己能查到的，就别问用户"*——命名之功归它。dsh-myintent 的贡献是把那条原则变成一个**状态**，
   背后带一份产物：*有状态、自助、且会终止*。
 - **[github/spec-kit](https://github.com/github/spec-kit)**——`/clarify`：分类法扫描、有界的问题
   预算、一次一问且带推荐选项、答案回写进产物。设计极好，但与它自己的工作流强耦合。
-  Intent-Router 把它解绑了。
+  dsh-myintent 把它解绑了。
 - **[TypeSafe Jev](https://www.jevai.org/)** 与
   [非官方工具包](https://github.com/HiQS-Labs/Jev-unofficial-toolkit)——用带类型、已校准的决策
   取代散文，以及塑造了 `IntentSpec` 的那个 LLM→IR→decider 分层。
@@ -664,7 +666,7 @@ zero-shot 底子接近随机）。L0 必须永远足以让人先试起来。
   自然的 L2 目标。
 - **[semantic-router](https://github.com/aurelio-labs/semantic-router)**、
   **[RouteLLM](https://github.com/lm-sys/RouteLLM)**、
-  **[vLLM Semantic Router](https://github.com/vllm-project/semantic-router)**——Intent-Router
+  **[vLLM Semantic Router](https://github.com/vllm-project/semantic-router)**——dsh-myintent
   向其喂数据、而非取代的那一层路由。
 - **[reaatech/confidence-router](https://github.com/reaatech/confidence-router)**、
   **[JevLang](https://github.com/TimMikeladze/JevLang)**——把 route/clarify/fallback 阈值与

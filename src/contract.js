@@ -1,5 +1,5 @@
 /**
- * Brittle-free Intent-Router state contract.
+ * Brittle-free dsh-myintent state contract.
  *
  * Everything in this file is plain JSON and synchronous: the Host projection,
  * the human command path and the agent tool path all share `decide()` so that

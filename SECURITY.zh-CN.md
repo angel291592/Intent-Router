@@ -7,13 +7,13 @@
 请**私下**报告安全问题，使用 GitHub 的私密漏洞报告：
 
 本仓库的 **Security** 标签页 → **Report a vulnerability**
-（直达链接：<https://github.com/angel291592/Intent-Router/security/advisories/new>）。
+（直达链接：<https://github.com/angel291592/dsh-myintent/security/advisories/new>）。
 
 安全问题请不要开公开 issue。你会收到确认，报告在修复就绪前保持私密。
 
 ## 什么在范围内
 
-Intent-Router 有两种不同形态的产品：纯提示词 **Skill**（`skills/intent-router/`）和
+dsh-myintent 有两种不同形态的产品：纯提示词 **Skill**（`skills/intent-router/`）和
 **DeepSeek Harness 插件**（`package.json`、`index.js`、`client.js`、`src/`、`locale/`、`icon.svg`
 以及 `docs/dsh-plugin.md` 中的运行时说明）。两者都在范围内，但边界不同。
 
@@ -34,7 +34,7 @@ Intent-Router 有两种不同形态的产品：纯提示词 **Skill**（`skills/
 
 - **权限绕过。** 让 AI 执行用户专属操作（`confirm`、`reject`、`accept`、`edit`、`remove`、
   `undo`、`restart`、`mode`、`resend`），向其他会话写入，由子代理执行，伪造命令载荷，或把
-  Intent-Router 里的确认当成 DSH 工具审批或行动许可。插件不得授予或覆盖 DSH 的权限。
+  dsh-myintent 里的确认当成 DSH 工具审批或行动许可。插件不得授予或覆盖 DSH 的权限。
 - **状态与重放完整性。** 接受伪造、失败、迟到或过期的响应；让同一基线的第二个写入覆盖第一个；
   内容变化后沿用旧核对结果；让 AI 文本绕过锁定/已确认项；把父会话投递状态带进分叉；并发写入
   失去串行保护。
@@ -58,5 +58,6 @@ Intent-Router 有两种不同形态的产品：纯提示词 **Skill**（`skills/
 ## 支持的版本
 
 只支持最新发布的版本。修复落在 `main`；目前没有维护中的发布分支。请将 npm 上的插件版本
-与 GitHub 上的 `dsh-intent-router@<版本号>` 核对，不要与独立 Skill 的 `v` 标签混用。
+与 GitHub 上的 `dsh-myintent@<版本号>` 核对，不要与独立 Skill 的 `v` 标签混用。旧的
+`dsh-intent-router` 1.x 包及其 `@` 标签仅作为历史保留。
 各版本的兼容范围和验证记录见[插件说明](docs/dsh-plugin.md)。未标版本的本地副本请视为开发构建。

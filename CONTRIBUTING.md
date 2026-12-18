@@ -26,7 +26,7 @@ include docs, evals, plans, tests, session data, or private material. Do not edi
 another plugin, tasks boards, or user configuration in a plugin change. See
 [`docs/dsh-plugin.md`](docs/dsh-plugin.md) for the state and host contracts.
 
-**Maintainer releases.** Release tags are annotated `dsh-intent-router@<version>` tags on commits
+**Maintainer releases.** Release tags are annotated `dsh-myintent@<version>` tags on commits
 already pushed to `main`. Verify the exact payload with `scripts/release.mjs build`, put its
 `pack-content-sha256:<hex>` line in the tag message, and add public notes at
 `docs/releases/<tag>.md`. Pushing the tag runs `.github/workflows/release.yml`: it tests and packs

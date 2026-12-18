@@ -151,17 +151,17 @@ export function buildMessageContent(previousState, nextState, request, result) {
   const post = result.post
   const lines = []
   if (request.action === 'mode') {
-    lines.push(`[Intent-Router] mode ${previousState.mode} -> ${post.mode} · rev ${post.rev} · contentRev ${post.contentRev}`)
+    lines.push(`[dsh-myintent] mode ${previousState.mode} -> ${post.mode} · rev ${post.rev} · contentRev ${post.contentRev}`)
     lines.push('This mode applies from your next step. It only changes how you ask questions; confirmed requirements and current work are unchanged.')
     return lines.join('\n')
   }
   let entries
   if (request.action === 'resend') {
     entries = result.changeId === undefined ? [] : nextState.history.filter(entry => entry.changeId === result.changeId)
-    lines.push(`[Intent-Router] latest correction delivered again · changeId=${result.changeId ?? 'none'} · rev ${post.rev} · contentRev ${post.contentRev}`)
+    lines.push(`[dsh-myintent] latest correction delivered again · changeId=${result.changeId ?? 'none'} · rev ${post.rev} · contentRev ${post.contentRev}`)
   } else {
     entries = nextState.history.slice(previousState.history.length)
-    lines.push(`[Intent-Router] changeId=${result.changeId} · rev ${post.rev} · contentRev ${post.contentRev}`)
+    lines.push(`[dsh-myintent] changeId=${result.changeId} · rev ${post.rev} · contentRev ${post.contentRev}`)
   }
   const changes = formatHistoryEntries(entries)
   lines.push('Changed by user:')
@@ -175,7 +175,7 @@ export function buildMessageContent(previousState, nextState, request, result) {
     lines.push(`Pending differences for the user: ${post.proposals.length}. Do not treat them as accepted.`)
   }
   lines.push('Other work may still follow the old requirement; check through the existing collaboration channel instead of claiming it stopped.')
-  lines.push('Do not claim the user confirmed anything that is not marked confirmed. The Intent-Router pane remains the source of truth.')
+  lines.push('Do not claim the user confirmed anything that is not marked confirmed. The dsh-myintent pane remains the source of truth.')
   return lines.join('\n')
 }
 
@@ -281,7 +281,7 @@ export function registerActions(ctx, projectionHandle) {
   const commands = ctx.commands ?? ctx.get('commands')
   ctx.effect(() => commands.register({
     name: 'ir-intent',
-    description: 'Read or update the Intent-Router state for this session.',
+    description: 'Read or update the dsh-myintent state for this session.',
     recordInput: false,
     handler: invocation => handleCommand(ctx, projectionHandle, invocation),
   }), 'intent-router: command')
