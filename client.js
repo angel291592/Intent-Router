@@ -473,7 +473,7 @@ window.__ModuleLoader__.load({
 .ir-titlebar { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px 8px; }
 .ir-title-block { display: flex; flex-direction: column; gap: 2px; flex: 1 1 12em; min-width: 0; }
 .ir-title { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 650; line-height: 1.4; color: var(--ir-ink); }
-.ir-title .ir-icon { width: 20px; height: 20px; padding: 6px; border-radius: 10px; background: var(--ir-wash); color: var(--ir-pen); }
+.ir-title .ir-icon { width: 32px; height: 32px; padding: 6px; border-radius: 10px; background: var(--ir-wash); color: var(--ir-pen); }
 .ir-subtitle { padding-inline-start: 40px; font-size: 12px; font-weight: 400; line-height: 1.45; color: var(--ir-note); }
 .ir-icon { display: inline-block; vertical-align: middle; flex: none; }
 .ir-mode-row, .ir-mode-caption { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 4px 8px; }
@@ -631,8 +631,7 @@ window.__ModuleLoader__.load({
 .ir-after-turn .ir-empty > .ir-icon { color: var(--ir-note); background: var(--ir-fold); }
 .ir-waiting-note { font-size: var(--ir-text-md); font-weight: 500; line-height: 1.65; color: var(--ir-ink); max-width: 44em; text-wrap: pretty; }
 .ir-after-turn-note { font-size: var(--ir-text-md); font-weight: 400; line-height: 1.65; color: var(--ir-note); max-width: 44em; text-wrap: pretty; }
-.ir-empty-purpose, .ir-empty-guide { font-size: var(--ir-text-md); line-height: 1.65; }
-.ir-empty-purpose { color: var(--ir-note); }
+.ir-empty-guide { font-size: var(--ir-text-md); line-height: 1.65; }
 .ir-empty-guide { color: var(--ir-ink); }
 .ir-example { display: grid; gap: 4px; padding: 8px 10px 8px 12px; border-inline-start: 1px solid var(--ir-line); border-radius: 0 8px 8px 0; background: var(--ir-fold); font-size: var(--ir-text-sm); color: var(--ir-ink); }
 .ir-example strong { font-weight: 600; color: var(--ir-note); font-size: var(--ir-text-sm); }
@@ -1743,7 +1742,7 @@ window.__ModuleLoader__.load({
             if (waitingForUnderstanding || unrecordedAfterTurn) {
               const waiting = waitingForUnderstanding
               rootChildren.push(h('div', { key: 'goal-empty', className: `ir-section ir-start ${waiting ? 'ir-waiting' : 'ir-after-turn'}` },
-                h('div', { className: 'ir-empty' },
+                h('div', { className: 'ir-empty', role: 'status' },
                   mark(waiting ? 'clock' : 'intent'),
                   h('span', { className: 'ir-empty-title' }, waiting ? t('empty.waitingTitle') : t('empty.unrecordedTitle')),
                   h('span', { className: waiting ? 'ir-waiting-note' : 'ir-after-turn-note' },
@@ -1760,7 +1759,6 @@ window.__ModuleLoader__.load({
                 h('div', { className: 'ir-empty' },
                   mark('intent'),
                   h('span', { className: 'ir-empty-title' }, t('empty.noGoal')),
-                  h('span', { className: 'ir-empty-purpose' }, t('subtitle')),
                   h('span', { className: 'ir-empty-guide' }, t('empty.draftGuide')),
                   h('div', { className: 'ir-example' },
                     h('strong', null, t('review.exampleLabel')), h('span', null, t('review.example')),
@@ -1953,9 +1951,9 @@ window.__ModuleLoader__.load({
                 : (boundary === undefined ? goal.text : `${goal.text} · ${boundary.text}`)
       const pending = !noSession && viewReady && Array.isArray(view.proposals) && view.proposals.length > 0
       const note = waiting
-        ? h('div', { key: 'dock-note', className: 'ir-dock-note' }, mark('clock'), h('span', null, t('empty.waitingBody')))
+        ? h('div', { key: 'dock-note', className: 'ir-dock-note', role: 'status' }, mark('clock'), h('span', null, t('empty.waitingBody')))
         : afterTurn
-          ? h('div', { key: 'dock-note', className: 'ir-dock-note ir-dock-note-quiet' }, mark('intent'), h('span', null, t('empty.unrecordedBody')))
+          ? h('div', { key: 'dock-note', className: 'ir-dock-note ir-dock-note-quiet', role: 'status' }, mark('intent'), h('span', null, t('empty.unrecordedBody')))
           : null
       return h('div', { className: `ir-root ir-dock-root${waiting ? ' ir-dock-waiting' : ''}` },
         h('style', null, CSS),
