@@ -262,16 +262,16 @@ old session is written when no main session is on screen.
 - **Empty state and guidance.** Before the first request there is no waiting copy: the pane
   offers the primary "Write the goal" / "写下目标" action together with the localized
   starting-point guidance ("Once the task is clear, AI can draft a starting point. You can also
-  write your own." / "说清任务后，AI 可以先写一份草稿，你也可以自己写。"), the subtitle as its
-  purpose, and a short example that is never submitted or saved. While the AI is running with a
-  first request but no goal yet, or after a turn ended without a goal, the waiting or after-turn
-  card replaces that guide, example, purpose, value block, and history, offering only the
-  secondary "Add my understanding" action. Once a goal exists, the value block sits below the
-  editing controls, never blocking them, only while the AI has drafted the goal and the user has
-  not added their own history. Its text is unchanged: the title "Don’t just click Continue. See
-  what the AI understood." / "别只点「继续」。先看清 AI 理解了什么。" and the localized explanation
-  about correcting one recorded item, adding clarified items, keeping one intent current, and
-  checking delivery.
+  write your own." / "说清任务后，AI 可以先写一份草稿，你也可以自己写。") and a short example
+  that is never submitted or saved. The visible subtitle belongs to the title bar only; the empty
+  card does not repeat it. While the AI is running with a first request but no goal yet, or after
+  a turn ended without a goal, the waiting or after-turn card omits that guide, example, value
+  block, and history, offering only the secondary "Add my understanding" action. Once a goal
+  exists, the value block sits below the editing controls, never blocking them, only while the AI
+  has drafted the goal and the user has not added their own history. Its text is unchanged: the
+  title "Don’t just click Continue. See what the AI understood." / "别只点「继续」。先看清 AI 理解了什么。"
+  and the localized explanation about correcting one recorded item, adding clarified items, keeping
+  one intent current, and checking delivery.
 - **State labels.** The editor shows source labels, original words, goals, sub-outcomes,
   boundaries, criteria, questions, conflict proposals with semantic `<del>`/`<ins>` comparison,
   change history, checks with evidence, receipt status, and resend when applicable. An
@@ -294,8 +294,10 @@ old session is written when no main session is on screen.
   visible with a 2px brand outline, Escape cancels an editor, saving an existing-row edit returns
   focus to the row, and an undo prompt takes focus on its confirm button. Errors keep the draft
   and scroll into view. Repeated results replace the `aria-live` node so another announcement can
-  occur. Status text is written in words, with source markers and icons providing additional
-  visual cues. Colors reference only the host's whitelisted `--dsw-alias-*` tokens (backgrounds,
+  occur. Waiting and after-turn messages use `role="status"` inside the pane card and on each dock
+  note so a screen reader can announce the change without claiming unobserved progress. Status
+  text is written in words, with source markers and icons providing additional visual cues. Colors
+  reference only the host's whitelisted `--dsw-alias-*` tokens (backgrounds,
   borders, labels, brand, and the state colors) through `var` and `color-mix` with `transparent`;
   no literal hex, rgb, or hsl colors are used. Typography uses four em steps plus the 14px title
   and 12px subtitle/caption; base buttons and summaries are at least 36px high, inline buttons
@@ -335,18 +337,49 @@ old session is written when no main session is on screen.
 
 As of **2026-12-18**, on Windows:
 
-- **2.0.0 (candidate prepared; publication and live verification pending at this writing):** the
-  public identity is `dsh-myintent`, the manifest version is 2.0.0, and the release tag rule is
-  `dsh-myintent@<version>`. Syntax checks, the four Node suites that do not build from a
-  committed tree, the release-helper tests against committed bytes after the candidate commit,
-  the three offline Skill/documentation gates, and `git diff --check` are run on the candidate.
-  The 2.0.0 interface changes—waiting and after-turn copy, the redesigned pane and dock,
-  conditional value guidance, hidden empty history, and receipt/check presentation—have
-  automated source- and structure-level checks only in this candidate. Real desktop captures,
-  the Windows desktop install, npm publication, provenance, and isolated-profile installation
-  results are written back here after they actually run. Until then those steps are **not yet
-  verified**, and the last published plugin release remains the historical
-  `dsh-intent-router@1.1.0` below.
+- **Published 2.0.0 (repository renamed to `angel291592/dsh-myintent`):** npm `latest` is
+  `dsh-myintent@2.0.0`, and the public, non-draft, non-prerelease, latest GitHub Release is
+  `dsh-myintent@2.0.0`. The annotated tag object `ea9998b3ffdf7e1f3eb5b6664b340207fabe437b` peels
+  to commit `20b7aec03f94523e57f4ac265cadee2222b0a315`; its message contains exactly one
+  `pack-content-sha256:0297c6f09d8c2749bd2f6227a02f4594d19d8e214d680a1a2f533bafe5af93b3` line.
+  The [release workflow run](https://github.com/angel291592/dsh-myintent/actions/runs/50299068692)
+  attempt 1 completed every step. npm and GitHub serve the same 13-file, 55,210-byte tarball with
+  SHA-256 `d2b8f07b199465cbc42107c86a49ebcfbdf0988771d84dd43f52ac917d993c29`, SHA-1
+  `14e0053f04488c35b97dfa7ca6e9768fdad2c781`, and integrity
+  `sha512-2SVHXFyJMatLa+0lNYY2kKmGwe6iOAIPwPRKry0IUrNEPhHYtypIlc5+2l3OEje+edN99Patz5j5Yg5jr/P3jA==`.
+  npm metadata names `GitHub Actions` as the OIDC publisher; its SLSA provenance points to
+  repository `angel291592/dsh-myintent`, workflow `.github/workflows/release.yml`, ref
+  `refs/tags/dsh-myintent@2.0.0`, and the same commit. The [CI run](https://github.com/angel291592/dsh-myintent/actions/runs/50259997326)
+  also succeeded on that full commit.
+- **2.0.0 verification:** seven runtime/helper files passed syntax checks; the five Node suites
+  passed **83/83** (78 contract/projection/bridge/bundle plus 5 release-helper tests including the
+  committed-byte package build); the Python self-test, frontmatter and documentation gates and
+  `git diff --check` passed. A fresh isolated DSH `0.3.0-rc.3` profile installed
+  `dsh-myintent@2.0.0` from npm, composed the `dsh-myintent` layer, held 13 files with `client.js`
+  SHA-256 `2d1ab2e26c2986b5e9bc71835f2bc4796d75809090257587a1f72c47964b609d`, then removed the
+  package and layer cleanly. The Windows desktop profile was switched through DSH's plugin
+  manager to the published npm `dsh-myintent@2.0.0` (exact dependency, 13 files, matching client
+  hash).
+- **Live desktop interaction and limits:** In new fictional DSH `0.3.0-rc.3` desktop sessions the
+  accessibility tree showed the redesigned pane and dock. During a pure greeting, the waiting title,
+  exact Chinese sentence, and secondary "补充我的理解" action appeared while the turn was running
+  (observed about 1.1 s), then switched after the turn ended without a goal to "这一轮还没有写下意图"
+  and the neutral explanation (about 3.9 s). On a clear fictional order-export request, the waiting
+  copy returned (about 0.8 s), and an AI draft then appeared (about 12.3 s) with the current
+  understanding summary, check result, goal/outcome/boundary/criterion sections, conditional value
+  note and history; hiding the pane showed the goal dock summary and mode selector. Final
+  title-icon sizing, removal of the duplicated subtitle, and `role="status"` announcements are
+  covered by the offline tests. Repeated screenshot captures reported that the window changed
+  during capture, so no pixel capture is claimed; the old screenshots were removed and
+  `screenshots.json` is empty.
+  Pixel contrast in light/dark themes, narrow-width wrapping, English desktop rendering, coarse
+  pointer sizing and screen-reader audio were not verified in a rendered window.
+- **Plugin directory update (open at this writing):** [awesome-dsh-plugin PR #24400](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/24400)
+  replaces `data/plugins/angel291592__Intent-Router.yml` with
+  `data/plugins/angel291592__dsh-myintent.yml`, updates its `url` and `name`, and keeps the
+  `session` category and bilingual descriptions. The PR is open and mergeable; its upstream
+  check was queued when this record was written, and the fork has no permission to merge it.
+  Until upstream merges and rebuilds, the old directory page and its npm association can lag.
 
 **Historical evidence for `dsh-intent-router` 1.1.0 and earlier** (old package name; retained as
 history, not as a claim about `dsh-myintent` 2.0.0):
