@@ -68,7 +68,7 @@ The original Skill converges a vague request before work starts. The plugin keep
 Installation affects every session in the chosen profile. Use a recoverable profile and check the plugin version on [npm](https://www.npmjs.com/package/dsh-intent-router) or [GitHub Releases](https://github.com/angel291592/Intent-Router/releases).
 
 1. Confirm DSH satisfies the manifest range `^0.3.0-rc.2` (checked on `0.3.0-rc.3`) and record how to disable or uninstall the bundle.
-2. Run `dsh plugin --profile <profile> add dsh-intent-router@1.1.0` to install the published npm release. Do not edit the profile by hand, link this checkout as a local bundle, or copy files into DSH. Once installed from npm, DSH's plugin manager can check for newer published versions and offer an update.
+2. Run `dsh plugin --profile <profile> add dsh-intent-router@1.1.0` to install the published npm release. In DSH's Add plugin field, enter the npm package spec `dsh-intent-router@1.1.0`; the repository and directory-listing name `Intent-Router` is not an npm package name. Do not edit the profile by hand, link this checkout as a local bundle, or copy files into DSH. Once installed from npm, DSH's plugin manager can check for newer published versions and offer an update.
 3. Start a new conversation. Open the strip next to the input, try “Write the goal”, then edit an item and check the receipt.
 4. To remove it, disable or uninstall `dsh-intent-router` in the plugin manager and confirm the dock, pane, command, and tool are gone. Existing sessions remain in DSH.
 

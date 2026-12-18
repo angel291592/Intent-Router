@@ -272,7 +272,7 @@ old session is written when no main session is on screen.
 
 ### Release status
 
-As of **2026-12-17**, on Windows:
+As of **2026-12-18**, on Windows:
 
 - **Published 1.1.0:** npm `latest` is `dsh-intent-router@1.1.0`, and the public,
   non-draft, non-prerelease, latest GitHub Release is `dsh-intent-router@1.1.0` on the annotated
@@ -292,9 +292,13 @@ As of **2026-12-17**, on Windows:
   working. The profile now records the npm version as a registry-installed bundle eligible for
   DSH update checks.
 - **Plugin directory:** [awesome-dsh-plugin PR #24005](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/24005)
-  adds the `angel291592/Intent-Router` entry under `session`. The PR's full check workflow passed
-  and it remains open awaiting maintainer review; awesome-dsh-plugin.com lists the plugin only
-  after that PR is merged.
+  was merged on 2026-12-17 UTC (merge commit `619f08d5cebbf80f15e1157173e94ccea5a62d4c`), and
+  the plugin now has a [directory page](https://awesome-dsh-plugin.com/p/angel291592/Intent-Router)
+  under `session` (Sessions & Messages). At this check the nightly npm-link probe and the published
+  market catalog had not refreshed since the merge, so the page can temporarily show only the
+  GitHub install source and "no verified npm package linked" while npm already hosts
+  `dsh-intent-router@1.1.0`. The directory name `angel291592/Intent-Router` is the repository
+  name; the npm package name is `dsh-intent-router`.
 - **1.1.0:** All six runtime files passed syntax checks and the four Node suites passed
   **72/72**. These include source-aware comparisons, stale checks, grouped actions, and
   rejecting two drafts then restoring just the second. The staged 13-file archive installed
@@ -361,7 +365,8 @@ As of **2026-12-17**, on Windows:
 - **Historical 0.1.0 evidence:** earlier DSH `0.3.0-rc.3` profile installation, disable, remove,
   and reinstall checks, real `read`/`propose`/`check`, mode switching, and the
   `remote.commands` binding fix belong to version `0.1.0`; they are not counted as 1.0.0 evidence.
-  Version `1.0.0` is published on npm and GitHub Releases; it has no plugin-marketplace listing yet.
+  Version `1.0.0` is published on npm and GitHub Releases; the directory entry added later covers
+  the repository.
 
 ### Install and inspect
 
